@@ -1,3 +1,4 @@
+import { DatabaseReadCache } from "./database-read-cache.js";
 import {migrateAiHome} from "./ai-home.js";
 import {
   WD_AUTO_MODEL_ID,
@@ -194,6 +195,8 @@ export class LocalAi {
   private maintenance=false;
   private homeUnavailable=false;
   private searches=0;
+  private readonly scoreCache: DatabaseReadCache<string, Map<string, number>>;
+  private readonly progressCache: DatabaseReadCache<null, AiProgress["queues"]>;
   private requireAvailable(){if(this.homeUnavailable)throw new Error('AI_HOME_UNAVAILABLE');if(this.maintenance)throw new Error('AI_ENVIRONMENT_MAINTENANCE');}
   prepareCleanup(){
     if(this.maintenance||this.installer||this.installState.running||this.work.size||this.searches||this.catalog.db.prepare("SELECT 1 FROM ai_jobs j JOIN ai_state s ON s.kind=j.kind WHERE s.paused=0 AND j.status IN ('waiting','running') LIMIT 1").get())throw new Error('AI_ENVIRONMENT_BUSY');
@@ -238,6 +241,8 @@ export class LocalAi {
     readonly catalog: Catalog,
     options: { home?: string; runtime?: Runtime; runtimeFactory?:(home:string,python:()=>string)=>Runtime } = {},
   ) {
+    this.scoreCache = new DatabaseReadCache(catalog.db);
+    this.progressCache = new DatabaseReadCache(catalog.db);
     this.homeUnavailable=process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED==="1";
     const repository = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
@@ -304,6 +309,7 @@ export class LocalAi {
       CREATE TABLE IF NOT EXISTS ai_translations(tag TEXT PRIMARY KEY,display_name TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS ai_vectors(file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,model_version TEXT NOT NULL,dimension INTEGER NOT NULL,vector BLOB NOT NULL,PRIMARY KEY(file_id,model_version));
       CREATE TABLE IF NOT EXISTS ai_inputs(file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,kind TEXT NOT NULL,bytes INTEGER NOT NULL,mtime_ms REAL NOT NULL,PRIMARY KEY(file_id,kind));
+      CREATE INDEX IF NOT EXISTS ai_vectors_valid ON ai_vectors(file_id,model_version) WHERE dimension=512 AND length(vector)=2048;
       CREATE INDEX IF NOT EXISTS ai_jobs_ready ON ai_jobs(kind,status,updated_at);
       CREATE INDEX IF NOT EXISTS ai_jobs_ready_file ON ai_jobs(kind,status,updated_at,file_id);
       UPDATE ai_jobs SET status='waiting' WHERE status='running';
@@ -331,11 +337,10 @@ export class LocalAi {
         readFileSync(path.join(this.home, "wd-translations.json"), "utf8"),
       );
       this.catalog.db.transaction(() => {
+        const insert = this.catalog.db.prepare("INSERT OR IGNORE INTO ai_lexicon VALUES(?,?)");
         for (const [key, value] of Object.entries(dictionary.tags ?? {})) {
           this.dictionary.set(key, String(value));
-          this.catalog.db
-            .prepare("INSERT OR IGNORE INTO ai_lexicon VALUES(?,?)")
-            .run(key, String(value));
+          insert.run(key, String(value));
         }
       })();
     } catch {}
@@ -385,7 +390,7 @@ export class LocalAi {
   }
   progress(): AiProgress {
     const db = this.catalog.db;
-    return { queues: kinds.map((kind) => {
+    const queues = this.progressCache.get(null, () => kinds.map((kind) => {
         const counts = { waiting: 0, running: 0, done: 0, failed: 0, cancelled:0 };
         for (const row of db
           .prepare(
@@ -401,8 +406,8 @@ export class LocalAi {
               .prepare("SELECT paused FROM ai_state WHERE kind=?")
               .get(kind) as any
           ).paused,
-          activeFileId: this.active.get(kind) ?? null,
-          blockingError: this.blockingErrors.get(kind) ?? null,
+          activeFileId: null,
+          blockingError: null,
           counts,
           lastError:
             (
@@ -413,7 +418,10 @@ export class LocalAi {
                 .get(kind) as any
             )?.last_error ?? null,
         };
-      }) };
+      }));
+    return { queues: queues.map(q => ({ ...q, counts: { ...q.counts },
+      activeFileId: this.active.get(q.kind) ?? null, blockingError: this.blockingErrors.get(q.kind) ?? null,
+    })) };
   }
   status(): AiStatus {
     const db = this.catalog.db;
@@ -497,48 +505,38 @@ export class LocalAi {
     );
     return this.status();
   }
-  enqueue(p: {
-    kind: AiKind;
-    fileIds?: string[];
-    filter?: QueryRequest["filter"];
-    scope?: "all" | "missing" | "missing_source";
-  }) {
+  enqueue(p: AiMethodMap["ai.enqueue"]["request"]) {
+    return { enqueued: this.enqueueJobs(p), status: this.status() };
+  }
+
+  enqueueJobs(p: AiMethodMap["ai.enqueue"]["request"]): number {
     this.requireAvailable();
     const db = this.catalog.db;
-    let files = p.fileIds
-      ? p.fileIds.map((id) => this.catalog.getFile(id))
-      : this.catalog.queryAll({ filter: p.filter });
-    let enqueued = 0;
-    db.transaction(() => {
-      for (const file of files) {
-        if (file.missing) continue;
-        if (
-          p.scope === "missing_source" &&
-          db
-            .prepare("SELECT 1 FROM artwork_tags WHERE artwork_id=? LIMIT 1")
-            .get(file.artworkId)
-        )
-          continue;
-        const run = db
-          .prepare("SELECT * FROM ai_runs WHERE file_id=? AND kind=?")
-          .get(file.id, p.kind) as any;
-        if (
-          p.scope !== "all" &&
-          run?.model_version === AI_MODELS[p.kind].version &&
-          run.input_fingerprint === aiFingerprint(file)
-        )
-          continue;
-        const previous = db
-          .prepare("SELECT status FROM ai_jobs WHERE file_id=? AND kind=?")
-          .get(file.id, p.kind) as any;
-        if (previous?.status === "running") continue;
-        db.prepare(
-          "INSERT INTO ai_jobs(kind,file_id,status,updated_at) VALUES(?,?,'waiting',?) ON CONFLICT(kind,file_id) DO UPDATE SET status='waiting',last_error=NULL,updated_at=excluded.updated_at",
-        ).run(p.kind, file.id, Date.now());
-        enqueued++;
+    return db.transaction(() => {
+      const ids = p.fileIds ?? (p.filter && Object.keys(p.filter).length
+        ? this.catalog.queryFileIds(p.filter) : undefined);
+      const bindings: Record<string, string | number> = { kind: p.kind, now: Date.now() };
+      let from = "files_visible f";
+      if (ids) {
+        bindings.ids = JSON.stringify(ids);
+        if (p.fileIds && db.prepare(
+          "SELECT 1 FROM json_each(@ids) i LEFT JOIN files_visible f ON f.id=i.value WHERE f.id IS NULL LIMIT 1",
+        ).get({ ids: bindings.ids })) throw new Error("FILE_NOT_FOUND");
+        from = "json_each(@ids) i CROSS JOIN files_visible f ON f.id=i.value";
       }
+      const where = ["f.missing=0"];
+      if (p.scope === "missing_source")
+        where.push("NOT EXISTS(SELECT 1 FROM artwork_tags a WHERE a.artwork_id=f.artwork_id)");
+      if (p.scope !== "all") {
+        bindings.version = AI_MODELS[p.kind].version;
+        where.push("NOT EXISTS(SELECT 1 FROM ai_runs r WHERE r.file_id=f.id AND r.kind=@kind AND r.model_version=@version AND r.input_fingerprint=ai_fingerprint(f.id,f.bytes,f.mtime_ms))");
+      }
+      return db.prepare(
+        "INSERT INTO ai_jobs(kind,file_id,status,updated_at) SELECT @kind,f.id,'waiting',@now FROM " + from +
+        " WHERE " + where.join(" AND ") +
+        " ON CONFLICT(kind,file_id) DO UPDATE SET status='waiting',last_error=NULL,updated_at=excluded.updated_at WHERE ai_jobs.status<>'running'",
+      ).run(bindings).changes;
     })();
-    return { enqueued, status: this.status() };
   }
   pause(kind: AiKind) {
     this.catalog.db
@@ -926,23 +924,7 @@ export class LocalAi {
         )
       ).vector,
     );
-    const scores = new Map<string, number>();
-    for (const row of this.catalog.db
-      .prepare(
-        "SELECT v.*,r.input_fingerprint,f.bytes,f.mtime_ms mtimeMs,f.id FROM ai_vectors v JOIN ai_runs r ON r.file_id=v.file_id AND r.kind='semantic' AND r.model_version=v.model_version JOIN files_visible f ON f.id=v.file_id WHERE v.model_version=? AND f.missing=0",
-      )
-      .all(AI_MODELS.semantic.version) as any[]) {
-      if (
-        row.dimension !== text.length ||
-        row.input_fingerprint !== aiFingerprint(row)
-      )
-        continue;
-      const copied = Uint8Array.from(row.vector);
-      const values = new Float32Array(copied.buffer);
-      let score = 0;
-      for (let i = 0; i < text.length; i++) score += text[i] * values[i];
-      if (Number.isFinite(score)) scores.set(row.file_id, score);
-    }
+    const scores = this.scoreCache.get(JSON.stringify(text), () => this.scoreVectors(text));
     const request = { ...req, semantic: undefined };
     const result = this.catalog.rankedQuery(request, scores);
     const plain = this.catalog.query({
@@ -951,10 +933,10 @@ export class LocalAi {
       offset: 0,
       limit: 1,
     });
-    const matched = this.catalog.rankedQuery(
+    const matched = req.stackArtworks ? this.catalog.rankedQuery(
       { ...request, stackArtworks: false, offset: 0, limit: 1 },
       scores,
-    ).total;
+    ).total : result.total;
     return {
       ...result,
       semantic: {
@@ -964,6 +946,23 @@ export class LocalAi {
         unindexed: plain.total - matched,
       },
     };
+  }
+  private scoreVectors(text: number[]) {
+    const scores = new Map<string, number>();
+    for (const row of this.catalog.db
+      .prepare(
+        "SELECT v.file_id,v.vector FROM ai_vectors v JOIN ai_runs r ON r.file_id=v.file_id AND r.kind='semantic' AND r.model_version=v.model_version JOIN files_visible f ON f.id=v.file_id WHERE v.model_version=? AND f.missing=0 AND v.dimension=? AND length(v.vector)=? AND r.input_fingerprint=ai_fingerprint(f.id,f.bytes,f.mtime_ms)",
+      )
+      .iterate(AI_MODELS.semantic.version, text.length, text.length * 4) as Iterable<{ file_id: string; vector: Buffer }>) {
+      const bytes = row.vector;
+      const values = bytes.byteOffset % 4 === 0
+        ? new Float32Array(bytes.buffer, bytes.byteOffset, text.length)
+        : new Float32Array(Uint8Array.from(bytes).buffer);
+      let score = 0;
+      for (let i = 0; i < text.length; i++) score += text[i] * values[i];
+      if (Number.isFinite(score)) scores.set(row.file_id, score);
+    }
+    return scores;
   }
   async close() {
     this.closing = true;

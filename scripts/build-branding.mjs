@@ -25,6 +25,8 @@ for (const size of sizes)
       .png()
       .toBuffer(),
   );
+// The title bar paints a 26 CSS pixel icon. The 128px frame also covers high-DPI displays.
+await writeFile(join(output, "image-finder-titlebar.png"), frames[sizes.indexOf(128)]);
 const header = Buffer.alloc(6 + 16 * sizes.length);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(sizes.length, 4);

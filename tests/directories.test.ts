@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rename, symlink } from "node:fs/promises";
+import { mkdir, mkdtemp, rename, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Catalog } from "../src/core/catalog.js";
@@ -159,5 +159,24 @@ test("directory reader refuses junction paths that escape the original root", as
     );
   } finally {
     c.close();
+  }
+});
+
+test("cached directory aggregates reflect database edits, disk changes, and Unicode scopes", async () => {
+  const { c, root, original, run } = await fixture();
+  try {
+    const insert = c.db.prepare("INSERT INTO files(id,root_id,relative_path,bytes,mtime_ms,added_at) VALUES(?,?,?,1,1,1)");
+    insert.run("astral", root.id, "📷/新作/a.png");
+    const nested = () => directories(c, root.id, "📷");
+    assert.equal((await nested()).items[0].name, "新作");
+    assert.equal((await nested()).items[0].imageCount, 1);
+    c.db.prepare("UPDATE files SET missing=1 WHERE id=?").run("astral");
+    assert.equal((await nested()).items[0].imageCount, 0);
+    const before = (await directories(c, root.id)).total;
+    await mkdir(path.join(original, "added-on-disk"));
+    assert.equal((await directories(c, root.id)).total, before + 1);
+  } finally {
+    c.close();
+    await rm(run, { recursive: true, force: true });
   }
 });

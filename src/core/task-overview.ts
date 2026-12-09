@@ -36,11 +36,20 @@ export interface TaskOverview {
   executionScope: AutoTagScope | null;
   cards: TaskOverviewCard[];
 }
+type OverviewStates = { pixiv: any; ai: any; danbooru: any; sauce: any; local: any };
+
 export function taskOverview(
   c: Catalog,
   scope: AutoTagScope | null,
   executionScope: AutoTagScope | null,
-  states: { pixiv: any; ai: any; danbooru: any; sauce: any; local: any },
+  states: OverviewStates,
+): TaskOverview {
+  // Counts and the decision that every file is in scope must use one SQLite snapshot.
+  return c.db.transaction(() => readOverview(c, scope, executionScope, states))();
+}
+
+function readOverview(
+  c: Catalog, scope: AutoTagScope | null, executionScope: AutoTagScope | null, states: OverviewStates,
 ): TaskOverview {
   let where = "f.missing=0";
   const args: any[] = [];
@@ -52,13 +61,16 @@ export function taskOverview(
     where += " AND f.root_id=?";
     args.push(root.id);
     if (relative) {
-      where += " AND substr(replace(f.relative_path,char(92),'/'),1,?)=?";
-      args.push(relative.length + 1, relative + "/");
+      // The NOCASE range seeks the directory index. The final check preserves
+      // case-sensitive scope matching even for catalogs imported from Linux.
+      const normalized = "replace(f.relative_path,char(92),'/')";
+      where += ` AND ${normalized} COLLATE NOCASE>=? AND ${normalized} COLLATE NOCASE<? AND substr(${normalized},1,?)=?`;
+      args.push(relative + "/", relative + "0", Array.from(relative).length + 1, relative + "/");
     }
     if (!scope.recursive) {
       where +=
         " AND instr(substr(replace(f.relative_path,char(92),'/'),?),'/')=0";
-      args.push(relative ? relative.length + 2 : 1);
+      args.push(relative ? Array.from(relative).length + 2 : 1);
     }
     label =
       root.path +
@@ -68,13 +80,36 @@ export function taskOverview(
   // Bind one immutable scope CTE to every metric; viewing cannot mutate any queue.
   const prefix = `WITH scoped AS (SELECT f.* FROM files_visible f WHERE ${where}) `;
   const count = (sql: string, ...extra: any[]) =>
-    Number((c.db.prepare(prefix + sql).get(...args, ...extra) as any)?.n ?? 0);
+    total === 0 ? 0 : Number((c.db.prepare(prefix + sql).get(...args, ...extra) as any)?.n ?? 0);
   const groups = (sql: string, ...extra: any[]) =>
-    c.db.prepare(prefix + sql).all(...args, ...extra) as Array<{
+    total === 0 ? [] : c.db.prepare(prefix + sql).all(...args, ...extra) as Array<{
       status: string;
       count: number;
     }>;
-  const total = count("SELECT count(*) n FROM scoped");
+  // These counters share the same file and cancellation identities, so read them together.
+  const localMetrics = c.db.prepare(prefix + `
+    SELECT count(*) AS total,
+      count(*) FILTER (WHERE artwork_id IS NOT NULL AND EXISTS (SELECT 1 FROM artworks a WHERE a.id=measured.artwork_id)) AS pixivCovered,
+      count(*) FILTER (WHERE covered) AS localCovered,
+      count(*) FILTER (WHERE failed) AS localFailed,
+      count(*) FILTER (WHERE cancelled) AS localCancelled,
+      count(*) FILTER (WHERE covered AND NOT cancelled) AS localReady
+    FROM (SELECT f.artwork_id,
+      (f.processing_error IS NOT NULL) AS failed,
+      (z.algorithm_version IS ? AND f.feature_version IS ? AND f.processing_error IS NULL) AS covered,
+      (x.file_id IS NOT NULL AND f.processing_error IS NULL AND
+        ((f.thumbnail_key IS NULL AND f.cache_evicted=0) OR f.feature_version IS NOT ?)) AS cancelled
+      FROM scoped f LEFT JOIN features z ON z.file_id=f.id
+      LEFT JOIN local_cancelled_images x ON x.file_id=f.id AND x.bytes=f.bytes AND x.mtime_ms=f.mtime_ms) measured
+  `).get(...args, ALGORITHM_VERSION, ALGORITHM_VERSION, ALGORITHM_VERSION) as
+    {total: number; pixivCovered: number; localCovered: number; localFailed: number; localCancelled: number; localReady: number};
+  const {total, localCovered, localFailed, localCancelled, localReady} = localMetrics;
+  // Queue tables can contain jobs outside a selected directory. When the scope
+  // includes all catalog rows, a primary-key membership check suffices.
+  const allFiles = total === c.db.prepare("SELECT count(*) FROM files").pluck().get();
+  const jobFiles = allFiles ? "files" : "scoped";
+  // ai_valid_runs and ai_auto_effective already enforce visible, present files.
+  const restrictAi = !!scope && !allFiles;
   const terminal = new Set([
     "done",
     "no_match",
@@ -115,9 +150,7 @@ export function taskOverview(
   const pixiv = card(
     "pixiv",
     "Pixiv 信息补全",
-    count(
-      "SELECT count(*) n FROM scoped f JOIN artworks a ON a.id=f.artwork_id",
-    ),
+    localMetrics.pixivCovered,
     groups(
       "SELECT j.status,count(*) count FROM jobs j WHERE EXISTS(SELECT 1 FROM scoped f WHERE f.artwork_id=j.artwork_id) GROUP BY j.status",
     ),
@@ -127,16 +160,17 @@ export function taskOverview(
   );
   const aiCard = (kind: "wd" | "semantic", label: string) => {
     const state = states.ai.queues.find((q: any) => q.kind === kind);
-    const valid =
-      kind === "wd"
-        ? "SELECT count(*) n FROM scoped f JOIN ai_valid_runs r ON r.file_id=f.id AND r.kind='wd'"
-        : "SELECT count(*) n FROM scoped f JOIN ai_valid_runs r ON r.file_id=f.id AND r.kind='semantic' JOIN ai_vectors v ON v.file_id=f.id AND v.model_version=r.model_version WHERE v.dimension=512 AND length(v.vector)=2048";
+    const runScope = restrictAi ? " JOIN scoped f ON f.id=r.file_id" : "";
+    const vectors = kind === "semantic"
+      ? " JOIN ai_vectors v ON v.file_id=r.file_id AND v.model_version=r.model_version AND v.dimension=512 AND length(v.vector)=2048"
+      : "";
+    const valid = "SELECT count(*) n FROM ai_valid_runs r" + runScope + vectors + " WHERE r.kind=?";
     const result = card(
       kind,
       label,
-      count(valid),
+      count(valid, kind),
       groups(
-        "SELECT j.status,count(*) count FROM ai_jobs j JOIN scoped f ON f.id=j.file_id WHERE j.kind=? GROUP BY j.status",
+        `SELECT j.status,count(*) count FROM ai_jobs j JOIN ${jobFiles} f ON f.id=j.file_id WHERE j.kind=? GROUP BY j.status`,
         kind,
       ),
       !!state?.paused,
@@ -148,7 +182,9 @@ export function taskOverview(
   };
   const wd = aiCard("wd", "WD 自动标签");
   wd.coverage.automaticTagged = count(
-    "SELECT count(*) n FROM scoped f WHERE EXISTS(SELECT 1 FROM ai_auto_effective ae WHERE ae.file_id=f.id AND NOT EXISTS(SELECT 1 FROM file_tag_overrides o WHERE o.file_id=f.id AND o.tag_id=ae.tag_id AND o.action='exclude'))",
+    `SELECT count(DISTINCT ae.file_id) n FROM ai_auto_effective ae
+     ${restrictAi ? "JOIN scoped f ON f.id=ae.file_id" : ""}
+     WHERE NOT EXISTS(SELECT 1 FROM file_tag_overrides o WHERE o.file_id=ae.file_id AND o.tag_id=ae.tag_id AND o.action='exclude')`,
   );
   const semantic = aiCard("semantic", "中文语义索引");
   const dan = card(
@@ -158,7 +194,7 @@ export function taskOverview(
       "SELECT count(*) n FROM scoped f JOIN danbooru_jobs j ON j.file_id=f.id WHERE j.status='done' AND j.bytes=f.bytes AND j.mtime_ms=f.mtime_ms AND EXISTS(SELECT 1 FROM danbooru_tags t WHERE t.file_id=f.id)",
     ),
     groups(
-      "SELECT j.status,count(*) count FROM danbooru_jobs j JOIN scoped f ON f.id=j.file_id GROUP BY j.status",
+      `SELECT j.status,count(*) count FROM danbooru_jobs j JOIN ${jobFiles} f ON f.id=j.file_id GROUP BY j.status`,
     ),
     !!states.danbooru.paused,
     states.danbooru.reason,
@@ -170,22 +206,11 @@ export function taskOverview(
       "SELECT count(*) n FROM scoped f JOIN sauce_jobs j ON j.file_id=f.id WHERE j.status='confirmed' AND f.artwork_id IS NOT NULL",
     ),
     groups(
-      "SELECT j.status,count(*) count FROM sauce_jobs j JOIN scoped f ON f.id=j.file_id GROUP BY j.status",
+      `SELECT j.status,count(*) count FROM sauce_jobs j JOIN ${jobFiles} f ON f.id=j.file_id GROUP BY j.status`,
     ),
     !!states.sauce.paused,
     states.sauce.reason,
   );
-  const localCovered = count(
-    "SELECT count(*) n FROM scoped f JOIN features z ON z.file_id=f.id WHERE z.algorithm_version=? AND f.feature_version=? AND f.processing_error IS NULL",
-    ALGORITHM_VERSION,
-    ALGORITHM_VERSION,
-  );
-  const localFailed = count(
-    "SELECT count(*) n FROM scoped f WHERE f.processing_error IS NOT NULL",
-  );
-  const localCancelled = count("SELECT count(*) n FROM scoped f JOIN local_cancelled_images x ON x.file_id=f.id AND x.bytes=f.bytes AND x.mtime_ms=f.mtime_ms WHERE f.processing_error IS NULL AND ((f.thumbnail_key IS NULL AND f.cache_evicted=0) OR f.feature_version IS NULL OR f.feature_version<>?)",ALGORITHM_VERSION);
-  const cancelledCovered=count("SELECT count(*) n FROM scoped f JOIN features z ON z.file_id=f.id JOIN local_cancelled_images x ON x.file_id=f.id AND x.bytes=f.bytes AND x.mtime_ms=f.mtime_ms WHERE f.processing_error IS NULL AND z.algorithm_version=? AND f.feature_version=? AND ((f.thumbnail_key IS NULL AND f.cache_evicted=0) OR f.feature_version IS NULL OR f.feature_version<>?)",ALGORITHM_VERSION,ALGORITHM_VERSION,ALGORITHM_VERSION);
-  const localReady=localCovered-cancelledCovered;
   const local = card(
     "local",
     "本地图片处理",

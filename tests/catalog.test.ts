@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, copyFile } from "node:fs/promises";
+import { mkdtemp, readFile, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Catalog } from "../src/core/catalog.js";
@@ -642,4 +642,86 @@ test("lean totals equal returned matches for projected metadata, compound filter
   }
   const ranked=c.rankedQuery({filter:{creatorIds:["123"]},limit:500},new Map([["a",0.7],["c",0.9]]));assert.equal(ranked.total,ranked.items.length);assert.deepEqual(ranked.items.map(i=>i.id),["a"]);
  }finally{c.close();}
+});
+
+test("gallery prefixes preserve complete stack counts, ties, collisions and fallback pagination", async () => {
+  const {c, root, dir} = await fixture();
+  try {
+    const add = c.db.prepare(`INSERT INTO files(id,root_id,relative_path,artwork_id,added_at,bytes,mtime_ms,missing)
+      VALUES(?,?,?,?,?,1,1,?)`);
+    for (let i=0;i<40;i++)
+      add.run("large-"+i,root.id,"page-"+i+".jpg","shared",100-i,Number(i===8));
+    add.run("shared",root.id,"standalone.jpg",null,105,0);
+    add.run("excluded",root.id,".cache/page.jpg","shared",108,0);
+
+    for (const sort of ["added_desc","rating_desc","name","pixels_desc","color"] as const) {
+      for (const offset of [0,1,2,10,100]) {
+        const request = {sort, stackArtworks:true, limit:2, offset};
+        assert.deepEqual(c.query({...request,filter:{missing:false}}),
+          c.query({...request,filter:{missing:false,ratingMin:0}}));
+      }
+    }
+    const first = c.query({filter:{missing:false},stackArtworks:true,limit:1}).items[0];
+    assert.equal(first.id,"shared");
+    assert.equal(first.localCount,1);
+    assert.equal(first.matchedCount,40);
+    const smart=c.createCollection("online","smart",{missing:false});
+    assert.deepEqual(c.query({filter:{collectionId:smart},stackArtworks:true,limit:1}).items,[first]);
+  } finally { c.close(); await rm(dir,{recursive:true,force:true}); }
+});
+
+test("bulk field writes remain atomic and filtered ids use gallery ordering and visibility", async () => {
+  const {c,root,dir} = await fixture();
+  try {
+    c.db.prepare("INSERT INTO files(id,root_id,relative_path,bytes,mtime_ms,added_at) VALUES('hidden',?,'.tmp/a.png',10,1,5)").run(root.id);
+    assert.equal(c.setFavorite(["a","a","b"],true),3);
+    assert.throws(()=>c.setFavorite(["a","hidden"],false),/FILE_NOT_FOUND/);
+    assert.throws(()=>c.setRating(["c","absent"],5),/FILE_NOT_FOUND/);
+    assert.equal(c.getFile("a").favorite,true);
+    assert.equal(c.getFile("c").rating,0);
+    assert.deepEqual(c.queryFileIds({favorite:true}),["b","a"]);
+    c.applyArtwork(artwork());
+    assert.deepEqual(c.queryFileIds({text:"初音"}),c.queryAll({filter:{text:"初音"}}).map(f=>f.id));
+  } finally { c.close(); await rm(dir,{recursive:true,force:true}); }
+});
+
+test("page totals and stats follow independent commits, local writes and rollbacks", async () => {
+  const {c,dir} = await fixture();
+  const other = new Catalog(path.join(dir,"data"));
+  try {
+    assert.equal(c.query({limit:1}).total,3);
+    assert.equal(c.stats().files,3);
+    other.db.exec("DELETE FROM files WHERE id='b'");
+    assert.equal(c.query({limit:1}).total,2);
+    assert.equal(c.stats().files,2);
+    assert.throws(c.db.transaction(()=>{
+      c.db.exec("DELETE FROM files WHERE id='a'");
+      assert.equal(c.query({limit:1}).total,1);
+      assert.equal(c.stats().files,1);
+      throw Error("roll back");
+    }),/roll back/);
+    assert.equal(c.query({limit:1,offset:100}).total,2);
+    assert.equal(c.stats().files,2);
+    c.db.exec("DELETE FROM files WHERE id='c'");
+    assert.equal(c.query({limit:1}).total,1);
+    assert.equal(c.stats().files,1);
+  } finally { other.close(); c.close(); await rm(dir,{recursive:true,force:true}); }
+});
+
+test("cached palette distances track every input and keep unanalyzed images last", async () => {
+  const {c,dir} = await fixture();
+  try {
+    const palette = JSON.stringify([{hex:"#0000ff",weight:0.05},{hex:"#ff0000",weight:0.95}]);
+    c.db.prepare("INSERT INTO features VALUES('a',?,0.5,0.5,'neutral','fixture')").run(palette);
+    const matches = (hex: string, minWeight: number) => c.query({
+      filter: {color:{hex,minWeight,tolerance:0}},sort:"color",
+    }).items.map(item => item.id);
+    assert.deepEqual(matches("#0000ff",0.01),["a"]);
+    assert.deepEqual(matches("#0000ff",0.1),[]);
+    assert.deepEqual(matches("#ff0000",0.1),["a"]);
+    c.db.prepare("UPDATE features SET palette_json=? WHERE file_id='a'")
+      .run(JSON.stringify([{hex:"#00ff00",weight:1}]));
+    assert.deepEqual(matches("#ff0000",0.1),[]);
+    assert.deepEqual(c.query({filter:{color:{hex:"#00ff00",restrict:false}},sort:"color"}).items.map(f=>f.id),["a","b","c"]);
+  } finally { c.close(); await rm(dir,{recursive:true,force:true}); }
 });

@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc && tsc -p tsconfig.renderer.json && vite build",
-    "test": "node scripts/run-node.mjs --test dist/tests/*.test.js",
+    "test": "node scripts/test-isolated.mjs",
     "dev": "npm run build && electron .",
     "smoke": "electron . --smoke",
     "package": "npm run build && electron-builder --dir",

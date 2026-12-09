@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import {
   updateTagGroup,
   layoutImages,
+  appendGalleryPage,
+  priorityFileBatches,
+  firstImageAt,
+  imagesInViewport,
   composeQuery,
   cleanPayload,
   validateFilter,
@@ -73,4 +77,50 @@ test("invalid limits and ratios stay in the form rather than querying", () => {
     validateFilter({ heightMin: 2560, bytesMin: 2 * 1024 ** 2 }),
     null,
   );
+});
+
+test("paged layout and indexed visibility match complete layouts across appends, replacements and reflow", () => {
+  const files = Array.from({length: 1600}, (_, i) =>
+    ({ id: String(i), width: [12, 900, 16000, 3000][i % 4], height: 1200 }) as FileItem);
+  for (const mode of ["rows", "masonry", "grid"] as const) {
+    let previous = layoutImages([], 1371, 230, mode, 55);
+    for (const count of [1, 5, 23, 120, 240, 1600]) {
+      const loaded = files.slice(0, count);
+      const next = layoutImages(loaded, 1371, 230, mode, 55, previous);
+      const fresh = layoutImages(loaded, 1371, 230, mode, 55);
+      assert.deepEqual(next, fresh);
+      for (const top of [-500, 0, next.height / 4, next.height / 2, next.height + 99,
+        ...next.boxes.slice(0, 12).flatMap(box => [box.y, box.y + box.height + 55])]) {
+        const bottom = top + 900;
+        assert.deepEqual(imagesInViewport(next, top, bottom),
+          next.boxes.filter(box => box.y <= bottom && box.y + box.height + 55 >= top));
+        const i = next.boxes.findIndex(box => box.y + box.height + 55 >= top);
+        assert.equal(firstImageAt(next, top), i === -1 ? next.boxes.length : i);
+      }
+      previous = next;
+    }
+    const changed = [files[0], {...files[1], width: 701}, ...files.slice(2), files[0]];
+    assert.deepEqual(layoutImages(changed, 1371, 230, mode, 55, previous), layoutImages(changed, 1371, 230, mode, 55));
+    assert.deepEqual(layoutImages(changed, 761, 140, mode, 30, previous), layoutImages(changed, 761, 140, mode, 30));
+  }
+});
+
+test("appending an overlapping gallery page preserves existing order and the original snapshot", () => {
+  const rows = ["a","b","c","d"].map(id => ({ id }) as FileItem);
+  const first = rows.slice(0, 2);
+  assert.deepEqual(appendGalleryPage(first, [rows[2], rows[0], rows[3]]), rows);
+  assert.deepEqual(first, rows.slice(0, 2));
+  assert.strictEqual(appendGalleryPage(first, [rows[1]]), first);
+});
+
+test("large priority selections fit both IPC limits even with escaped IDs", () => {
+  for (const ids of [Array(10001).fill("x"), Array(3500).fill("9".repeat(36)), Array(62).fill('"'.repeat(4000))]) {
+    const batches = priorityFileBatches(ids, 10);
+    assert.ok(batches.length > 1);
+    assert.deepEqual(batches.flat(), ids);
+    for (const fileIds of batches) {
+      validateInvocation("jobs.enqueueFiles", {fileIds, priority:10});
+      validateInvocation("files.artworkIds", {fileIds});
+    }
+  }
 });

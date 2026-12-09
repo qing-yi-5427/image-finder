@@ -1,11 +1,11 @@
 import {hasDotDirectory} from "./directory-policy.js";
+import type { Stats } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { readdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Catalog } from "./catalog.js";
 import type { LibraryRoot, ScanResult } from "../contracts.js";
 import { userError } from "../user-errors.js";
-import { isDataPath, dataPathExclusion } from "./data-path.js";
 
 const supported = new Set([
   ".jpg",
@@ -50,19 +50,27 @@ export async function safeResolve(
   catalog: Catalog,
   fileId: string,
 ): Promise<string> {
-  const file = catalog.getFile(fileId);
-  const root = catalog.getRoot(file.rootId);
+  return (await resolveIndexedOriginal(catalog, fileId)).original;
+}
+
+export async function resolveIndexedOriginal(catalog: Catalog, fileId: string) {
+  const indexed = catalog.db.prepare(
+    "SELECT r.path rootPath,f.relative_path relativePath,f.bytes,f.mtime_ms mtimeMs,f.identity FROM files_visible f JOIN roots r ON r.id=f.root_id WHERE f.id=?",
+  );
+  type IndexedFile = { rootPath: string; relativePath: string; bytes: number; mtimeMs: number; identity: string | null };
+  const file = indexed.get(fileId) as IndexedFile | undefined;
+  if (!file) throw new Error("FILE_NOT_FOUND");
   if (
     path.isAbsolute(file.relativePath) ||
     !contained(
-      path.resolve(root.path),
-      path.resolve(root.path, file.relativePath),
+      path.resolve(file.rootPath),
+      path.resolve(file.rootPath, file.relativePath),
     )
   )
     throw new Error("Unsafe original path");
   let actualRoot: string;
   try {
-    actualRoot = await realpath(root.path);
+    actualRoot = await realpath(file.rootPath);
   } catch (error) {
     if (
       ["ENOENT", "ENOTDIR"].includes(
@@ -74,7 +82,7 @@ export async function safeResolve(
   }
   let actualFile: string;
   try {
-    actualFile = await realpath(path.resolve(root.path, file.relativePath));
+    actualFile = await realpath(path.resolve(file.rootPath, file.relativePath));
   } catch (error) {
     if (
       ["ENOENT", "ENOTDIR"].includes(
@@ -92,16 +100,17 @@ export async function safeResolve(
     throw new Error("Data files are not originals");
   const info = await stat(actualFile);
   if (!info.isFile()) throw new Error("Original is not a regular file");
-  const indexed = catalog.db
-    .prepare("SELECT identity FROM files_visible WHERE id=?")
-    .get(fileId) as { identity: string | null };
+  const current = indexed.get(fileId) as IndexedFile | undefined;
+  if (!current) throw new Error("FILE_NOT_FOUND");
   if (
     info.size !== file.bytes ||
     info.mtimeMs !== file.mtimeMs ||
-    (indexed.identity && indexed.identity !== `${info.dev}:${info.ino}`)
+    current.rootPath !== file.rootPath || current.relativePath !== file.relativePath ||
+    current.bytes !== file.bytes || current.mtimeMs !== file.mtimeMs ||
+    (current.identity && current.identity !== `${info.dev}:${info.ino}`)
   )
     throw new Error("Original no longer matches indexed file; rescan required");
-  return actualFile;
+  return { original: actualFile, before: info };
 }
 
 export class Scanner {
@@ -146,165 +155,270 @@ export class Scanner {
         elapsedMs: Date.now() - started,
       };
     }
-    const existing = this.catalog.db.prepare(
-      "SELECT * FROM files_visible WHERE root_id=? AND relative_path=?",
+    const db = this.catalog.db;
+    type Previous = {
+      rowid: number;
+      id: string;
+      bytes: number;
+      mtime_ms: number;
+      identity: string | null;
+      missing: number;
+    };
+    const existing = db.prepare(
+      "SELECT rowid,id,bytes,mtime_ms,identity,missing FROM files WHERE root_id=? AND relative_path=?",
     );
-    const insert = this.catalog.db.prepare(
-      `INSERT INTO files(id,root_id,relative_path,bytes,mtime_ms,identity,added_at,last_seen_scan,missing,artwork_id,page,candidate_artwork_id,format) VALUES(?,?,?,?,?,?,?,?,0,?,?,?,?)`,
+    const byIdentity = db.prepare(
+      "SELECT id,relative_path FROM files_visible WHERE root_id=? AND identity=? AND bytes=? AND mtime_ms=? LIMIT 2",
     );
-    const update = this.catalog.db.prepare(
-      `UPDATE files SET bytes=?,mtime_ms=?,identity=?,last_seen_scan=?,missing=0,width=CASE WHEN ? THEN NULL ELSE width END,height=CASE WHEN ? THEN NULL ELSE height END,thumbnail_key=CASE WHEN ? THEN NULL ELSE thumbnail_key END,feature_version=CASE WHEN ? THEN NULL ELSE feature_version END,processing_error=CASE WHEN ? THEN NULL ELSE processing_error END WHERE id=?`,
+    const insert = db.prepare(
+      "INSERT INTO files(id,root_id,relative_path,bytes,mtime_ms,identity,added_at,last_seen_scan,artwork_id,page,candidate_artwork_id,format) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+    );
+    const move = db.prepare(
+      "UPDATE files SET relative_path=?,artwork_id=?,page=?,candidate_artwork_id=? WHERE id=?",
+    );
+    const changed = db.prepare(
+      "UPDATE files SET bytes=?,mtime_ms=?,identity=?,missing=0,width=NULL,height=NULL,thumbnail_key=NULL,feature_version=NULL,processing_error=NULL,cache_evicted=0 WHERE id=?",
+    );
+    const clearFeatures = db.prepare("DELETE FROM features WHERE file_id=?");
+    const foundAgain = db.prepare("UPDATE files SET missing=0 WHERE id=?");
+    // A scan-local rowid set avoids rewriting every unchanged file and its indexes.
+    // Incomplete scans discard their set without marking anything missing.
+    const observedRows = "scan_observed_" + scanId.replaceAll("-", "");
+    db.exec(
+      "CREATE TEMP TABLE " + observedRows + "(file_rowid INTEGER PRIMARY KEY)",
     );
     const queue = [root.path];
     const limit =
       options.limit === undefined ? Infinity : Math.max(0, options.limit);
-    outer: while (queue.length) {
-      if (options.signal?.aborted) {
-        result.complete = false;
-        break;
-      }
-      const directory = queue.pop()!;
-      if (excluded(directory)) continue;
-      let entries;
-      try {
-        entries = await readdir(directory, { withFileTypes: true });
-      } catch (error) {
-        result.errors.push(`无法读取子目录 ${directory}：${userError(error)}`);
-        result.complete = false;
-        continue;
-      }
-      for (const entry of entries) {
-        if (options.signal?.aborted) {
-          result.complete = false;
-          break outer;
-        }
-        const absolute = path.join(directory, entry.name);
-        // Never follow junctions or symbolic links into another tree.
-        if (entry.isSymbolicLink()) continue;
-        if (entry.isDirectory()) {
-          if(entry.name.startsWith("."))continue;
-          queue.push(absolute);
-          continue;
-        }
-        if (
-          !entry.isFile() ||
-          !supported.has(path.extname(entry.name).toLowerCase())
-        )
-          continue;
-        if (result.discovered >= limit) {
-          result.complete = false;
-          break outer;
-        }
-        try {
-          const info = await stat(absolute);
-          const relative = path.relative(root.path, absolute);
-          const identity = `${info.dev}:${info.ino}`;
-          let old = existing.get(rootId, relative) as
-            | { id: string; bytes: number; mtime_ms: number; identity: string }
-            | undefined;
-          if (!old && info.nlink === 1 && info.ino !== 0) {
-            const candidates = this.catalog.db
-              .prepare(
-                "SELECT id,relative_path,bytes,mtime_ms,identity FROM files_visible WHERE root_id=? AND identity=? AND bytes=? AND mtime_ms=?",
-              )
-              .all(rootId, identity, info.size, info.mtimeMs) as Array<{
-              id: string;
-              relative_path: string;
-              bytes: number;
-              mtime_ms: number;
-              identity: string;
-            }>;
-            if (candidates.length === 1) {
-              let priorExists = true;
-              try {
-                await stat(path.join(root.path, candidates[0].relative_path));
-              } catch (error) {
-                if ((error as NodeJS.ErrnoException).code === "ENOENT")
-                  priorExists = false;
-              }
-              if (!priorExists) {
-                old = candidates[0];
-                const source = identifyArtwork(entry.name);
-                this.catalog.db
-                  .prepare(
-                    "UPDATE files SET relative_path=?,artwork_id=?,page=?,candidate_artwork_id=? WHERE id=?",
-                  )
-                  .run(
-                    relative,
-                    source.artworkId,
-                    source.page,
-                    source.candidateArtworkId,
-                    old.id,
-                  );
-              }
-            }
-          }
-          result.discovered++;
-          if (result.discovered % 128 === 0)
-            options.onProgress?.({
-              ...result,
-              errors: [...result.errors],
-              elapsedMs: Date.now() - started,
-            });
-          if (!old) {
-            const source = identifyArtwork(entry.name);
-            const fileId=randomUUID();
-            insert.run(
-              fileId,
-              rootId,
+    try {
+      const seen = db.prepare(
+        "INSERT OR IGNORE INTO " + observedRows + " VALUES(?)",
+      );
+      type Candidate = { id: string; relative_path: string };
+      type Sample = {
+        relative: string;
+        info: Stats;
+        identity: string;
+        old?: Previous;
+        candidate?: Candidate;
+        priorGone?: boolean;
+      };
+      const singleCandidate = (identity: string, info: Stats) => {
+        if (info.nlink !== 1 || info.ino === 0) return;
+        const matches = byIdentity.all(
+          rootId,
+          identity,
+          info.size,
+          info.mtimeMs,
+        ) as Candidate[];
+        if (matches.length === 1) return matches[0];
+      };
+      const inspect = (
+        paths: string[],
+        samples: PromiseSettledResult<Stats>[],
+      ) =>
+        samples.map((sample, i): Sample | undefined => {
+          if (sample.status === "rejected") return;
+          const info = sample.value;
+          const relative = path.relative(root.path, paths[i]);
+          const identity = info.dev + ":" + info.ino;
+          const old = existing.get(rootId, relative) as Previous | undefined;
+          const candidate = old ? undefined : singleCandidate(identity, info);
+          return { relative, info, identity, old, candidate };
+        });
+      const indexFile = (sample: Sample, probed: boolean) => {
+        const { relative, info, identity, candidate } = sample;
+        // Re-read rows after yielding for potentially slow original-path lookups.
+        let old = probed
+          ? (existing.get(rootId, relative) as Previous | undefined)
+          : sample.old;
+        if (!old && candidate && sample.priorGone) {
+          const current = singleCandidate(identity, info);
+          if (
+            current?.id === candidate.id &&
+            current.relative_path === candidate.relative_path
+          ) {
+            old = existing.get(rootId, candidate.relative_path) as Previous;
+            const source = identifyArtwork(relative);
+            move.run(
               relative,
-              info.size,
-              info.mtimeMs,
-              identity,
-              Date.now(),
-              scanId,
               source.artworkId,
               source.page,
               source.candidateArtworkId,
-              ["jpg", "jpeg"].includes(
-                path.extname(entry.name).slice(1).toLowerCase(),
-              )
-                ? "jpeg"
-                : path.extname(entry.name).slice(1).toLowerCase(),
-            );
-            result.added++;
-            this.hooks.observed?.(rootId,fileId,true,info.size,info.mtimeMs);
-          } else {
-            const changed =
-              old.bytes !== info.size ||
-              old.mtime_ms !== info.mtimeMs ||
-              old.identity !== identity;
-            update.run(
-              info.size,
-              info.mtimeMs,
-              identity,
-              scanId,
-              ...Array(5).fill(changed ? 1 : 0),
               old.id,
             );
-            if (changed) {
-              this.catalog.db
-                .prepare("UPDATE files SET cache_evicted=0 WHERE id=?")
-                .run(old.id);
-              this.catalog.db
-                .prepare("DELETE FROM features WHERE file_id=?")
-                .run(old.id);
-              result.changed++;
-              this.hooks.observed?.(rootId,old.id,false,info.size,info.mtimeMs);
-            }
           }
-        } catch (error) {
-          result.errors.push(`无法读取图片 ${absolute}：${userError(error)}`);
+        }
+        if (!old) {
+          const source = identifyArtwork(relative);
+          const fileId = randomUUID();
+          const ext = path.extname(relative).slice(1).toLowerCase();
+          const inserted = insert.run(
+            fileId,
+            rootId,
+            relative,
+            info.size,
+            info.mtimeMs,
+            identity,
+            Date.now(),
+            scanId,
+            source.artworkId,
+            source.page,
+            source.candidateArtworkId,
+            ext === "jpg" ? "jpeg" : ext,
+          );
+          seen.run(inserted.lastInsertRowid);
+          result.added++;
+          this.hooks.observed?.(rootId, fileId, true, info.size, info.mtimeMs);
+        } else {
+          seen.run(old.rowid);
+          if (
+            old.bytes !== info.size ||
+            old.mtime_ms !== info.mtimeMs ||
+            old.identity !== identity
+          ) {
+            changed.run(info.size, info.mtimeMs, identity, old.id);
+            clearFeatures.run(old.id);
+            result.changed++;
+            this.hooks.observed?.(
+              rootId,
+              old.id,
+              false,
+              info.size,
+              info.mtimeMs,
+            );
+          } else if (old.missing) {
+            foundAgain.run(old.id);
+          }
+        }
+      };
+      const writeBatch = (
+        paths: string[],
+        samples: PromiseSettledResult<Stats>[],
+        indexed: (Sample | undefined)[],
+        probed: boolean,
+      ) => {
+        for (let i = 0; i < paths.length; i++) {
+          if (options.signal?.aborted || result.discovered >= limit)
+            return false;
+          const sample = samples[i];
+          try {
+            if (sample.status === "rejected") throw sample.reason;
+            indexFile(indexed[i]!, probed);
+            result.discovered++;
+            if (result.discovered % 128 === 0)
+              options.onProgress?.({
+                ...result,
+                errors: [...result.errors],
+                elapsedMs: Date.now() - started,
+              });
+          } catch (error) {
+            result.errors.push(
+              "无法读取图片 " + paths[i] + "：" + userError(error),
+            );
+            result.complete = false;
+          }
+        }
+        return true;
+      };
+      const prepareBatch = db.transaction(
+        (paths: string[], samples: PromiseSettledResult<Stats>[]) => {
+          const indexed = inspect(paths, samples);
+          const moves = indexed.filter(
+            (entry): entry is Sample & { candidate: Candidate } =>
+              !!entry?.candidate,
+          );
+          return {
+            indexed,
+            moves,
+            complete:
+              moves.length > 0 || writeBatch(paths, samples, indexed, false),
+          };
+        },
+      );
+      const writeProbed = db.transaction(writeBatch);
+      outer: while (queue.length) {
+        if (options.signal?.aborted) {
           result.complete = false;
+          break;
+        }
+        const directory = queue.pop()!;
+        if (excluded(directory)) continue;
+        let entries;
+        try {
+          entries = await readdir(directory, { withFileTypes: true });
+        } catch (error) {
+          result.errors.push(
+            "无法读取子目录 " + directory + "：" + userError(error),
+          );
+          result.complete = false;
+          continue;
+        }
+        // Bound filesystem work and release the SQLite writer between batches.
+        for (let offset = 0; offset < entries.length; ) {
+          const step = Math.min(
+            64,
+            Math.max(1, Math.ceil(limit - result.discovered)),
+          );
+          const chunk = entries.slice(offset, offset + step);
+          offset += chunk.length;
+          const paths: string[] = [];
+          for (const entry of chunk) {
+            if (entry.isSymbolicLink()) continue;
+            if (entry.isDirectory() && !entry.name.startsWith("."))
+              queue.push(path.join(directory, entry.name));
+            if (
+              entry.isFile() &&
+              supported.has(path.extname(entry.name).toLowerCase())
+            )
+              paths.push(path.join(directory, entry.name));
+          }
+          if (!paths.length) continue;
+          if (options.signal?.aborted || result.discovered >= limit) {
+            result.complete = false;
+            break outer;
+          }
+          const samples = await Promise.allSettled(
+            paths.map((file) => stat(file)),
+          );
+          const batch = prepareBatch(paths, samples);
+          if (batch.moves.length) {
+            // Probe all candidate predecessors without holding the SQLite writer
+            // or blocking IPC while a removable/network source responds.
+            await Promise.all(
+              batch.moves.map(async (entry) => {
+                try {
+                  await stat(
+                    path.join(root.path, entry.candidate.relative_path),
+                  );
+                } catch (error) {
+                  entry.priorGone =
+                    (error as NodeJS.ErrnoException).code === "ENOENT";
+                }
+              }),
+            );
+            batch.complete = writeProbed(paths, samples, batch.indexed, true);
+          }
+          if (!batch.complete) {
+            result.complete = false;
+            break outer;
+          }
         }
       }
+      if (result.complete && !options.signal?.aborted) {
+        result.missing = db
+          .prepare(
+            "UPDATE files SET missing=1 WHERE root_id=? AND missing=0 AND rowid NOT IN (SELECT file_rowid FROM " +
+              observedRows +
+              ")",
+          )
+          .run(rootId).changes;
+      } else {
+        result.complete = false;
+      }
+    } finally {
+      db.exec("DROP TABLE " + observedRows);
     }
-    if (result.complete)
-      result.missing = this.catalog.db
-        .prepare(
-          "UPDATE files SET missing=1 WHERE root_id=? AND (last_seen_scan IS NULL OR last_seen_scan<>?) AND missing=0",
-        )
-        .run(rootId, scanId).changes;
     this.catalog.db
       .prepare("UPDATE roots SET status=?,last_scan_at=? WHERE id=?")
       .run(result.complete ? "online" : "partial", Date.now(), rootId);

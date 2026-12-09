@@ -1,8 +1,9 @@
+import { DatabaseReadCache } from "./database-read-cache.js";
 import { readFile, stat } from "node:fs/promises";
 import type { Catalog } from "./catalog.js";
 import sharp from "sharp";
 import { createHash } from "node:crypto";
-import { directoryPath } from "../directory-path.js";
+import { queueFileScope } from "./queue-file-scope.js";
 export interface SauceCandidate {
   artworkId: string;
   url: string;
@@ -149,6 +150,7 @@ export async function saucePreview(filename: string): Promise<Buffer> {
     .toBuffer();
 }
 export class SauceQueue {
+  private readonly statusCache: DatabaseReadCache<null, SauceStatus>;
   private active: Promise<void> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private closed = false;
@@ -171,8 +173,9 @@ export class SauceQueue {
       intervalMs?: number;
     } = {},
   ) {
+    this.statusCache = new DatabaseReadCache(c.db);
     c.db.exec(
-      `CREATE TABLE IF NOT EXISTS sauce_state(id INTEGER PRIMARY KEY CHECK(id=1),paused INTEGER NOT NULL DEFAULT 1,reason TEXT,short_remaining REAL,long_remaining REAL);INSERT OR IGNORE INTO sauce_state(id,paused,reason) VALUES(1,1,'not_started');CREATE TABLE IF NOT EXISTS sauce_jobs(file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,status TEXT NOT NULL,hash TEXT,candidates_json TEXT NOT NULL DEFAULT '[]',error TEXT,updated_at INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS sauce_cache(hash TEXT PRIMARY KEY,candidates_json TEXT NOT NULL,created_at INTEGER NOT NULL);`,
+      `CREATE TABLE IF NOT EXISTS sauce_state(id INTEGER PRIMARY KEY CHECK(id=1),paused INTEGER NOT NULL DEFAULT 1,reason TEXT,short_remaining REAL,long_remaining REAL);INSERT OR IGNORE INTO sauce_state(id,paused,reason) VALUES(1,1,'not_started');CREATE TABLE IF NOT EXISTS sauce_jobs(file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,status TEXT NOT NULL,hash TEXT,candidates_json TEXT NOT NULL DEFAULT '[]',error TEXT,updated_at INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS sauce_jobs_ready ON sauce_jobs(status,updated_at,file_id);CREATE TABLE IF NOT EXISTS sauce_cache(hash TEXT PRIMARY KEY,candidates_json TEXT NOT NULL,created_at INTEGER NOT NULL);`,
     );
     c.db
       .prepare(
@@ -186,6 +189,9 @@ export class SauceQueue {
       .run();
   }
   status(): SauceStatus {
+    return structuredClone(this.statusCache.get(null, () => this.readStatus()));
+  }
+  private readStatus(): SauceStatus {
     const s = this.c.db
       .prepare("SELECT * FROM sauce_state WHERE id=1")
       .get() as any;
@@ -216,30 +222,11 @@ export class SauceQueue {
     }));
   }
   enqueue(scope: SauceScope) {
-    this.c.getRoot(scope.rootId);
-    const dir = directoryPath(scope.relativePath);
-    const prefix = dir ? dir + "/" : "";
-    const rows = this.c.db
-      .prepare(
-        "SELECT id,relative_path FROM files_visible WHERE root_id=? AND missing=0 AND artwork_id IS NULL",
-      )
-      .all(scope.rootId) as any[];
-    let added = 0;
-    const insert = this.c.db.prepare(
-      "INSERT OR IGNORE INTO sauce_jobs(file_id,status,updated_at) VALUES(?,'waiting',?)",
-    );
-    this.c.db.transaction(() => {
-      for (const r of rows) {
-        const p = r.relative_path.replace(/\\/g, "/");
-        if (
-          !p.startsWith(prefix) ||
-          (!scope.recursive && p.slice(prefix.length).includes("/"))
-        )
-          continue;
-        added += insert.run(r.id, Date.now()).changes;
-        added += this.c.db.prepare("UPDATE sauce_jobs SET status='waiting',updated_at=? WHERE file_id=? AND status='cancelled'").run(Date.now(),r.id).changes;
-      }
-    })();
+    const { where, bindings } = queueFileScope(this.c, scope);
+    const added = this.c.db.prepare(
+      "INSERT INTO sauce_jobs(file_id,status,updated_at) SELECT f.id,'waiting',@now FROM files_visible f WHERE f.artwork_id IS NULL AND " + where +
+      " ON CONFLICT(file_id) DO UPDATE SET status='waiting',updated_at=excluded.updated_at WHERE sauce_jobs.status='cancelled'",
+    ).run({ ...bindings, now: Date.now() }).changes;
     return { added };
   }
   enqueueFile(fileId:string){const file=this.c.getFile(fileId);if(file.missing||file.artworkId)return {added:0};return {added:this.c.db.prepare("INSERT OR IGNORE INTO sauce_jobs(file_id,status,updated_at) VALUES(?,'waiting',?)").run(fileId,Date.now()).changes};}

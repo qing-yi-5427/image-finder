@@ -1,6 +1,7 @@
 """Offline preprocessing/cache regressions; run with the managed AI Python. No models/GPU needed."""
 import ast,csv,tempfile,unittest,sys,types
 from pathlib import Path
+from functools import lru_cache
 from unittest.mock import patch
 import numpy as np
 from PIL import Image,ImageOps
@@ -8,9 +9,9 @@ from PIL import Image,ImageOps
 WORKER=Path(__file__).with_name('ai-worker.py')
 def worker_functions(home):
     tree=ast.parse(WORKER.read_text(encoding='utf-8'))
-    names={'InputImageError','image','wd_tags','tokenizer'}
+    names={'InputImageError','image','wd_tags','tokenizer','text_embedding','normalize'}
     selected=[node for node in tree.body if isinstance(node,(ast.FunctionDef,ast.ClassDef)) and node.name in names]
-    ns={'HOME':home,'Image':Image,'ImageOps':ImageOps,'csv':csv,'wd_tag_rows':None,'text_tokenizer':None}
+    ns={'lru_cache':lru_cache,'np':np,'HOME':home,'Image':Image,'ImageOps':ImageOps,'csv':csv,'wd_tag_rows':None,'text_tokenizer':None}
     exec(compile(ast.Module(body=selected,type_ignores=[]),str(WORKER),'exec'),ns)
     return ns
 
@@ -63,5 +64,28 @@ class WorkerRegression(unittest.TestCase):
             with patch.dict(sys.modules,{'transformers':types.SimpleNamespace(BertTokenizer=Tokenizer)}):
                 self.assertIs(ns['tokenizer'](),ns['tokenizer']())
             self.assertEqual(len(created),1);self.assertTrue(created[0]['do_lower_case'])
+
+    def test_text_embedding_cache_reuses_only_the_exact_prompt_and_is_bounded(self):
+        ns=worker_functions(None)
+        seen=[]
+        def encode(text, **kwargs):
+            seen.append(text)
+            return {'tokens': np.array([len(text)])}
+        class Session:
+            def get_inputs(self):
+                return [types.SimpleNamespace(name='tokens')]
+            def run(self, _, inputs):
+                return [np.array([inputs['tokens'][0], 1.0])]
+        ns.update(tokenizer=lambda:encode, session=lambda *_:Session())
+        embedding=ns['text_embedding']
+        first=embedding('蓝')
+        self.assertEqual(embedding('蓝'), first)
+        self.assertNotEqual(embedding('蓝色'), first)
+        self.assertEqual(seen, ['蓝','蓝色'])
+        for i in range(8):
+            embedding(str(i))
+        self.assertEqual(embedding.cache_info().currsize, 8)
+        self.assertEqual(embedding('蓝'), first)
+        self.assertEqual(seen.count('蓝'), 2)
 
 if __name__=='__main__':unittest.main()

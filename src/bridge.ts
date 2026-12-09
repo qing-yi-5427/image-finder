@@ -1,3 +1,4 @@
+import { MAX_IPC_IDS, MAX_IPC_PAYLOAD_LENGTH } from "./contracts.js";
 import { validateProxySettings } from "./core/network-contract.js";
 import { validatePixivQueueSettings } from "./core/queue-settings.js";
 import { directoryPath } from "./directory-path.js";
@@ -17,7 +18,7 @@ const str: Rule = (v) =>
 const num: Rule = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const integer: Rule = (v) => num(v) && Number.isInteger(v);
 const bool: Rule = (v) => typeof v === "boolean";
-const ids: Rule = (v) => Array.isArray(v) && v.length <= 10000 && v.every(str);
+const ids: Rule = (v) => Array.isArray(v) && v.length <= MAX_IPC_IDS && v.every(str);
 const one =
   (items: readonly string[]): Rule =>
   (v) =>
@@ -316,6 +317,8 @@ route("collections.update", { collectionId: str, name: str, filter }, [
 ]);
 for (const m of ["collections.add", "collections.remove"])
   route(m, { collectionId: str, fileIds: ids });
+route("files.artworkIds", { fileIds: ids });
+route("jobs.enqueueFiles", { fileIds: ids, priority: integer }, ["fileIds"]);
 route(
   "jobs.enqueue",
   {
@@ -460,7 +463,7 @@ export function validateInvocation(
     ].includes(method)
   )
     throw new Error("Privileged host operation");
-  if (JSON.stringify(payload)?.length > 100000)
+  if (JSON.stringify(payload)?.length > MAX_IPC_PAYLOAD_LENGTH)
     throw new Error("Payload too large");
   if (method === "network.configure") validateProxySettings(payload);
   if (method === "jobs.configure") validatePixivQueueSettings(payload);

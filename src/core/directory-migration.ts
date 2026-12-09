@@ -4,7 +4,12 @@ import{excludedFileSql,excludedDirectorySql}from'./directory-policy.js';
 /** All deletions are catalog relations; source files and physical caches are never removed. */
 export function removeExcludedDirectoryRecords(db:Database.Database,dataDir:string){
  const where=`${excludedFileSql('f.relative_path')} OR ${excludedDirectorySql('r.path')}`;
- const affected=(db.prepare(`SELECT count(*) n FROM files f JOIN roots r ON r.id=f.root_id WHERE ${where}`).get()as any).n as number;
+ // Both subqueries count index ranges per root. A clean library avoids a full path scan on every startup.
+ const affected = db.prepare(`SELECT COALESCE(SUM(
+   (SELECT COUNT(*) FROM files f WHERE f.root_id=r.id) -
+   CASE WHEN ${excludedDirectorySql('r.path')} THEN 0 ELSE
+     (SELECT COUNT(*) FROM files f WHERE f.root_id=r.id AND NOT ${excludedFileSql('f.relative_path')}) END
+ ),0) FROM roots r`).pluck().get() as number;
  if(!affected)return {removed:0,backup:null};
  const folder=path.join(dataDir,'backups');mkdirSync(folder,{recursive:true});const backup=path.join(folder,`before-dot-directories-${Date.now()}-${randomUUID()}.sqlite`);
  // SQLite's consistent main database snapshot includes committed WAL content.

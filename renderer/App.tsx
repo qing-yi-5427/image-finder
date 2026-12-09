@@ -1,5 +1,5 @@
 import { api } from "./client";
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import type {
   FileItem,
   FileDetail,
@@ -14,14 +14,15 @@ import { Gallery } from "./Gallery";
 import { clampThumbnail, THUMB_MIN, THUMB_MAX } from "../src/gallery-interaction";
 import { DirectoryTree } from "./DirectoryTree";
 import { SortMenu } from "./SortMenu";
-import brandLogo from "../resources/branding/image-finder.png";
+import brandLogo from "../resources/branding/image-finder-titlebar.png";
 import { FileActionsMenu, FileOperationReport, useFileOperations } from "./FileActions";
 import { InfoPanel, ImageViewer } from "./ImageDetails";
 import { FilterPanel, COLORS } from "./FilterPanel";
 import { TagManager } from "./TagManager";
 import { TasksPage, DirectoriesPage, SettingsPage } from "./UtilityPages";
 import { AiRunButton } from "./AiPanel";
-import { composeQuery, titleOf, type Layout } from "./model";
+import { appendGalleryPage, priorityFileBatches, composeQuery, titleOf, type Layout } from "./model";
+type GalleryStats = Pick<ProgressEvent, "catalogRevision" | "files" | "features" | "jobs" | "roots"> & { running: boolean };
 type Screen =
   | "gallery"
   | "tags"
@@ -93,9 +94,7 @@ export default function App() {
     [postItems, setPostItems] = useState<FileItem[]>([]),
     [tags, setTags] = useState<TagDto[]>([]),
     [collections, setCollections] = useState<CollectionDto[]>([]),
-    [stats, setStats] = useState<
-      (ProgressEvent & { local: LocalTaskStatus }) | null
-    >(null);
+    [stats, setStats] = useState<GalleryStats | null>(null);
   const [modal, setModal] = useState<
       "save" | "tags" | "collection" | "rating" | "help" | null
     >(null),
@@ -127,7 +126,12 @@ export default function App() {
     inFlight = useRef(false),
     itemsRef = useRef(items),
     conditionHistory = useRef<{ filter: Filter; query: string }[]>([]);
-  itemsRef.current = items;
+  // IPC completions can be batched into one render. Keep page merges and version
+  // checks on the same snapshot even when two different pages finish together.
+  const showItems = useCallback((next: FileItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
+  }, []);
   const freezePages = useRef(false);
   const trayNavigate=useRef<(page:"tasks"|"settings")=>void>(()=>{});
   const notify = useCallback(
@@ -158,24 +162,30 @@ export default function App() {
     },
     [notify],
   );
+  const updateStats = useCallback((event: ProgressEvent & { local: LocalTaskStatus }) => {
+    const { catalogRevision, files, features, jobs, roots, local: { running } } = event;
+    setStats(old => old && old.catalogRevision === catalogRevision && old.files === files && old.features === features && old.running === running &&
+      JSON.stringify(old.jobs) === JSON.stringify(jobs) && JSON.stringify(old.roots) === JSON.stringify(roots)
+      ? old : { catalogRevision, files, features, jobs, roots, running });
+  }, []);
   const refreshMeta = useCallback(async () => {
     const [s, t, c] = await Promise.all([
       api.invoke("system.stats", {}),
       api.invoke("tags.list", { limit: 100 }),
       api.invoke("collections.list", {}),
     ]);
-    setStats(s);
+    updateStats(s);
     setTags(t);
     setCollections(c);
-  }, []);
+  }, [updateStats]);
   useEffect(() => {
     void refreshMeta().catch((e) => notify(e.message, undefined, "error"));
-    const unsubscribe = api.onProgress((s) => setStats(s));
+    const unsubscribe = api.onProgress(updateStats);
     return () => {
       unsubscribe();
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
-  }, [refreshMeta, notify]);
+  }, [refreshMeta, notify, updateStats]);
   useEffect(()=>api.onAppEvent?.(event=>{if(event.type==="navigate")trayNavigate.current(event.page);}),[]);
   useEffect(() => {
     for (const [k, v] of Object.entries({
@@ -210,11 +220,21 @@ export default function App() {
   if (section === "recent") scope.addedAfter = recentSince.current;
   const scopeRoot = stats?.roots.find(r => r.id === (directory?.[0] ?? (section.startsWith("root:") ? section.slice(5) : "")));
   const locationTitle = scopeRoot ? scopeRoot.path + (directory?.[1] ? "\\" + directory[1].replaceAll("/", "\\") : "") : title;
-  const queryKey = JSON.stringify(
-    { ...composeQuery({missing:false,...filter}, searchMode === "keyword" ? query : "", scope, sort, stacked), ...(searchMode === "semantic" && semanticQuery.trim() ? { semantic: { query: semanticQuery.trim() } } : {}) },
-  );
-  const queryRef = useRef<QueryRequest>(JSON.parse(queryKey));
-  queryRef.current = JSON.parse(queryKey);
+  const queryRequest: QueryRequest = { ...composeQuery({missing:false,...filter}, searchMode === "keyword" ? query : "", scope, sort, stacked), ...(searchMode === "semantic" && semanticQuery.trim() ? { semantic: { query: semanticQuery.trim() } } : {}) };
+  const queryKey = JSON.stringify(queryRequest);
+  const queryRef = useRef(queryRequest);
+  queryRef.current = queryRequest;
+  const dirtyKey = JSON.stringify([
+    stats?.catalogRevision, stats?.files,
+    stats?.features,
+    stats?.jobs,
+    stats?.roots.map((r) => [r.id, r.status, r.lastScanAt]),
+  ]);
+  const dirtyRef = useRef(dirtyKey);
+  dirtyRef.current = dirtyKey;
+  const viewportPage = useRef(0),
+    pageVersions = useRef(new Map<number, string>()),
+    visibleRefreshing = useRef(false);
   const fetchPage = useCallback(async (reset = false) => {
     if (freezePages.current && !reset) return;
     if (inFlight.current && !reset) return;
@@ -223,20 +243,18 @@ export default function App() {
     setLoading(true);
     setLoadError("");
     try {
-      const result = await api.invoke("files.query", {
-        ...queryRef.current,
-        offset: reset ? 0 : itemsRef.current.length,
-      });
+      const offset = reset ? 0 : itemsRef.current.length;
+      const version = dirtyRef.current;
+      const result = await api.invoke("files.query", { ...queryRef.current, offset });
       if (token !== request.current) return;
+      const old = itemsRef.current;
+      const next = reset ? result.items : appendGalleryPage(old, result.items);
+      // Overlapping results can arrive while the catalog is being reordered.
+      // Only treat a page as current when every returned row occupies its expected offset.
+      if (offset % 120 === 0 && (reset || (old.length === offset && next.length === offset + result.items.length)))
+        pageVersions.current.set(offset, version);
       setSemanticCoverage(result.semantic ?? null);
-      setItems((old) =>
-        reset
-          ? result.items
-          : [
-              ...old,
-              ...result.items.filter((x) => !old.some((y) => y.id === x.id)),
-            ],
-      );
+      showItems(next);
       setTotal(result.total);
     } catch (e) {
       if (token === request.current)
@@ -247,19 +265,19 @@ export default function App() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [showItems]);
   useEffect(() => {
+    viewportPage.current = 0;
+    pageVersions.current.clear();
     freezePages.current = false;
     setPendingResults(false);
     setSelected([]);
     setDetail(null);
-    setItems([]);
-    itemsRef.current = [];
+    showItems([]);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     if (screen === "gallery" && galleryReturn.current?.gallery) {
       const saved = galleryReturn.current;
-      setItems(saved.gallery!.items);
-      itemsRef.current = saved.gallery!.items;
+      showItems(saved.gallery!.items);
       setTotal(saved.gallery!.total);
       setSelected(saved.selected ?? []);
       setLoading(false);
@@ -269,7 +287,7 @@ export default function App() {
       inFlight.current = false;
       setLoading(false);
     }
-  }, [queryKey, screen, fetchPage]);
+  }, [queryKey, screen, fetchPage, showItems]);
   useEffect(() => {
     const saved = galleryReturn.current;
     if (screen !== "gallery" || !saved?.gallery || items !== saved.gallery.items) return;
@@ -298,7 +316,7 @@ export default function App() {
         count = page.total;
         if (!page.items.length) break;
       } while (result.length < Math.min(keep, count));
-      setItems(result);
+      showItems(result);
       setTotal(count);
     } finally {
       if (token === request.current) {
@@ -306,8 +324,8 @@ export default function App() {
         setLoading(false);
       }
     }
-  }, []);
-  const activeId = viewer?.id ?? selected.at(-1);
+  }, [showItems]);
+  const activeId = viewer?.id ?? (screen === "gallery" && info && !filterOpen ? selected.at(-1) : undefined);
   const detailRequest = useRef(0);
   const refreshDetail = useCallback(async () => {
     if (!activeId) {
@@ -345,17 +363,6 @@ export default function App() {
       active = false;
     };
   }, [viewer?.id, detail?.artworkId, notify]);
-  const dirtyKey = JSON.stringify([
-    stats?.files,
-    stats?.features,
-    stats?.jobs,
-    stats?.roots.map((r) => [r.id, r.status, r.lastScanAt]),
-  ]);
-  const dirtyRef = useRef(dirtyKey);
-  dirtyRef.current = dirtyKey;
-  const viewportPage = useRef(0),
-    pageVersions = useRef(new Map<number, string>()),
-    visibleRefreshing = useRef(false);
   const totalRef = useRef(total);
   totalRef.current = total;
   const refreshVisible = useCallback(async () => {
@@ -392,8 +399,7 @@ export default function App() {
           itemsRef.current.length &&
           (page.total !== totalRef.current || changedIds)
         ) {
-          setItems(page.items);
-          itemsRef.current = page.items;
+          showItems(page.items);
           setTotal(page.total);
           viewportPage.current = 0;
           pageVersions.current.clear();
@@ -402,16 +408,14 @@ export default function App() {
           notify("图库结果已更新，已回到结果开头");
           return;
         }
-        setItems((old) => {
+        const old = itemsRef.current;
+        if (offset > old.length) continue;
+        const cached = old.slice(offset, offset + 120);
+        if (old.length > page.total || JSON.stringify(cached) !== JSON.stringify(page.items)) {
           const next = old.slice(0, page.total);
-          if (offset > next.length) return next;
-          next.splice(
-            offset,
-            Math.min(120, next.length - offset),
-            ...page.items,
-          );
-          return next;
-        });
+          next.splice(offset, 120, ...page.items);
+          showItems(next);
+        }
         setTotal(page.total);
         pageVersions.current.set(offset, version);
       }
@@ -420,7 +424,7 @@ export default function App() {
     } finally {
       visibleRefreshing.current = false;
     }
-  }, [notify]);
+  }, [notify, showItems]);
   const onViewport = useCallback(
     (index: number) => {
       viewportPage.current = Math.floor(index / 120) * 120;
@@ -431,15 +435,14 @@ export default function App() {
   const detailRefreshRef = useRef(refreshDetail);
   detailRefreshRef.current = refreshDetail;
   useEffect(() => {
-    pageVersions.current.clear();
-  }, [queryKey]);
-  useEffect(() => {
     if (screen !== "gallery") return;
     let previous = "";
     const timer = setInterval(() => {
+      if (document.hidden || freezePages.current || inFlight.current || visibleRefreshing.current) return;
+      if (pageVersions.current.get(0) !== dirtyRef.current || pageVersions.current.get(viewportPage.current) !== dirtyRef.current)
+        void refreshVisible();
       if (previous === dirtyRef.current) return;
       previous = dirtyRef.current;
-      void refreshVisible();
       void detailRefreshRef
         .current()
         .catch((e) => notify(e.message, undefined, "error"));
@@ -610,14 +613,21 @@ export default function App() {
     });
   const enqueue = (ids: string[]) =>
     void run(async () => {
-      const rows = await Promise.all(
-        ids.map((fileId) => api.invoke("files.detail", { fileId })),
-      );
-      const artworkIds = [
-        ...new Set(rows.flatMap((x) => (x.artworkId ? [x.artworkId] : []))),
-      ];
-      if (!artworkIds.length) throw new Error("选中图片尚未绑定来源");
-      const n = await api.invoke("jobs.enqueue", { artworkIds, priority: 10 });
+      const batches = priorityFileBatches(ids, 10);
+      let n: number;
+      if (batches.length === 1) {
+        n = await api.invoke("jobs.enqueueFiles", { fileIds: batches[0], priority: 10 });
+      } else {
+        // The explicit jobs route limits distinct artworks; a larger selection of
+        // local pages can still fit. Resolve every chunk before writing any jobs.
+        const artworkIds = new Set<string>();
+        for (const fileIds of batches) {
+          const bound = await api.invoke("files.artworkIds", { fileIds });
+          for (const id of bound) artworkIds.add(id);
+        }
+        if (!artworkIds.size) throw new Error("选中图片尚未绑定来源");
+        n = await api.invoke("jobs.enqueue", { artworkIds: [...artworkIds], priority: 10 });
+      }
       notify(`已加入 ${n} 个投稿任务；来源是否运行可在后台任务控制`);
     });
   const select = (file: FileItem, e: React.MouseEvent) => {
@@ -982,7 +992,7 @@ export default function App() {
             {nav("设置", "settings-2", "settings")}
             <div className="if-library-foot">
               <span className="if-status-dot" />
-              {stats?.local.running ? "本地任务处理中" : "本地浏览可用"}
+              {stats?.running ? "本地任务处理中" : "本地浏览可用"}
             </div>
           </div>
           <div
@@ -1438,7 +1448,7 @@ export default function App() {
                     wheelEnabled={!viewer && !modal && !fileOperations.report}
                     density={density}
                     loading={loading}
-                    onLoadMore={() => void fetchPage()}
+                    onLoadMore={fetchPage}
                     scrollRef={scrollRef}
                     onViewport={onViewport}
                   />

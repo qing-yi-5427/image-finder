@@ -27,8 +27,13 @@ export function isDataPath(dataDir: string, target: string): boolean {
 }
 
 /** Cache the stable data directory once per traversal, never once per image. */
-export function dataPathExclusion(dataDir: string): (target: string) => boolean {
-  const lexical = path.resolve(dataDir);
-  const actual = canonicalPath(dataDir);
-  return target => pathWithin(lexical,path.resolve(target)) || pathWithin(actual,canonicalPath(target));
+export function dataPathExclusion(...directories: string[]): (target: string, resolved?: string) => boolean {
+  const lexical = directories.map(directory => path.resolve(directory));
+  const actual = directories.map(canonicalPath);
+  return (target, resolved) => {
+    const absolute = path.resolve(target);
+    if (lexical.some(directory => pathWithin(directory, absolute))) return true;
+    const real = resolved ?? canonicalPath(target);
+    return actual.some(directory => pathWithin(directory, real));
+  };
 }

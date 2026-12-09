@@ -95,6 +95,10 @@ process.on("message", async (message: any) => {
       process.send?.({ id, result: { artworks, jobs: service.queue.list() } });
       return;
     }
+    if (method === "__taskSnapshot") {
+      process.send?.({ id, result: service.taskSnapshot() });
+      return;
+    }
     if (method === "__close") {
       await service.close();
       process.send?.({ id, result: true });

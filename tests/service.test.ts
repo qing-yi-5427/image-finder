@@ -342,3 +342,24 @@ test("startPaused gates persisted active source and AI states before dispatch", 
     assert.equal(service.queue.list()[0].attempts,0);
   } finally {await service.close();}
 });
+
+test("main heartbeat tracks queue and gallery changes with stable idle revisions", async () => {
+  const { service, file } = await fixture();
+  try {
+    await service.local.pause("images");
+    const before = service.taskSnapshot();
+    const next = service.taskSnapshot();
+    assert.equal(before.stats.catalogRevision, next.stats.catalogRevision);
+    const jobs = await service.invoke("jobs.list", {limit:1});
+    assert.deepEqual(before.pixiv, {counts: jobs.counts, source: jobs.source});
+    assert.deepEqual(before.ai, await service.invoke("ai.progress"));
+    assert.deepEqual(before.sauce, await service.invoke("sauce.status"));
+    assert.deepEqual(before.danbooru, await service.invoke("danbooru.status"));
+    await service.invoke("files.favorite", {fileIds:[file.id], favorite:true});
+    const updated = service.taskSnapshot();
+    assert.equal(updated.stats.files, before.stats.files);
+    assert.notEqual(updated.stats.catalogRevision, before.stats.catalogRevision);
+  } finally {
+    await service.close();
+  }
+});

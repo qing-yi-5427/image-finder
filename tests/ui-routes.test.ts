@@ -43,7 +43,7 @@ test("source URL accepts bound Pixiv IDs only and never candidate or caller URLs
   ])
     assert.throws(() => boundSourceUrl(value));
 });
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ImageFinderService } from "../src/core/service.js";
@@ -82,6 +82,8 @@ test("service dispatches UI metadata routes and keeps native host operations out
       );
   } finally {
     await service.close();
+    assert.equal(path.dirname(path.resolve(dir)), path.resolve(tmpdir()));
+    await rm(dir, {recursive:true, force:true});
   }
 });
 
@@ -125,4 +127,40 @@ test("organization collection membership schema is constrained", () => {
     assert.throws(() =>
       validateInvocation("organization.apply", { fileIds: ["a"], collection }),
     );
+});
+
+test("priority enqueue resolves visible current bindings atomically and preserves explicit job recovery", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "finder-priority-files-"));
+  const service = new ImageFinderService(dir, { startPaused: true, cachePreferenceFile: path.join(dir, "cache.json") });
+  try {
+    const db = service.catalog.db;
+    db.prepare("INSERT INTO roots(id,path,created_at) VALUES('r','SYNTHETIC',0)").run();
+    const insert = db.prepare("INSERT INTO files(id,root_id,relative_path,bytes,mtime_ms,added_at,missing,artwork_id,candidate_artwork_id) VALUES(?,'r',?,0,0,0,?,?,?)");
+    insert.run("a","a.jpg",0,"12345",null);
+    insert.run("p2","other-page.jpg",1,"12345",null);
+    insert.run("b","b.jpg",1,"45678",null);
+    insert.run("u","unbound.jpg",0,null,"67890");
+    insert.run("h",".hidden/h.jpg",0,"88888",null);
+    const ids = ["u","b","a","a","p2"];
+    assert.deepEqual(await service.invoke("files.artworkIds", {fileIds: ids}), ["45678","12345"]);
+    assert.deepEqual(await service.invoke("files.artworkIds", {fileIds: []}), []);
+    for (const fileIds of [[], ["u"]])
+      await assert.rejects(service.invoke("jobs.enqueueFiles", {fileIds}), /尚未绑定来源/);
+    for (const id of ["gone","h"])
+      await assert.rejects(service.invoke("jobs.enqueueFiles", {fileIds:["a", id]}), /FILE_NOT_FOUND/);
+    assert.equal(service.queue.list().length, 0);
+    assert.equal(await service.invoke("jobs.enqueueFiles", {fileIds:ids, priority:10}), 2);
+    db.exec("UPDATE jobs SET status='cancelled', last_error='cancelled', priority=0 WHERE artwork_id='12345'");
+    assert.equal(await service.invoke("jobs.enqueueFiles", {fileIds:["a"], priority:10}), 1);
+    assert.equal(await service.invoke("jobs.enqueueFiles", {fileIds:ids, priority:10}), 0);
+    assert.deepEqual(db.prepare("SELECT artwork_id,status,priority FROM jobs ORDER BY artwork_id").all(), [
+      {artwork_id:"12345",status:"waiting",priority:10}, {artwork_id:"45678",status:"waiting",priority:10}
+    ]);
+    assert.throws(() => validateInvocation("jobs.enqueueFiles", {fileIds:Array(10001).fill("a")}));
+    assert.throws(() => validateInvocation("files.artworkIds", {fileIds:[null]}));
+  } finally {
+    await service.close();
+    assert.equal(path.dirname(path.resolve(dir)), path.resolve(tmpdir()));
+    await rm(dir, {recursive:true, force:true});
+  }
 });

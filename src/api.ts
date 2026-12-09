@@ -189,6 +189,8 @@ export interface MethodMap extends importAiMethodMap {
     { collectionId: string; fileIds: string[] },
     void
   >;
+  "files.artworkIds": Route<{ fileIds: string[] }, string[]>;
+  "jobs.enqueueFiles": Route<{ fileIds: string[]; priority?: number }, number>;
   "jobs.enqueue": Route<{ artworkIds: string[]; priority?: number }, number>;
   "jobs.settings": Route<
     Empty,

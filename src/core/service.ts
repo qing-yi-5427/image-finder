@@ -1,3 +1,4 @@
+import { DatabaseReadCache, databaseRevision } from "./database-read-cache.js";
 import {AutoNewImages} from "./auto-new-images.js";
 import {ThumbnailCache} from "./thumbnail-cache.js";
 import { taskOverview } from "./task-overview.js";
@@ -19,6 +20,10 @@ import { directories } from "./directories.js";
 export class ImageFinderService {
   readonly catalog: Catalog;
   readonly cache: ThumbnailCache;
+  private readonly catalogStats: DatabaseReadCache<null, ReturnType<Catalog["stats"]>>;
+  private readonly pixivState: DatabaseReadCache<null, ReturnType<PixivQueue["sourceState"]>>;
+  private readonly jobPreview: DatabaseReadCache<null, ReturnType<ImageFinderService["jobPage"]>>;
+  private readonly overviewCache: DatabaseReadCache<string, ReturnType<typeof taskOverview>>;
   readonly scanner: Scanner;
   readonly images: ImageProcessor;
   queue: PixivQueue;
@@ -53,6 +58,10 @@ export class ImageFinderService {
     } = {},
   ) {
     this.catalog = new Catalog(dataDir);
+    this.catalogStats = new DatabaseReadCache(this.catalog.db);
+    this.pixivState = new DatabaseReadCache(this.catalog.db);
+    this.jobPreview = new DatabaseReadCache(this.catalog.db);
+    this.overviewCache = new DatabaseReadCache(this.catalog.db);
     this.cache=new ThumbnailCache(this.catalog,options.cachePreferenceFile);
     this.scanner = new Scanner(this.catalog,{observed:(...args)=>this.autoNew?.observed(...args),scanned:(...args)=>this.autoNew?.scanned(...args)});
     this.images = new ImageProcessor(this.catalog, dataDir);
@@ -84,6 +93,18 @@ export class ImageFinderService {
     this.local.onBackgroundTurn=()=>this.autoNew.tick();
     if(!options.cachePreferenceFile)void this.local.start();
   }
+  private boundArtworkIds(fileIds: string[]) {
+    // Join in selection order. Counting the matched rows detects a stale or hidden
+    // file even when several selected pages belong to the same artwork.
+    const groups = this.catalog.db.prepare(`
+      SELECT f.artwork_id artworkId, COUNT(*) count FROM json_each(?) selected
+      CROSS JOIN files_visible f ON f.id=selected.value
+      GROUP BY f.artwork_id ORDER BY MIN(selected.key)`).all(JSON.stringify(fileIds)) as
+      { artworkId: string | null; count: number }[];
+    if (groups.reduce((n, group) => n + group.count, 0) !== fileIds.length)
+      throw new Error("FILE_NOT_FOUND");
+    return groups.flatMap(group => group.artworkId ? [group.artworkId] : []);
+  }
   private createAutoNew(){return new AutoNewImages(this.catalog,{
     canProcess:()=>!this.closing&&this.exclusivePending===0&&this.thumbnailTasks.size===0&&this.local.canProcessNewImages,
     prepare:async(id)=>{
@@ -96,8 +117,8 @@ export class ImageFinderService {
     },
     reconcile:rootId=>this.local.reconcile(rootId),
     enqueue:id=>{
-      this.ai.enqueue({kind:"wd",fileIds:[id],scope:"missing"});
-      this.ai.enqueue({kind:"semantic",fileIds:[id],scope:"missing"});
+      this.ai.enqueueJobs({kind:"wd",fileIds:[id],scope:"missing"});
+      this.ai.enqueueJobs({kind:"semantic",fileIds:[id],scope:"missing"});
       const f=this.catalog.getFile(id);
       if(f.artworkId)this.queue.enqueue([f.artworkId]);
       this.danbooru.enqueueFile(id);
@@ -187,6 +208,31 @@ export class ImageFinderService {
       .catch(() => undefined);
     return task;
   }
+  private stats() {
+    const {local, external} = databaseRevision(this.catalog.db);
+    return {
+      ...structuredClone(this.catalogStats.get(null, () => this.catalog.stats())),
+      catalogRevision: String(local) + ":" + external,
+      at: Date.now(),
+      activity: { ...this.activity },
+      local: this.local.status(),
+    };
+  }
+  taskSnapshot() {
+    const stats = this.stats();
+    return {
+      stats, pixiv: { counts: stats.jobs, source: this.pixivState.get(null, () => this.queue.sourceState()) },
+      ai: this.ai.progress(), sauce: this.sauce.status(), danbooru: this.danbooru.status(),
+    };
+  }
+  private jobPage(options: Parameters<PixivQueue["listPage"]>[0]) {
+    const page = this.queue.listPage(options);
+    return {
+      ...page,
+      counts: Object.entries(page.counts).map(([status, count]) => ({ status, count })),
+      source: this.queue.sourceState(),
+    };
+  }
   private async execute(method: string, payload: any): Promise<any> {
     const c = this.catalog,
       p = payload;
@@ -212,19 +258,21 @@ export class ImageFinderService {
         await this.localTail;
         this.localCancellation=new AbortController();
         return localCancelled;
-      case "tasks.overview":
-        return taskOverview(
-          c,
-          Object.hasOwn(p, "scope") ? p.scope : this.queue.runScope(),
-          this.queue.runScope(),
-          {
-            pixiv: this.queue.sourceState(),
-            ai: this.ai.progress(),
-            danbooru: this.danbooru.status(),
-            sauce: this.sauce.status(),
-            local: this.local.status(),
-          },
-        );
+      case "tasks.overview": {
+        const execution = this.queue.runScope();
+        const scope = Object.hasOwn(p, "scope") ? p.scope : execution;
+        const ai = this.ai.progress();
+        const local = this.local.status();
+        // Worker state can change between polls even when no database row changes.
+        const key = JSON.stringify([scope, execution, ai, local]);
+        return structuredClone(this.overviewCache.get(key, () => taskOverview(c, scope, execution, {
+          pixiv: this.queue.sourceState(),
+          ai,
+          danbooru: this.danbooru.status(),
+          sauce: this.sauce.status(),
+          local,
+        })));
+      }
       case "ai.autoEnable":
         return c.enableAutomaticTags(p);
       case "danbooru.status":
@@ -398,6 +446,14 @@ export class ImageFinderService {
         return c.collectionItems(p.collectionId, p.fileIds);
       case "collections.remove":
         return c.collectionItems(p.collectionId, p.fileIds, true);
+      case "files.artworkIds":
+        return this.boundArtworkIds(p.fileIds);
+      case "jobs.enqueueFiles":
+        return c.db.transaction(() => {
+          const artworkIds = this.boundArtworkIds(p.fileIds);
+          if (!artworkIds.length) throw new Error("选中图片尚未绑定来源");
+          return this.queue.enqueue(artworkIds, p.priority, true);
+        })();
       case "jobs.enqueue":
         return this.queue.enqueue(p.artworkIds, p.priority,true);
       case "jobs.settings":
@@ -423,17 +479,11 @@ export class ImageFinderService {
           p.previewToken,
           p.start,
         );
-      case "jobs.list": {
-        const page = this.queue.listPage(p);
-        return {
-          ...page,
-          counts: Object.entries(page.counts).map(([status, count]) => ({
-            status,
-            count,
-          })),
-          source: this.queue.sourceState(),
-        };
-      }
+      case "jobs.list":
+        // Tray and task-power tracking ask for the same single-row snapshot every second.
+        if (p.limit === 1 && !p.offset && !p.artworkId && !p.statuses?.length)
+          return structuredClone(this.jobPreview.get(null, () => this.jobPage(p)));
+        return this.jobPage(p);
       case "jobs.pause":
         return this.queue.pause();
       case "jobs.resume":
@@ -459,12 +509,7 @@ export class ImageFinderService {
         return this.ensureThumbnail(p.fileId);
       }
       case "system.stats":
-        return {
-          ...c.stats(),
-          at: Date.now(),
-          activity: { ...this.activity },
-          local: this.local.status(),
-        };
+        return this.stats();
       case "local.status":
         return this.local.status();
       case "local.pause":
@@ -521,12 +566,7 @@ export class ImageFinderService {
     this.local.onBackgroundTurn=()=>this.autoNew.tick();
           void this.local.start();
         }
-        return {
-          ...c.stats(),
-          at: Date.now(),
-          activity: { ...this.activity },
-          local: this.local.status(),
-        };
+        return this.stats();
       }
       case "system.clearCache": {
         this.images.invalidateCacheSize();

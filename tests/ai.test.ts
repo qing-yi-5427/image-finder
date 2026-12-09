@@ -433,3 +433,22 @@ test("cancellation and close prevent completion chaining from starting another q
   }finally{release?.();await f.ai.close();f.catalog.close();}
  }
 });
+
+test("bulk AI enqueue validates explicit ids atomically and retains scope and running jobs", async () => {
+  const f = await fixture();
+  try {
+    assert.throws(() => f.ai.enqueue({ kind: "wd", fileIds: ["a", "bad-id"] }), /FILE_NOT_FOUND/);
+    assert.equal(f.ai.progress().queues[0].counts.waiting, 0);
+    const db = f.catalog.db;
+    db.exec("UPDATE files SET missing=1 WHERE id='b'");
+    assert.equal(f.ai.enqueue({ kind: "wd", fileIds: ["a", "a", "b"] }).enqueued, 2);
+    db.exec("UPDATE ai_jobs SET status='running' WHERE file_id='a'");
+    assert.equal(f.ai.enqueue({ kind: "wd", scope: "all", filter: {heightMin: 2560} }).enqueued, 1);
+    assert.equal(f.ai.enqueue({ kind: "wd", scope: "all" }).enqueued, 2);
+    assert.equal(f.ai.progress().queues[0].counts.running, 1);
+    assert.equal(f.ai.progress().queues[0].counts.waiting, 2);
+  } finally {
+    await f.ai.close();
+    f.catalog.close();
+  }
+});

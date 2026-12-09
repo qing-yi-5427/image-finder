@@ -402,10 +402,7 @@ void app.whenReady().then(async () => {
     },
   });
   mainWindow = window;
-  const traySnapshot = async ():Promise<TrayTaskSnapshot> => {
-    const [stats,pixiv,ai,sauce,danbooru] = await Promise.all([host.invoke("system.stats"),host.invoke("jobs.list",{limit:1}),host.invoke("ai.progress"),host.invoke("sauce.status"),host.invoke("danbooru.status")]);
-    return {stats,pixiv,ai,sauce,danbooru};
-  };
+  const traySnapshot = (): Promise<TrayTaskSnapshot> => host.invoke("__taskSnapshot");
   appTray.configure({
     navigate: page => window.webContents.send("image-finder:app-event",{type:"navigate",page}),
     setPower: async enabled => {await setPower(enabled);},
@@ -426,15 +423,8 @@ void app.whenReady().then(async () => {
   const progress = setInterval(() => {
     if (progressLoading || quitting) return;
     progressLoading = true;
-    void host
-      .invoke("system.stats")
-      .then(async (status) => {
-        const [pixiv, ai, sauce, danbooru] = await Promise.all([
-          host.invoke("jobs.list", { limit: 1 }),
-          host.invoke("ai.progress"),
-          host.invoke("sauce.status"),
-          host.invoke("danbooru.status"),
-        ]);
+    void traySnapshot()
+      .then(({ stats: status, pixiv, ai, sauce, danbooru }) => {
         if (!quitting)
           powerPreference.update(
             tasksNeedAwake(status, pixiv, ai, sauce, danbooru),

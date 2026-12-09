@@ -6,13 +6,14 @@ import type { Scanner } from "./filesystem.js";
 import { ALGORITHM_VERSION, type ImageProcessor } from "./images.js";
 import type { ScanResult } from "../contracts.js";
 import path from "node:path";
-import { isDataPath } from "./data-path.js";
+import { DatabaseReadCache } from "./database-read-cache.js";
 
 export type { LocalTaskKind, LocalTaskStatus } from "../contracts.js";
 import type { LocalTaskKind, LocalTaskStatus } from "../contracts.js";
 type DurableState = Omit<LocalTaskStatus, "images" | "running">;
 export class LocalTasks {
   private state: DurableState;
+  private imageCounts: DatabaseReadCache<string, LocalTaskStatus["images"]>;
   private worker: Promise<void> | null = null;
   private closed = false;
   private generation=0;
@@ -56,6 +57,7 @@ export class LocalTasks {
     private images: ImageProcessor,
     private onProgress?: (status: LocalTaskStatus) => void,
   ) {
+    this.imageCounts = new DatabaseReadCache(catalog.db);
     catalog.db.exec(
       "CREATE TABLE IF NOT EXISTS local_state(key TEXT PRIMARY KEY,value TEXT NOT NULL)",
     );
@@ -104,7 +106,7 @@ export class LocalTasks {
     }
   }
   status(): LocalTaskStatus {
-    const counts = this.catalog.db
+    const counts = this.imageCounts.get(ALGORITHM_VERSION, () => this.catalog.db
       .prepare(
         `SELECT SUM(CASE WHEN missing=0 AND processing_error IS NULL AND NOT EXISTS(SELECT 1 FROM local_cancelled_images x WHERE x.file_id=files.id AND x.bytes=files.bytes AND x.mtime_ms=files.mtime_ms) AND ((thumbnail_key IS NULL AND cache_evicted=0) OR feature_version IS NULL OR feature_version<>?) THEN 1 ELSE 0 END) pending,SUM(CASE WHEN thumbnail_key IS NOT NULL AND feature_version=? THEN 1 ELSE 0 END) ready,SUM(CASE WHEN processing_error IS NOT NULL THEN 1 ELSE 0 END) failed FROM files_visible files`,
       )
@@ -112,7 +114,7 @@ export class LocalTasks {
       pending: number;
       ready: number;
       failed: number;
-    };
+    });
     return {
       ...this.state,
       pendingRoots: [...this.state.pendingRoots],

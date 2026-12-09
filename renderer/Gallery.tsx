@@ -1,6 +1,21 @@
-import { useMemo, useState, useLayoutEffect, useEffect, useRef } from "react";
+import {
+  memo,
+  useMemo,
+  useState,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+} from "react";
 import type { FileItem } from "../src/contracts.js";
-import { layoutImages, titleOf, type Layout } from "./model";
+import {
+  firstImageAt,
+  imagesInViewport,
+  layoutImages,
+  titleOf,
+  type Box,
+  type GalleryLayout,
+  type Layout,
+} from "./model";
 import { Art } from "./Art";
 import { Button, Icon } from "./ui";
 import {
@@ -8,6 +23,25 @@ import {
   thumbnailWheel,
   THUMB_STEP,
 } from "../src/gallery-interaction";
+type GalleryProps = {
+  items: FileItem[];
+  total: number;
+  selected: string[];
+  onSelect: (item: FileItem, e: React.MouseEvent) => void;
+  onContextMenu: (item: FileItem, e: React.MouseEvent) => void;
+  onFileDrag: (item: FileItem) => void;
+  onOpen: (id: string, quick?: boolean) => void;
+  onFavorite: (item: FileItem) => void;
+  layout: Layout;
+  target: number;
+  onTargetChange: (value: number) => void;
+  wheelEnabled: boolean;
+  density: string;
+  onLoadMore: () => void;
+  loading: boolean;
+  scrollRef: React.RefObject<HTMLDivElement | null>;
+  onViewport: (index: number) => void;
+};
 export function Gallery({
   items,
   total,
@@ -26,25 +60,7 @@ export function Gallery({
   loading,
   scrollRef,
   onViewport,
-}: {
-  items: FileItem[];
-  total: number;
-  selected: string[];
-  onSelect: (item: FileItem, e: React.MouseEvent) => void;
-  onContextMenu: (item: FileItem, e: React.MouseEvent) => void;
-  onFileDrag: (item:FileItem)=>void;
-  onOpen: (id: string, quick?: boolean) => void;
-  onFavorite: (item: FileItem) => void;
-  layout: Layout;
-  target: number;
-  onTargetChange: (value: number) => void;
-  wheelEnabled: boolean;
-  density: string;
-  onLoadMore: () => void;
-  loading: boolean;
-  scrollRef: React.RefObject<HTMLDivElement | null>;
-  onViewport: (index: number) => void;
-}) {
+}: GalleryProps) {
   const content = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 800, height: 600, top: 0 });
   useLayoutEffect(() => {
@@ -62,23 +78,45 @@ export function Gallery({
         top: el.scrollTop,
       });
     };
+    const scroll = () => {
+      const top = el.scrollTop;
+      setViewport((value) => (value.top === top ? value : { ...value, top }));
+    };
     const observer = new ResizeObserver(update);
     observer.observe(el);
     observer.observe(inner);
-    el.addEventListener("scroll", update, { passive: true });
+    el.addEventListener("scroll", scroll, { passive: true });
     update();
     return () => {
       observer.disconnect();
-      el.removeEventListener("scroll", update);
+      el.removeEventListener("scroll", scroll);
     };
   }, [scrollRef]);
   const caption = density === "comfortable" ? 55 : 30;
+  const previousLayout = useRef<GalleryLayout | undefined>(undefined);
   const geometry = useMemo(
-    () => layoutImages(items, viewport.width, target, layout, caption),
+    () =>
+      layoutImages(
+        items,
+        viewport.width,
+        target,
+        layout,
+        caption,
+        previousLayout.current,
+      ),
     [items, viewport.width, target, layout, caption],
+  );
+  useLayoutEffect(() => {
+    previousLayout.current = geometry;
+  }, [geometry]);
+  const selectedIds = useMemo(() => new Set(selected), [selected]);
+  const hasStacks = useMemo(
+    () => items.some((item) => item.localCount),
+    [items],
   );
   const reflowAnchor = useRef<{
     id: string;
+    index: number;
     fraction: number;
     viewportY: number;
   } | null>(null);
@@ -93,20 +131,26 @@ export function Gallery({
     if (previous && previous.key !== key && el && content.current) {
       const padding =
         parseFloat(getComputedStyle(content.current).paddingTop) || 0;
-      const old = previous.geometry.boxes.find(
-        (b) => b.y + b.height + caption >= el.scrollTop - padding,
-      );
+      const oldIndex = firstImageAt(previous.geometry, el.scrollTop - padding);
+      const old = previous.geometry.boxes[oldIndex];
       const anchor =
         reflowAnchor.current ??
         (old
           ? {
               id: old.item.id,
+              index: oldIndex,
               fraction:
-                (el.scrollTop - padding - old.y) / (old.height + caption),
+                (el.scrollTop - padding - old.y) /
+                (old.height + previous.geometry.caption),
               viewportY: 0,
             }
           : null);
-      const next = geometry.boxes.find((b) => b.item.id === anchor?.id);
+      const indexed = anchor && geometry.boxes[anchor.index];
+      const next =
+        anchor &&
+        (indexed?.item.id === anchor.id
+          ? indexed
+          : geometry.boxes.find((b) => b.item.id === anchor.id));
       if (next && anchor) {
         el.scrollTop =
           padding +
@@ -174,20 +218,17 @@ export function Gallery({
           style = getComputedStyle(inner);
         const x = event.clientX - rect.left - parseFloat(style.paddingLeft);
         const y = event.clientY - rect.top - parseFloat(style.paddingTop);
+        const candidates = imagesInViewport(state.geometry, y, y);
         const under =
-          state.geometry.boxes.find(
-            (b) =>
-              x >= b.x &&
-              x <= b.x + b.width &&
-              y >= b.y &&
-              y <= b.y + b.height + state.caption,
-          ) ??
-          state.geometry.boxes.find(
-            (b) => y >= b.y && y <= b.y + b.height + state.caption,
-          );
+          candidates.find((b) => x >= b.x && x <= b.x + b.width) ??
+          candidates[0];
         if (under)
           reflowAnchor.current = {
             id: under.item.id,
+            index: state.geometry.boxes.indexOf(
+              under,
+              firstImageAt(state.geometry, y),
+            ),
             fraction: (y - under.y) / (under.height + state.caption),
             viewportY: event.clientY - bounds.top,
           };
@@ -213,28 +254,28 @@ export function Gallery({
     if (
       items.length < total &&
       !loading &&
-      viewport.top + viewport.height > geometry.height - 900
+      (scrollRef.current?.scrollTop ?? viewport.top) + viewport.height >
+        geometry.height - 900
     )
       onLoadMore();
   }, [
     viewport.top,
     viewport.height,
     geometry.height,
+    scrollRef,
     items.length,
     total,
     loading,
     onLoadMore,
   ]);
-  const visible = geometry.boxes.filter(
-    (b) =>
-      b.y + b.height + caption >= viewport.top - 500 &&
-      b.y <= viewport.top + viewport.height + 500,
+  const visible = imagesInViewport(
+    geometry,
+    viewport.top - 500,
+    viewport.top + viewport.height + 500,
   );
-  const firstVisible = geometry.boxes.findIndex(
-    (b) => b.y + b.height + caption >= viewport.top,
-  );
+  const firstVisible = firstImageAt(geometry, viewport.top);
   useEffect(
-    () => onViewport(Math.max(0, firstVisible)),
+    () => onViewport(firstVisible === items.length ? 0 : firstVisible),
     [firstVisible, onViewport, items.length],
   );
   return (
@@ -254,59 +295,18 @@ export function Gallery({
           data-rendered={visible.length}
         >
           {visible.map((b) => (
-            <div
-              className={`if-gallery-card ${selected.includes(b.item.id) ? "selected" : ""}`}
+            <GalleryCard
               key={b.item.id}
-              style={{
-                position: "absolute",
-                top: b.y,
-                left: b.x,
-                width: b.width,
-                height: b.height + caption,
-              }}
-              data-file-id={b.item.id}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                onContextMenu(b.item, e);
-              }}
-            >
-              <button
-                className="if-card-image-button"
-                style={{ height: b.height, width: "100%" }}
-                aria-label={`选择 ${titleOf(b.item)}`}
-                aria-pressed={selected.includes(b.item.id)}
-                draggable
-                onDragStart={event=>{event.preventDefault();onFileDrag(b.item);}}
-                onClick={(e) => onSelect(b.item, e)}
-                onDoubleClick={() => onOpen(b.item.id)}
-              >
-                <Art item={b.item} style={{ width: "100%", height: "100%" }} />
-                {(b.item.localCount ?? 1) > 1 && (
-                  <span className="if-stack-badge">
-                    <Icon name="layers" size={11} />
-                    {b.item.matchedCount} 匹配 / 本地 {b.item.localCount} 张
-                  </span>
-                )}
-              </button>
-              <div className="if-card-meta">
-                <span title={titleOf(b.item)}>{titleOf(b.item)}</span>
-                <button
-                  className={`if-card-favorite ${b.item.favorite ? "active" : ""}`}
-                  onClick={() => onFavorite(b.item)}
-                  aria-label={b.item.favorite ? "取消收藏" : "收藏图片"}
-                >
-                  <Icon name="heart" size={12} />
-                </button>
-              </div>
-              {density === "comfortable" && (
-                <div className="if-card-secondary">
-                  {b.item.creatorName || "作者待补全"} ·{" "}
-                  {b.item.width && b.item.height
-                    ? `${b.item.width} × ${b.item.height}`
-                    : "尺寸待读取"}
-                </div>
-              )}
-            </div>
+              b={b}
+              caption={caption}
+              density={density}
+              selected={selectedIds.has(b.item.id)}
+              onSelect={onSelect}
+              onContextMenu={onContextMenu}
+              onFileDrag={onFileDrag}
+              onOpen={onOpen}
+              onFavorite={onFavorite}
+            />
           ))}
         </div>
       </div>
@@ -314,16 +314,98 @@ export function Gallery({
         {loading ? (
           "正在读取…"
         ) : items.length < total ? (
-          <Button variant="ghost" onClick={onLoadMore}>
+          <Button variant="ghost" onClick={() => onLoadMore()}>
             继续加载 ({items.length} / {total})
           </Button>
         ) : (
           <>
             <Icon name="check" size={12} />
-            已加载 {total} {items.some((x) => x.localCount) ? "项" : "张"}
+            已加载 {total} {hasStacks ? "项" : "张"}
           </>
         )}
       </div>
     </div>
   );
 }
+
+const GalleryCard = memo(function GalleryCard({
+  b,
+  caption,
+  density,
+  selected,
+  onSelect,
+  onContextMenu,
+  onFileDrag,
+  onOpen,
+  onFavorite,
+}: Pick<
+  GalleryProps,
+  | "density"
+  | "onSelect"
+  | "onContextMenu"
+  | "onFileDrag"
+  | "onOpen"
+  | "onFavorite"
+> & {
+  b: Box;
+  caption: number;
+  selected: boolean;
+}) {
+  return (
+    <div
+      className={`if-gallery-card ${selected ? "selected" : ""}`}
+      style={{
+        position: "absolute",
+        top: b.y,
+        left: b.x,
+        width: b.width,
+        height: b.height + caption,
+      }}
+      data-file-id={b.item.id}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onContextMenu(b.item, e);
+      }}
+    >
+      <button
+        className="if-card-image-button"
+        style={{ height: b.height, width: "100%" }}
+        aria-label={`选择 ${titleOf(b.item)}`}
+        aria-pressed={selected}
+        draggable
+        onDragStart={(event) => {
+          event.preventDefault();
+          onFileDrag(b.item);
+        }}
+        onClick={(e) => onSelect(b.item, e)}
+        onDoubleClick={() => onOpen(b.item.id)}
+      >
+        <Art item={b.item} style={{ width: "100%", height: "100%" }} />
+        {(b.item.localCount ?? 1) > 1 && (
+          <span className="if-stack-badge">
+            <Icon name="layers" size={11} />
+            {b.item.matchedCount} 匹配 / 本地 {b.item.localCount} 张
+          </span>
+        )}
+      </button>
+      <div className="if-card-meta">
+        <span title={titleOf(b.item)}>{titleOf(b.item)}</span>
+        <button
+          className={`if-card-favorite ${b.item.favorite ? "active" : ""}`}
+          onClick={() => onFavorite(b.item)}
+          aria-label={b.item.favorite ? "取消收藏" : "收藏图片"}
+        >
+          <Icon name="heart" size={12} />
+        </button>
+      </div>
+      {density === "comfortable" && (
+        <div className="if-card-secondary">
+          {b.item.creatorName || "作者待补全"} ·{" "}
+          {b.item.width && b.item.height
+            ? `${b.item.width} × ${b.item.height}`
+            : "尺寸待读取"}
+        </div>
+      )}
+    </div>
+  );
+});

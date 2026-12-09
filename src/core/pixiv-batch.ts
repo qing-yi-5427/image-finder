@@ -41,7 +41,7 @@ export function pixivBatchSelection(
   }
   if (!scope.recursive) {
     where.push(`instr(substr(${normalized},?),'/')=0`);
-    args.push(prefix.length + 1);
+    args.push(Array.from(prefix).length + 1);
   }
   // Resolve only the root/data locations. Scanning never descends through links,
   // so row filtering can stay lexical without synchronous per-image disk I/O.

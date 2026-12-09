@@ -1,5 +1,6 @@
 """Isolated offline inference. stdin/stdout are JSONL; diagnostics use stderr."""
 import csv, json, os, sys, time, traceback, hashlib
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
@@ -19,6 +20,10 @@ def wd_tags():
         with open(HOME/'models'/'wd'/'selected_tags.csv',encoding='utf-8') as stream:
             wd_tag_rows=[(tag['name'],'character' if tag['category']=='4' else 'rating' if tag['category']=='9' else 'content') for tag in csv.DictReader(stream)]
     return wd_tag_rows
+
+# Only the tokenizer comes from Transformers. Neural inference runs in ONNX Runtime.
+# Avoid importing the training frameworks when the first text query arrives.
+os.environ.update(USE_TORCH="0", USE_TF="0", USE_FLAX="0")
 
 def tokenizer():
     global text_tokenizer
@@ -91,6 +96,14 @@ def normalize(value):
     length=np.linalg.norm(vector)
     if not np.isfinite(length) or length <= 0: raise ValueError('INVALID_VECTOR')
     return (vector/length).tolist()
+# Paging or changing gallery filters reuses the embedding in the same loaded model session.
+@lru_cache(maxsize=8)
+def text_embedding(text):
+    tokens=tokenizer()(text,padding='max_length',max_length=52,truncation=True,return_tensors='np')
+    sess=session('text','text.onnx')
+    output=sess.run(None,{i.name:tokens[i.name].astype(np.int64) for i in sess.get_inputs()})[0]
+    return normalize(output)
+
 def infer(request):
     started=time.perf_counter()
     if KIND=='wd':
@@ -109,10 +122,9 @@ def infer(request):
         candidates.sort(key=lambda item:item['score'],reverse=True)
         result={'candidates':candidates,'providers':sess.get_providers(),'execution':execution(sess,'wd')}
     elif 'text' in request:
-        tokens=tokenizer()(request['text'],padding='max_length',max_length=52,truncation=True,return_tensors='np')
-        sess=session('text','text.onnx')
-        output=sess.run(None,{i.name:tokens[i.name].astype(np.int64) for i in sess.get_inputs()})[0]
-        result={'vector':normalize(output),'providers':sess.get_providers(),'execution':execution(sess,'text')}
+        vector=text_embedding(request['text'])
+        sess=sessions['text']
+        result={'vector':vector,'providers':sess.get_providers(),'execution':execution(sess,'text')}
     else:
         original=image(request['path'])
         # Pinned HF preprocessor_config: fixed 224x224, do_center_crop=false.

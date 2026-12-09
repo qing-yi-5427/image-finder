@@ -235,3 +235,63 @@ test("relocation skips stale missing samples beyond twenty but rejects insuffici
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("warm scans do not rewrite unchanged rows and mid-scan cancellation preserves unseen files", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "finder-scan-batch-"));
+  const source = path.join(dir, "images");
+  await mkdir(source);
+  const catalog = new Catalog(path.join(dir, "data"));
+  try {
+    for (let batch = 0; batch < 5; batch++)
+      await Promise.all(Array.from({ length: 32 }, (_, i) =>
+        writeFile(path.join(source, (32 * batch + i) + ".png"), "test")));
+    const root = catalog.addRoot(source);
+    const scanner = new Scanner(catalog);
+    assert.equal((await scanner.scan(root.id)).added, 160);
+    catalog.db.exec("CREATE TEMP TABLE updated_files(id); CREATE TEMP TRIGGER audit_file_update AFTER UPDATE ON files BEGIN INSERT INTO updated_files VALUES(new.id); END;");
+    const unchanged = await scanner.scan(root.id);
+    assert.equal(unchanged.discovered, 160);
+    assert.deepEqual(catalog.db.prepare("SELECT * FROM updated_files").all(), []);
+
+    await rm(path.join(source, "20.png"));
+    const controller = new AbortController();
+    const cancelled = await scanner.scan(root.id, {
+      signal: controller.signal, onProgress: () => controller.abort(),
+    });
+    assert.equal(cancelled.discovered, 128);
+    assert.equal(cancelled.complete, false);
+    assert.equal(cancelled.missing, 0);
+    assert.deepEqual(catalog.db.prepare("SELECT id FROM files WHERE missing=1").all(), []);
+    assert.equal((await scanner.scan(root.id)).missing, 1);
+  } finally {
+    catalog.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("batch rename retains IDs and annotations after probing absent predecessors", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "finder-rename-batch-"));
+  const source = path.join(temp, "source"), from = path.join(source, "from"), to = path.join(source, "to");
+  const c = new Catalog(path.join(temp, "catalog"));
+  try {
+    await mkdir(from, { recursive: true });
+    await Promise.all(Array.from({length: 16}, (_, i) => writeFile(path.join(from, i + ".png"), "x".repeat(i + 1))));
+    const root = c.addRoot(source), scanner = new Scanner(c);
+    await scanner.scan(root.id);
+    const ids = c.db.prepare("SELECT id FROM files ORDER BY id").pluck().all() as string[];
+    c.setFavorite(ids, true);
+    await rename(from, to);
+    const result = await scanner.scan(root.id);
+    assert.equal(result.discovered, 16);
+    assert.equal(result.complete, true);
+    assert.equal(result.changed + result.missing + result.added, 0);
+    for (const id of ids) {
+      const item = c.getFile(id);
+      assert.equal(path.dirname(item.relativePath), "to");
+      assert.equal(item.favorite, true);
+    }
+  } finally {
+    c.close();
+    await rm(temp, { recursive: true, force: true });
+  }
+});

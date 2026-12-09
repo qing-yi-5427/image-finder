@@ -1,3 +1,5 @@
+export const MAX_IPC_PAYLOAD_LENGTH = 100000;
+export const MAX_IPC_IDS = 10000;
 export type TagCategory =
   | "character"
   | "franchise"
@@ -194,6 +196,7 @@ export interface FileDetail extends FileItem {
   } | null;
 }
 export interface ProgressEvent {
+  catalogRevision?: string;
   at: number;
   files: number;
   features: number;

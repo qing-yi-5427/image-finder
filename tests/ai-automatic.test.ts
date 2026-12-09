@@ -395,3 +395,48 @@ test("paged tag counts equal the previous global aggregation across every source
   check();f.c.db.prepare("UPDATE files SET relative_path='.hidden/c.png' WHERE id='c'").run();check();
  }finally{await f.close();}
 });
+
+test("overview keeps queue membership, vector validity, case and hidden paths exact across scopes", async () => {
+  const f = await fixture();
+  try {
+    const db = f.c.db;
+    db.exec("CREATE TABLE danbooru_jobs(file_id TEXT PRIMARY KEY,status TEXT,bytes INTEGER,mtime_ms REAL); CREATE TABLE sauce_jobs(file_id TEXT PRIMARY KEY,status TEXT)");
+    const name = db.prepare("UPDATE files SET relative_path=? WHERE id=?");
+    name.run("作品/A_📷/p.png", "a");
+    name.run("作品/a_📷/p.png", "b");
+    name.run("作品\\A_📷\\deep\\p.png", "c");
+    for (const id of ["a","b","c"]) {
+      f.seed(id, "semantic");
+      db.prepare("INSERT INTO ai_vectors VALUES(?,?,512,?)").run(id, AI_MODELS.semantic.version, Buffer.alloc(id === "b" ? 4 : 2048));
+      db.prepare("INSERT INTO danbooru_jobs VALUES(?,?,10,1)").run(id, id === "b" ? "running" : "waiting");
+      db.prepare("INSERT INTO sauce_jobs VALUES(?,?)").run(id, id === "a" ? "confirmed" : "waiting");
+    }
+    // A dangling legacy row contributes to global cancellation, but never to scoped progress.
+    db.exec("INSERT INTO sauce_jobs VALUES('orphan','waiting')");
+    const states = {pixiv:{}, ai:{queues:[]}, danbooru:{}, sauce:{}, local:{}};
+    const read = (scope: Parameters<typeof taskOverview>[1]) => {
+      const result = taskOverview(f.c, scope, null, states);
+      return {
+        total: result.scope.total,
+        vectors: result.cards.find(c => c.kind==="semantic")!.coverage.covered,
+        dan: result.cards.find(c => c.kind==="danbooru")!.progress.counts,
+        sauce: result.cards.find(c => c.kind==="sauce")!.progress.total,
+        canCancel: result.cards.find(c => c.kind==="sauce")!.cancellable,
+      };
+    };
+    const all = {total:3, vectors:2, dan:[{status:"running",count:1},{status:"waiting",count:2}], sauce:3, canCancel:3};
+    assert.deepEqual(read(null), all);
+    assert.deepEqual(read({...f.scope,relativePath:""}), all);
+    assert.deepEqual(read({...f.scope,relativePath:"作品/A_📷"}), {
+      total:2,vectors:2,dan:[{status:"waiting",count:2}],sauce:2,canCancel:3,
+    });
+    assert.deepEqual(read({...f.scope,relativePath:"作品/A_📷",recursive:false}), {
+      total:1,vectors:1,dan:[{status:"waiting",count:1}],sauce:1,canCancel:3,
+    });
+    assert.deepEqual(read({...f.scope,relativePath:"empty"}), {total:0,vectors:0,dan:[],sauce:0,canCancel:3});
+    db.exec("UPDATE files SET missing=1 WHERE id='a'; UPDATE files SET relative_path='.hidden/p.png' WHERE id='c'");
+    assert.deepEqual(read(null), {total:1,vectors:0,dan:[{status:"running",count:1}],sauce:1,canCancel:3});
+  } finally {
+    await f.close();
+  }
+});

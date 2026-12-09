@@ -1,8 +1,9 @@
+import { DatabaseReadCache } from "./database-read-cache.js";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import type { Catalog } from "./catalog.js";
-import { directoryPath } from "../directory-path.js";
+import { queueFileScope } from "./queue-file-scope.js";
 export interface DanbooruScope {
   rootId: string;
   relativePath: string;
@@ -170,6 +171,7 @@ export async function fileMd5(filename: string) {
   return hash.digest("hex");
 }
 export class DanbooruQueue {
+  private readonly statusCache: DatabaseReadCache<null, DanbooruStatus>;
   private active: Promise<void> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private closed = false;
@@ -182,14 +184,18 @@ export class DanbooruQueue {
       intervalMs?: number;
     } = {},
   ) {
+    this.statusCache = new DatabaseReadCache(c.db);
     c.db.exec(
-      `CREATE TABLE IF NOT EXISTS danbooru_state(id INTEGER PRIMARY KEY CHECK(id=1),paused INTEGER NOT NULL DEFAULT 1,reason TEXT,last_request_at INTEGER NOT NULL DEFAULT 0);INSERT OR IGNORE INTO danbooru_state(id,reason) VALUES(1,'not_started');CREATE TABLE IF NOT EXISTS danbooru_jobs(file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,status TEXT NOT NULL,md5 TEXT,bytes INTEGER,mtime_ms REAL,post_id INTEGER,error TEXT,updated_at INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS danbooru_cache(md5 TEXT PRIMARY KEY,post_json TEXT NOT NULL,created_at INTEGER NOT NULL);`,
+      `CREATE TABLE IF NOT EXISTS danbooru_state(id INTEGER PRIMARY KEY CHECK(id=1),paused INTEGER NOT NULL DEFAULT 1,reason TEXT,last_request_at INTEGER NOT NULL DEFAULT 0);INSERT OR IGNORE INTO danbooru_state(id,reason) VALUES(1,'not_started');CREATE TABLE IF NOT EXISTS danbooru_jobs(file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,status TEXT NOT NULL,md5 TEXT,bytes INTEGER,mtime_ms REAL,post_id INTEGER,error TEXT,updated_at INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS danbooru_jobs_ready ON danbooru_jobs(status,updated_at,file_id);CREATE TABLE IF NOT EXISTS danbooru_cache(md5 TEXT PRIMARY KEY,post_json TEXT NOT NULL,created_at INTEGER NOT NULL);`,
     );
     c.db.exec(
       "UPDATE danbooru_jobs SET status='waiting',error='interrupted' WHERE status='running';UPDATE danbooru_state SET paused=1,reason=COALESCE(reason,'restart') WHERE id=1",
     );
   }
   status(): DanbooruStatus {
+    return structuredClone(this.statusCache.get(null, () => this.readStatus()));
+  }
+  private readStatus(): DanbooruStatus {
     const s = this.c.db
       .prepare("SELECT * FROM danbooru_state WHERE id=1")
       .get() as any;
@@ -218,58 +224,38 @@ export class DanbooruQueue {
       )
       .all(fileId) as DanbooruTag[];
   }
-  private scope(scope: DanbooruScope) {
-    this.c.getRoot(scope.rootId);
-    const dir = directoryPath(scope.relativePath);
-    const prefix = dir ? dir + "/" : "";
-    return (
-      this.c.db
-        .prepare(
-          "SELECT f.id,f.relative_path,f.bytes,f.mtime_ms,j.status,j.bytes job_bytes,j.mtime_ms job_mtime FROM files_visible f LEFT JOIN danbooru_jobs j ON j.file_id=f.id WHERE f.root_id=? AND f.missing=0",
-        )
-        .all(scope.rootId) as any[]
-    ).filter((r) => {
-      const p = r.relative_path.replace(/\\/g, "/");
-      return (
-        p.startsWith(prefix) &&
-        (scope.recursive || !p.slice(prefix.length).includes("/"))
-      );
-    });
-  }
-  private eligible(r: any) {
-    return (
-      !r.status ||
-      ["error", "cancelled"].includes(r.status) ||
-      r.bytes !== r.job_bytes ||
-      r.mtime_ms !== r.job_mtime
-    );
-  }
+  private readonly scopedJobs = " FROM files_visible f LEFT JOIN danbooru_jobs j ON j.file_id=f.id WHERE ";
+  private readonly eligible = "(j.file_id IS NULL OR j.status IN ('error','cancelled') OR f.bytes IS NOT j.bytes OR f.mtime_ms IS NOT j.mtime_ms)";
+  private readonly upsert = " ON CONFLICT(file_id) DO UPDATE SET status='waiting',bytes=excluded.bytes,mtime_ms=excluded.mtime_ms,error=NULL,updated_at=excluded.updated_at WHERE danbooru_jobs.status NOT IN ('waiting','running')";
+
   preview(scope: DanbooruScope) {
-    const rows = this.scope(scope);
-    return {
-      total: rows.length,
-      eligible: rows.filter((r) => this.eligible(r)).length,
-    };
+    const { where, bindings } = queueFileScope(this.c, scope);
+    return this.c.db.prepare(
+      "SELECT count(*) total,count(*) FILTER (WHERE " + this.eligible + ") eligible" + this.scopedJobs + where,
+    ).get(bindings) as { total: number; eligible: number };
   }
+
   enqueue(scope: DanbooruScope) {
-    const rows = this.scope(scope).filter((r) => this.eligible(r));
-    this.c.db.transaction(() => {
-      for (const r of rows) this.add(r.id);
+    const { where, bindings } = queueFileScope(this.c, scope);
+    const selected = this.scopedJobs + where + " AND " + this.eligible;
+    return this.c.db.transaction(() => {
+      // The public count includes stale snapshots already waiting or running.
+      const added = Number(this.c.db.prepare("SELECT count(*)" + selected).pluck().get(bindings));
+      if (added) this.c.db.prepare(
+        "INSERT INTO danbooru_jobs(file_id,status,bytes,mtime_ms,updated_at) SELECT f.id,'waiting',f.bytes,f.mtime_ms,@now" + selected + this.upsert,
+      ).run({ ...bindings, now: Date.now() });
+      return { added };
     })();
-    return { added: rows.length };
   }
+
   enqueueFile(fileId: string) {
-    this.c.getFile(fileId);
-    return { added: this.add(fileId) };
-  }
-  private add(fileId: string) {
-    const f = this.c.getFile(fileId);
-    if (f.missing) throw new Error("FILE_MISSING");
-    return this.c.db
-      .prepare(
-        "INSERT INTO danbooru_jobs(file_id,status,bytes,mtime_ms,updated_at) VALUES(?,'waiting',?,?,?) ON CONFLICT(file_id) DO UPDATE SET status='waiting',bytes=excluded.bytes,mtime_ms=excluded.mtime_ms,error=NULL,updated_at=excluded.updated_at WHERE danbooru_jobs.status NOT IN ('waiting','running')",
-      )
-      .run(fileId, f.bytes, f.mtimeMs, Date.now()).changes;
+    const file = this.c.db.prepare("SELECT missing,bytes,mtime_ms FROM files_visible WHERE id=?").get(fileId) as
+      {missing: number; bytes: number; mtime_ms: number} | undefined;
+    if (!file) throw new Error("FILE_NOT_FOUND");
+    if (file.missing) throw new Error("FILE_MISSING");
+    return { added: this.c.db.prepare(
+      "INSERT INTO danbooru_jobs(file_id,status,bytes,mtime_ms,updated_at) VALUES(?,'waiting',?,?,?)" + this.upsert,
+    ).run(fileId, file.bytes, file.mtime_ms, Date.now()).changes };
   }
   pause(reason = "user") {
     this.c.db

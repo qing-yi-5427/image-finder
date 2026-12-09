@@ -146,3 +146,35 @@ test("changed image invalidates derived data and an active write is deferred", a
     });
   }
 });
+
+test("background image batches cap concurrency and drain all admitted work on cancellation", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "finder-image-cancel-"));
+  const catalog = new Catalog(path.join(dir, "data"));
+  try {
+    const root = catalog.addRoot(path.join(dir, "source"));
+    const insert = catalog.db.prepare("INSERT INTO files(id,root_id,relative_path,bytes,mtime_ms,added_at) VALUES(?,?,?,1,1,1)");
+    for (let i = 0; i < 6; i++) insert.run("id-" + i, root.id, i + ".png");
+    const processor = new ImageProcessor(catalog, catalog.dataDir);
+    const controller = new AbortController();
+    let release!: () => void, admitted!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const ready = new Promise<void>(resolve => { admitted = resolve; });
+    const active: string[] = [];
+    processor.process = async (id) => {
+      active.push(id);
+      if (active.length === 2) admitted();
+      await gate;
+      throw new Error("cancelled while decoding");
+    };
+    const batch = processor.processPending({ signal: controller.signal });
+    await ready;
+    controller.abort();
+    release();
+    assert.deepEqual(await batch, { processed: 0, failed: 0 });
+    assert.equal(new Set(active).size, 2);
+    assert.deepEqual(catalog.db.prepare("SELECT id FROM files WHERE processing_error IS NOT NULL").all(), []);
+  } finally {
+    catalog.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});

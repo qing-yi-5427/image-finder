@@ -39,6 +39,7 @@ export class PixivQueue {
       random?: () => number;
     } = {},
   ) {
+    catalog.db.exec("CREATE INDEX IF NOT EXISTS jobs_list_order ON jobs(priority DESC,updated_at,id)");
     const columns = catalog.db
       .prepare("PRAGMA table_info(source_state)")
       .all() as { name: string }[];
@@ -110,10 +111,11 @@ export class PixivQueue {
       this.catalog.getRoot(scope.rootId);
       const prefix = scope.relativePath ? scope.relativePath + "/" : "";
       scopeFilter = " AND EXISTS(SELECT 1 FROM files_visible f WHERE f.artwork_id=jobs.artwork_id AND f.root_id=? AND f.missing=0 AND substr(replace(f.relative_path,char(92),'/'),1,?)=?";
-      scopeArgs.push(scope.rootId, prefix.length, prefix);
+      const prefixLength = Array.from(prefix).length;
+      scopeArgs.push(scope.rootId, prefixLength, prefix);
       if (!scope.recursive) {
         scopeFilter += " AND instr(substr(replace(f.relative_path,char(92),'/'),?),'/')=0";
-        scopeArgs.push(prefix.length + 1);
+        scopeArgs.push(prefixLength + 1);
       }
       scopeFilter += ")";
     }
@@ -123,7 +125,7 @@ export class PixivQueue {
     const {scopeFilter, scopeArgs} = this.scopeSql();
     return (this.catalog.db.prepare("SELECT COUNT(*) n FROM jobs WHERE status IN ('waiting','retry_wait','running')" + scopeFilter).get(...scopeArgs) as {n: number}).n;
   }
-  sourceState() {
+  private cadenceState() {
     const row = this.catalog.db
       .prepare(
         "SELECT paused,pause_until,reason,batch_used,rest_until FROM source_state WHERE source='pixiv'",
@@ -135,12 +137,14 @@ export class PixivQueue {
       batch_used: number;
       rest_until: number;
     };
+    const settings = this.settings();
+    return { ...row, settings, batchLimit: settings.batchLimit };
+  }
+  sourceState() {
     return {
-      ...row,
+      ...this.cadenceState(),
       runScope: this.runScope(),
       scopePending: this.scopePending(),
-      batchLimit: this.settings().batchLimit,
-      settings: this.settings(),
     };
   }
   private protectedPause(reason: string | null) {
@@ -160,7 +164,7 @@ export class PixivQueue {
     return minimum + this.random() * jitter;
   }
   private enforceBatchLimit() {
-    const state = this.sourceState();
+    const state = this.cadenceState();
     if (state.batch_used < state.batchLimit || state.paused) return;
     if (state.settings.autoRest) {
       this.catalog.db
@@ -177,7 +181,7 @@ export class PixivQueue {
     }
   }
   private completeRest() {
-    const state = this.sourceState();
+    const state = this.cadenceState();
     if (
       state.reason !== "batch_rest" ||
       !state.settings.autoRest ||
@@ -198,11 +202,14 @@ export class PixivQueue {
     const raise = this.catalog.db.prepare(
       "UPDATE jobs SET priority=MAX(priority,?) WHERE artwork_id=? AND status IN ('waiting','retry_wait')",
     );
+    const rebuild = rebuildCancelled ? this.catalog.db.prepare(
+      "UPDATE jobs SET status='waiting',last_error=NULL,updated_at=? WHERE artwork_id=? AND status='cancelled'",
+    ) : null;
     this.catalog.db.transaction(() => {
       for (const id of new Set(ids)) {
         if (!/^[1-9]\d{4,11}$/.test(id)) throw new Error("Invalid artwork ID");
         count += stmt.run(randomUUID(), id, priority, this.now()).changes;
-        if(rebuildCancelled)count+=this.catalog.db.prepare("UPDATE jobs SET status='waiting',last_error=NULL,updated_at=? WHERE artwork_id=? AND status='cancelled'").run(this.now(),id).changes;
+        if (rebuild) count += rebuild.run(this.now(), id).changes;
         raise.run(priority, id);
       }
     })();

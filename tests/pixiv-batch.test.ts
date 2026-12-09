@@ -407,3 +407,19 @@ test("persisted worker scope isolates preexisting global pending jobs and report
     await reopened.close();
   } finally { await f.cleanup(); }
 });
+
+test("nonrecursive Pixiv preview and execution count use the same Unicode directory boundary", async () => {
+  const f = fixture();
+  try {
+    f.file("direct", "😀/10001.jpg", "10001");
+    f.file("nested", "😀/x/10002.jpg", "10002");
+    const scope = f.scope("😀", false);
+    const preview = f.q.previewScope(scope);
+    assert.equal(preview.eligibleArtworkCount, 1);
+    f.q.enqueue(["10001", "10002"]);
+    f.q.setRunScope(scope);
+    assert.equal(f.q.scopePending(), 1);
+  } finally {
+    await f.cleanup();
+  }
+});

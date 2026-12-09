@@ -1,6 +1,6 @@
 import {AUTO_NEW_SCHEMA} from "./auto-new-images.js";
 import {dataPathExclusion} from "./data-path.js";
-import {visibleFilesView,hasDotDirectory,excludedDirectorySql} from "./directory-policy.js";
+import {visibleFilesView,hasDotDirectory,excludedDirectorySql,excludedFileSql} from "./directory-policy.js";
 import {removeExcludedDirectoryRecords} from "./directory-migration.js";
 import {hideManagedDataDirectory} from "./managed-data.js";
 import {
@@ -11,10 +11,11 @@ import {
   type AutoTagScope,
 } from "./ai-effective.js";
 import Database from "better-sqlite3";
+import { DatabaseReadCache } from "./database-read-cache.js";
 import { mkdirSync, realpathSync } from "node:fs";
 import { writeFile, realpath, lstat, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
-import { createHash, randomUUID } from "node:crypto";
+import { hash, randomUUID } from "node:crypto";
 import type {
   ArtworkPayload,
   FileItem,
@@ -29,7 +30,7 @@ import { deltaE } from "./images.js";
 import { directoryPath } from "../directory-path.js";
 
 export const normalize = (s: string) =>
-  s.normalize("NFKC").trim().toLocaleLowerCase("und");
+  /^[\x00-\x7f]*$/.test(s) ? s.trim().toLowerCase() : s.normalize("NFKC").trim().toLocaleLowerCase("und");
 const id = () => randomUUID();
 const clamp = (
   n: number | undefined,
@@ -39,9 +40,10 @@ const clamp = (
 ) => Math.max(min, Math.min(max, n ?? fallback));
 export class Catalog {
   cacheDirectory: string;
-  managedPathExclusion(){const a=dataPathExclusion(this.dataDir),b=dataPathExclusion(this.cacheDirectory);return (target:string)=>a(target)||b(target);}
+  managedPathExclusion(){return dataPathExclusion(this.dataDir, this.cacheDirectory);}
   isManagedPath(target:string){return this.managedPathExclusion()(target);}
-  private bulkQuery = false;
+  private readonly statsCounts: DatabaseReadCache<null, {files: number; features: number}>;
+  private readonly countCache: DatabaseReadCache<string, number>;
   private aiScores: Map<string, number> | null = null;
   readonly db: Database.Database;
   readonly dataDir: string;
@@ -53,19 +55,30 @@ export class Catalog {
     mkdirSync(this.dataDir, { recursive: true });
     this.dataDirectoryWarning=hideManagedDataDirectory(this.dataDir);
     this.db = new Database(path.join(this.dataDir, "catalog.sqlite"));
+    this.countCache = new DatabaseReadCache(this.db);
+    this.statsCounts = new DatabaseReadCache(this.db);
     this.db.function("normalize_text", { deterministic: true }, (value) =>
       normalize(String(value ?? "")),
     );
+    // Keep hot palette distances across repeated pages. The serialized palette, target and threshold
+    // completely determine the distance, including after a rescan, restore, or external write.
+    const paletteDistances = new Map<string, {target: string; threshold: number; distance: number}>();
     this.db.function(
       "palette_distance",
       { deterministic: true },
       (palette, hex, minWeight) => {
         if (!palette) return null;
-        const colors = JSON.parse(String(palette));
-        const distances = colors
-          .filter((x: any) => x.weight >= Number(minWeight))
-          .map((x: any) => deltaE(String(hex), x.hex));
-        return distances.length ? Math.min(...distances) : 1000;
+        const json = String(palette), target = String(hex), threshold = Number(minWeight);
+        const previous = paletteDistances.get(json);
+        if (previous?.target === target && previous.threshold === threshold) return previous.distance;
+        let distance = 1000;
+        for (const color of JSON.parse(json)) {
+          if (color.weight >= threshold) distance = Math.min(distance, deltaE(target, color.hex));
+        }
+        // Five-colour palettes are small; oversized imported records can still be searched.
+        if (previous || (paletteDistances.size < 4096 && json.length <= 512))
+          paletteDistances.set(json, {target, threshold, distance});
+        return distance;
       },
     );
     this.db.pragma("journal_mode = WAL");
@@ -76,12 +89,19 @@ export class Catalog {
       "ai_similarity",
       (fileId) => this.aiScores?.get(String(fileId)) ?? null,
     );
-    this.db.function(
-      "ai_fingerprint",
-      { deterministic: true },
-      (id, bytes, mtime) =>
-        createHash("sha256").update(`${id}:${bytes}:${mtime}`).digest("hex"),
-    );
+    // The jobs and coverage queries independently verify the same on-disk fingerprints.
+    const fingerprints = new Map<string, string>();
+    this.db.function("ai_fingerprint", { deterministic: true }, (id, bytes, mtime) => {
+      const input = `${id}:${bytes}:${mtime}`;
+      const cached = fingerprints.get(input);
+      if (cached !== undefined) return cached;
+      const digest = hash("sha256", input, "hex");
+      if (input.length <= 256) {
+        if (fingerprints.size >= 8192) fingerprints.clear();
+        fingerprints.set(input, digest);
+      }
+      return digest;
+    });
     this.db.exec(`
   CREATE TABLE IF NOT EXISTS roots(id TEXT PRIMARY KEY,path TEXT NOT NULL UNIQUE,status TEXT NOT NULL DEFAULT 'online',created_at INTEGER NOT NULL,last_scan_at INTEGER);
   CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY,root_id TEXT NOT NULL REFERENCES roots(id) ON DELETE CASCADE,relative_path TEXT NOT NULL,bytes INTEGER NOT NULL,mtime_ms REAL NOT NULL,identity TEXT,added_at INTEGER NOT NULL,last_seen_scan TEXT,missing INTEGER NOT NULL DEFAULT 0,artwork_id TEXT,page INTEGER,candidate_artwork_id TEXT,favorite INTEGER NOT NULL DEFAULT 0,rating INTEGER NOT NULL DEFAULT 0,width INTEGER,height INTEGER,format TEXT,thumbnail_key TEXT,feature_version TEXT,processing_error TEXT,UNIQUE(root_id,relative_path));
@@ -108,6 +128,19 @@ export class Catalog {
   CREATE TABLE IF NOT EXISTS features(file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,palette_json TEXT NOT NULL,brightness REAL NOT NULL,saturation REAL NOT NULL,warmth TEXT NOT NULL,algorithm_version TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS files_root ON files(root_id,missing); CREATE INDEX IF NOT EXISTS files_identity ON files(root_id,identity,bytes,mtime_ms); CREATE INDEX IF NOT EXISTS files_artwork ON files(artwork_id); CREATE INDEX IF NOT EXISTS files_added ON files(added_at DESC,id); CREATE INDEX IF NOT EXISTS files_dimensions ON files(height,width);
   CREATE INDEX IF NOT EXISTS artwork_tags_tag ON artwork_tags(tag_id,artwork_id); CREATE INDEX IF NOT EXISTS overrides_tag ON file_tag_overrides(tag_id,file_id,action); CREATE INDEX IF NOT EXISTS jobs_ready ON jobs(status,next_run_at,priority);
+  CREATE INDEX IF NOT EXISTS files_visible_scope ON files(root_id,missing) WHERE NOT ${excludedFileSql("relative_path")};
+  CREATE INDEX IF NOT EXISTS files_thumbnail_key ON files(thumbnail_key) WHERE thumbnail_key IS NOT NULL;
+  CREATE INDEX IF NOT EXISTS files_unformatted ON files(root_id) WHERE format IS NULL;
+  CREATE INDEX IF NOT EXISTS files_gallery_name ON files(relative_path COLLATE NOCASE,id);
+  CREATE INDEX IF NOT EXISTS files_gallery_rating ON files(rating DESC,id);
+  CREATE INDEX IF NOT EXISTS files_gallery_pixels ON files((width*height) DESC,id);
+  CREATE INDEX IF NOT EXISTS files_gallery_favorites ON files(added_at DESC,id) WHERE favorite=1;
+  CREATE INDEX IF NOT EXISTS files_directory_path ON files(root_id,replace(relative_path,char(92),'/') COLLATE NOCASE);
+  CREATE INDEX IF NOT EXISTS artworks_creator ON artworks(creator_id,id);
+  CREATE INDEX IF NOT EXISTS tag_aliases_tag ON tag_aliases(tag_id);
+  CREATE INDEX IF NOT EXISTS tags_name ON tags(name,id);
+  CREATE INDEX IF NOT EXISTS ai_reviews_accepted_tag ON ai_reviews(tag_id,file_id) WHERE action='accept';
+  CREATE INDEX IF NOT EXISTS collection_items_file ON collection_items(file_id);
   PRAGMA user_version=1;`);
     this.db.exec(AUTO_NEW_SCHEMA);
     this.db.exec(visibleFilesView());
@@ -122,7 +155,7 @@ export class Catalog {
         "ALTER TABLE files ADD COLUMN cache_evicted INTEGER NOT NULL DEFAULT 0",
       );
     this.db.exec(
-      "UPDATE files SET format=CASE WHEN lower(relative_path) LIKE '%.jpg' OR lower(relative_path) LIKE '%.jpeg' THEN 'jpeg' WHEN lower(relative_path) LIKE '%.png' THEN 'png' ELSE format END WHERE format IS NULL",
+      "UPDATE files SET format=CASE WHEN lower(relative_path) LIKE '%.jpg' OR lower(relative_path) LIKE '%.jpeg' THEN 'jpeg' WHEN lower(relative_path) LIKE '%.png' THEN 'png' ELSE format END WHERE format IS NULL AND (lower(relative_path) LIKE '%.jpg' OR lower(relative_path) LIKE '%.jpeg' OR lower(relative_path) LIKE '%.png')",
     );
     this.directoryMigration=removeExcludedDirectoryRecords(this.db,this.dataDir);
   }
@@ -137,7 +170,8 @@ export class Catalog {
       .all() as LibraryRoot[];
   }
   getRoot(rootId: string): LibraryRoot {
-    const r = this.roots().find((x) => x.id === rootId);
+    const r = this.db.prepare(`SELECT id,path,status,created_at createdAt,last_scan_at lastScanAt
+      FROM roots WHERE id=? AND NOT ${excludedDirectorySql("path")}`).get(rootId) as LibraryRoot | undefined;
     if (!r) throw new Error("ROOT_NOT_FOUND");
     return r;
   }
@@ -193,8 +227,13 @@ export class Catalog {
   async resolveOriginal(fileId: string) {
     return safeResolve(this, fileId);
   }
-  private selectSql() {
-    return `SELECT f.id,f.root_id rootId,f.relative_path relativePath,f.bytes,f.mtime_ms mtimeMs,f.added_at addedAt,f.missing,f.artwork_id artworkId,f.page,f.candidate_artwork_id candidateArtworkId,f.favorite,f.rating,f.width,f.height,f.format,f.thumbnail_key thumbnailKey,a.title,c.name creatorName,z.palette_json paletteJson FROM files_visible f LEFT JOIN artworks a ON a.id=f.artwork_id LEFT JOIN creators c ON c.id=a.creator_id LEFT JOIN features z ON z.file_id=f.id`;
+  private visibleByRoot() {
+    // Root-first counting can use the partial (root_id,missing) index without evaluating paths per file.
+    return ` FROM roots r CROSS JOIN files f ON f.root_id=r.id
+      WHERE NOT ${excludedDirectorySql("r.path")} AND NOT ${excludedFileSql("f.relative_path")}`;
+  }
+  private selectSql(from = "files_visible f", extra = "") {
+    return `SELECT f.id,f.root_id rootId,f.relative_path relativePath,f.bytes,f.mtime_ms mtimeMs,f.added_at addedAt,f.missing,f.artwork_id artworkId,f.page,f.candidate_artwork_id candidateArtworkId,f.favorite,f.rating,f.width,f.height,f.format,f.thumbnail_key thumbnailKey,a.title,c.name creatorName,z.palette_json paletteJson${extra} FROM ${from} LEFT JOIN artworks a ON a.id=f.artwork_id LEFT JOIN creators c ON c.id=a.creator_id LEFT JOIN features z ON z.file_id=f.id`;
   }
   private mapFile(row: any): FileItem {
     const { paletteJson, ...rest } = row;
@@ -222,28 +261,27 @@ export class Catalog {
         "SELECT a.*,c.name creator_name FROM artworks a JOIN creators c ON c.id=a.creator_id WHERE a.id=?",
       )
       .get(file.artworkId) as any;
-    const tags = (
-      this.db
-        .prepare(
-          `SELECT t.id,t.name,t.category,EXISTS(SELECT 1 FROM artwork_tags at WHERE at.artwork_id=f.artwork_id AND at.tag_id=t.id) inherited,o.action override FROM files_visible f CROSS JOIN tags t LEFT JOIN file_tag_overrides o ON o.file_id=f.id AND o.tag_id=t.id WHERE f.id=? AND (o.action IS NOT NULL OR EXISTS(SELECT 1 FROM artwork_tags at WHERE at.artwork_id=f.artwork_id AND at.tag_id=t.id))`,
-        )
-        .all(fileId) as any[]
-    ).map((t) => ({
-      ...t,
-      inherited: !!t.inherited,
-      effective:
-        t.override !== "exclude" && (!!t.inherited || t.override === "add"),
-      aliases: (
-        this.db
-          .prepare("SELECT alias FROM tag_aliases WHERE tag_id=?")
-          .all(t.id) as any[]
-      ).map((x) => x.alias),
-      rawSource: this.db
-        .prepare(
-          "SELECT raw_name name,translation FROM artwork_tags WHERE artwork_id=? AND tag_id=?",
-        )
-        .all(file.artworkId, t.id),
-    }));
+    const tags = (this.db.prepare(`
+      WITH applicable(tag_id) AS (
+        SELECT tag_id FROM artwork_tags WHERE artwork_id=?
+        UNION SELECT tag_id FROM file_tag_overrides WHERE file_id=?
+      )
+      SELECT t.id,t.name,t.category,o.action override,
+        (SELECT json_group_array(alias) FROM tag_aliases WHERE tag_id=t.id) aliasJson,
+        (SELECT json_group_array(json_object('name',raw_name,'translation',translation))
+           FROM artwork_tags WHERE artwork_id=? AND tag_id=t.id) sourceJson
+      FROM applicable x CROSS JOIN tags t ON t.id=x.tag_id
+      LEFT JOIN file_tag_overrides o ON o.file_id=? AND o.tag_id=t.id
+      ORDER BY t.rowid`).all(file.artworkId, fileId, file.artworkId, fileId) as any[]).map(
+      ({aliasJson, sourceJson, ...tag}) => {
+        const rawSource = JSON.parse(sourceJson);
+        const inherited = rawSource.length > 0;
+        return {
+          ...tag, inherited, effective: tag.override !== "exclude" && (inherited || tag.override === "add"),
+          aliases: JSON.parse(aliasJson), rawSource,
+        };
+      },
+    );
     return {
       ...file,
       root: this.getRoot(file.rootId),
@@ -273,29 +311,27 @@ export class Catalog {
         : null,
     };
   }
-  setFavorite(fileIds: string[], value: boolean) {
+  private requireVisibleFiles(idsJson: string) {
+    const missing = this.db.prepare(`SELECT 1 FROM json_each(?) requested
+      WHERE NOT EXISTS (SELECT 1 FROM files_visible f WHERE f.id=requested.value) LIMIT 1`).get(idsJson);
+    if (missing) throw new Error("FILE_NOT_FOUND");
+  }
+  private setFileField(fileIds: string[], field: "favorite" | "rating", value: number) {
+    if (!fileIds.length) return 0;
+    const ids = JSON.stringify(fileIds);
     return this.db.transaction(() => {
-      for (const fileId of fileIds) {
-        this.getFile(fileId);
-        this.db
-          .prepare("UPDATE files SET favorite=? WHERE id=?")
-          .run(+value, fileId);
-      }
+      this.requireVisibleFiles(ids);
+      this.db.prepare(`UPDATE files SET ${field}=? WHERE id IN (SELECT value FROM json_each(?))`).run(value, ids);
       return fileIds.length;
     })();
+  }
+  setFavorite(fileIds: string[], value: boolean) {
+    return this.setFileField(fileIds, "favorite", +value);
   }
   setRating(fileIds: string[], rating: number) {
     if (!Number.isInteger(rating) || rating < 0 || rating > 5)
       throw new Error("INVALID_RATING");
-    return this.db.transaction(() => {
-      for (const fileId of fileIds) {
-        this.getFile(fileId);
-        this.db
-          .prepare("UPDATE files SET rating=? WHERE id=?")
-          .run(rating, fileId);
-      }
-      return fileIds.length;
-    })();
+    return this.setFileField(fileIds, "rating", rating);
   }
   enableAutomaticTags(scope: AutoTagScope) {
     this.getRoot(scope.rootId);
@@ -390,18 +426,45 @@ export class Catalog {
       );
     return created;
   }
-  effectiveTag(tagId: string) {
-    return `(EXISTS(SELECT 1 FROM artwork_tags at WHERE at.artwork_id=f.artwork_id AND at.tag_id=${tagId}) OR EXISTS(SELECT 1 FROM file_tag_overrides ot WHERE ot.file_id=f.id AND ot.tag_id=${tagId} AND ot.action='add') OR EXISTS(SELECT 1 FROM danbooru_tags dt WHERE dt.file_id=f.id AND dt.tag_id=${tagId}) OR EXISTS(SELECT 1 FROM ai_auto_effective ae WHERE ae.file_id=f.id AND ae.tag_id=${tagId}) OR EXISTS(SELECT 1 FROM ai_reviews ar WHERE ar.file_id=f.id AND ar.tag_id=${tagId} AND ar.action='accept')) AND NOT EXISTS(SELECT 1 FROM file_tag_overrides ex WHERE ex.file_id=f.id AND ex.tag_id=${tagId} AND ex.action='exclude')`;
+  /** Drive selective filters from tag indexes, applying exclusions to each source tag. */
+  private effectiveTagFiles() {
+    return `WITH selected(tag_id) AS MATERIALIZED (SELECT value FROM json_each(?)), related(file_id,tag_id) AS (
+      SELECT f.id,at.tag_id FROM selected s CROSS JOIN artwork_tags at ON at.tag_id=s.tag_id CROSS JOIN files f ON f.artwork_id=at.artwork_id
+      UNION ALL SELECT o.file_id,o.tag_id FROM selected s CROSS JOIN file_tag_overrides o ON o.tag_id=s.tag_id AND o.action='add'
+      UNION ALL SELECT d.file_id,d.tag_id FROM selected s CROSS JOIN danbooru_tags d ON d.tag_id=s.tag_id
+      UNION ALL SELECT a.file_id,a.tag_id FROM selected s CROSS JOIN ai_auto_effective a ON a.tag_id=s.tag_id
+      UNION ALL SELECT r.file_id,r.tag_id FROM selected s CROSS JOIN ai_reviews r ON r.tag_id=s.tag_id AND r.action='accept'
+    ) SELECT file_id FROM related x WHERE NOT EXISTS (
+      SELECT 1 FROM file_tag_overrides o WHERE o.file_id=x.file_id AND o.tag_id=x.tag_id AND o.action='exclude'
+    )`;
   }
-  private textTagFileIds(pattern: string): string[] {
-    const rows = this.db
-      .prepare(
-        `WITH translated AS MATERIALIZED(SELECT tag FROM ai_lexicon WHERE normalize_text(display_name) LIKE ? ESCAPE '\\'), matching AS MATERIALIZED(SELECT tag_id FROM tag_aliases WHERE alias_key LIKE ? ESCAPE '\\' UNION SELECT k.tag_id FROM ai_tag_keys k JOIN translated x ON x.tag=k.tag UNION SELECT d.tag_id FROM danbooru_tags d JOIN translated x ON x.tag=d.raw_name), related AS (SELECT r.file_id,r.tag_id FROM ai_reviews r JOIN translated x ON x.tag=r.tag WHERE r.tag_id IS NOT NULL AND r.action='accept' UNION SELECT f.id file_id,a.tag_id FROM artwork_tags a JOIN matching m ON m.tag_id=a.tag_id JOIN files_visible f ON f.artwork_id=a.artwork_id UNION SELECT o.file_id,o.tag_id FROM file_tag_overrides o JOIN matching m ON m.tag_id=o.tag_id WHERE o.action='add' UNION SELECT r.file_id,r.tag_id FROM ai_reviews r JOIN matching m ON m.tag_id=r.tag_id WHERE r.action='accept' UNION SELECT d.file_id,d.tag_id FROM danbooru_tags d JOIN matching m ON m.tag_id=d.tag_id UNION SELECT a.file_id,a.tag_id FROM ai_auto_effective a JOIN matching m ON m.tag_id=a.tag_id) SELECT DISTINCT r.file_id FROM related r WHERE NOT EXISTS(SELECT 1 FROM file_tag_overrides o WHERE o.file_id=r.file_id AND o.tag_id=r.tag_id AND o.action='exclude')`,
+  private textFiles() {
+    // Each string is normalized once per source row, independent of how many files inherit it.
+    return `WITH
+      translated AS MATERIALIZED (SELECT tag FROM ai_lexicon WHERE normalize_text(display_name) LIKE ? ESCAPE '\\'),
+      matching AS MATERIALIZED (
+        SELECT tag_id FROM tag_aliases WHERE alias_key LIKE ? ESCAPE '\\'
+        UNION SELECT k.tag_id FROM translated x CROSS JOIN ai_tag_keys k ON k.tag=x.tag
+        UNION SELECT d.tag_id FROM translated x JOIN danbooru_tags d ON d.raw_name=x.tag
+      ), related(file_id,tag_id) AS (
+        SELECT r.file_id,r.tag_id FROM translated x JOIN ai_reviews r ON r.tag=x.tag WHERE r.tag_id IS NOT NULL AND r.action='accept'
+        UNION ALL SELECT f.id,a.tag_id FROM matching m CROSS JOIN artwork_tags a ON a.tag_id=m.tag_id CROSS JOIN files f ON f.artwork_id=a.artwork_id
+        UNION ALL SELECT o.file_id,o.tag_id FROM matching m CROSS JOIN file_tag_overrides o ON o.tag_id=m.tag_id WHERE o.action='add'
+        UNION ALL SELECT r.file_id,r.tag_id FROM matching m CROSS JOIN ai_reviews r ON r.tag_id=m.tag_id WHERE r.action='accept'
+        UNION ALL SELECT d.file_id,d.tag_id FROM matching m CROSS JOIN danbooru_tags d ON d.tag_id=m.tag_id
+        UNION ALL SELECT a.file_id,a.tag_id FROM matching m CROSS JOIN ai_auto_effective a ON a.tag_id=m.tag_id
       )
-      .all(pattern, pattern) as any[];
-    return rows.map((r) => r.file_id);
+      SELECT file_id FROM related r WHERE NOT EXISTS (
+        SELECT 1 FROM file_tag_overrides o WHERE o.file_id=r.file_id AND o.tag_id=r.tag_id AND o.action='exclude'
+      )
+      UNION ALL SELECT id FROM files WHERE normalize_text(relative_path) LIKE ? ESCAPE '\\'
+      UNION ALL SELECT f.id FROM artworks a CROSS JOIN files f ON f.artwork_id=a.id WHERE normalize_text(a.title) LIKE ? ESCAPE '\\'
+      UNION ALL SELECT f.id FROM creators c CROSS JOIN artworks a ON a.creator_id=c.id CROSS JOIN files f ON f.artwork_id=a.id
+        WHERE normalize_text(c.name) LIKE ? ESCAPE '\\'`;
   }
-  query(req: QueryRequest = {}): QueryResult {
+  private readQuery(req: QueryRequest, mode: "ids"): string[];
+  private readQuery(req: QueryRequest, mode: "all" | "page"): QueryResult;
+  private readQuery(req: QueryRequest, mode: "ids" | "all" | "page"): QueryResult | string[] {
     const filters: Filter[] = [];
     const expand = (f: Filter, seen = new Set<string>()) => {
       const copy = { ...f };
@@ -420,7 +483,7 @@ export class Catalog {
     };
     expand(req.filter ?? {});
     const where: string[] = [];
-    let countArtwork = false, countCreator = false, countFeatures = false;
+    let countArtwork = false, countFeatures = false;
     if (this.aiScores) where.push("ai_similarity(f.id) IS NOT NULL");
     const args: any[] = [];
     const add = (sql: string, ...values: any[]) => {
@@ -478,31 +541,21 @@ export class Catalog {
           filter.aspectTolerance ?? 0.03,
         );
       if (filter.text) {
-        countArtwork = countCreator = true;
         const t = "%" + normalize(filter.text).replace(/[\\%_]/g, "\\$&") + "%";
-        const tagFiles = this.textTagFileIds(t);
-        add(
-          `(normalize_text(f.relative_path) LIKE ? ESCAPE '\\' OR normalize_text(a.title) LIKE ? ESCAPE '\\' OR normalize_text(c.name) LIKE ? ESCAPE '\\' OR f.id IN (SELECT value FROM json_each(?)))`,
-          t,
-          t,
-          t,
-          JSON.stringify(tagFiles),
-        );
+        // Whitespace normalizes to an empty substring and matches every path.
+        if (t !== "%%") add(`f.id IN (${this.textFiles()})`, t, t, t, t, t);
       }
       for (const group of filter.tags ?? []) {
-        if (group.ids.length) {
-          const parts = group.ids.map(() => `(${this.effectiveTag("?")})`); // each tag placeholder appears six times
-          add(
-            "(" + parts.join(group.mode === "all" ? " AND " : " OR ") + ")",
-            ...group.ids.flatMap((x) => [x, x, x, x, x, x]),
-          );
-        }
+        if (!group.ids.length) continue;
+        const groups = group.mode === "all" ? group.ids.map(id => [id]) : [group.ids];
+        for (const ids of groups)
+          add(`f.id IN (${this.effectiveTagFiles()})`, JSON.stringify(ids));
       }
-      for (const tag of filter.excludeTagIds ?? [])
-        add(`NOT (${this.effectiveTag("?")})`, tag, tag, tag, tag, tag, tag);
+      if (filter.excludeTagIds?.length)
+        add(`f.id NOT IN (${this.effectiveTagFiles()})`, JSON.stringify(filter.excludeTagIds));
       if (filter.collectionId)
         add(
-          "EXISTS(SELECT 1 FROM collection_items ci WHERE ci.collection_id=? AND ci.file_id=f.id)",
+          "f.id IN (SELECT file_id FROM collection_items WHERE collection_id=?)",
           filter.collectionId,
         );
       if (filter.unorganized)
@@ -527,101 +580,103 @@ export class Catalog {
           if (t[key] !== undefined) add(`${col}${op}?`, t[key]);
       }
     }
-    const base =
-      this.selectSql() + (where.length ? " WHERE " + where.join(" AND ") : "");
-    const sorts = {
-      added_desc: "f.added_at DESC,f.id",
-      name: "f.relative_path COLLATE NOCASE,f.id",
-      rating_desc: "f.rating DESC,f.id",
-      pixels_desc: "(f.width*f.height) DESC,f.id",
-      color: "f.id",
-    };
     const offset = clamp(req.offset, 0, 1e9, 0),
-      limit = clamp(req.limit, 1, this.bulkQuery ? 1e9 : 500, 100);
-    let queryBase = this.aiScores
-      ? base.replace(
-          "SELECT f.id,",
-          "SELECT ai_similarity(f.id) semanticScore,f.id,",
-        )
-      : base;
-    let order = this.aiScores
-      ? "ai_similarity(f.id) DESC,f.id"
-      : sorts[req.sort ?? "added_desc"];
-    const countWhere = [...where];
-    let distanceOrder = "NULL";
+      limit = clamp(req.limit, 1, mode === "page" ? 500 : 1e9, 100);
+    let colorOrder = "NULL";
     for (const filter of filters) {
-      if (filter.color) {
-        const color = filter.color;
-        if (!/^#[0-9a-f]{6}$/i.test(color.hex))
-          throw new Error("INVALID_COLOR");
-        const colorExpr = `palette_distance(z.palette_json, '${color.hex}', ${clamp(color.minWeight, 0, 1, 0.08)})`;
-        const condition = `(${colorExpr}<=${clamp(color.tolerance, 0, 200, 35)}${color.includeUnanalyzed ? " OR z.file_id IS NULL" : ""})`;
-        if (color.restrict !== false) {
-          countFeatures = true;
-          countWhere.push(condition);
-          queryBase += queryBase.includes(" WHERE ")
-            ? " AND " + condition
-            : " WHERE " + condition;
-        }
-        if (req.sort === "color" && !this.aiScores) {
-          distanceOrder = colorExpr;
-          order = colorExpr + " ASC NULLS LAST,f.id";
-        }
+      if (!filter.color) continue;
+      const color = filter.color;
+      if (!/^#[0-9a-f]{6}$/i.test(color.hex)) throw new Error("INVALID_COLOR");
+      // Skip crossing from SQLite into JS for files with no analysed palette.
+      const distance = `CASE WHEN z.palette_json IS NOT NULL THEN palette_distance(z.palette_json, '${color.hex}', ${clamp(color.minWeight, 0, 1, 0.08)}) END`;
+      if (color.restrict !== false) {
+        countFeatures = true;
+        add(`(${distance}<=${clamp(color.tolerance, 0, 200, 35)}${color.includeUnanalyzed ? " OR z.file_id IS NULL" : ""})`);
       }
+      if (req.sort === "color" && !this.aiScores) colorOrder = distance;
     }
-    if (req.stackArtworks) {
-      const inner = queryBase
-        .replace(
-          "SELECT ",
-          `SELECT ${distanceOrder} colorDistance,ROW_NUMBER() OVER(PARTITION BY COALESCE(f.artwork_id,f.id) ORDER BY ${order}) stackRow,COUNT(*) OVER(PARTITION BY COALESCE(f.artwork_id,f.id)) matchedCount,COALESCE(lc.localCount,1) localCount,`,
-        )
-        .replace(
-          " FROM files_visible f LEFT JOIN",
-          " FROM files_visible f LEFT JOIN (SELECT artwork_id,COUNT(*) localCount FROM files_visible WHERE artwork_id IS NOT NULL GROUP BY artwork_id) lc ON lc.artwork_id=f.artwork_id LEFT JOIN",
-        );
-      const grouped = "SELECT * FROM (" + inner + ") WHERE stackRow=1";
-      const total = (
-        this.db
-          .prepare("SELECT COUNT(*) n FROM (" + grouped + ")")
-          .get(...args) as any
-      ).n;
-      const publicOrder = this.aiScores
-        ? "semanticScore DESC,id"
-        : req.sort === "color"
-          ? "colorDistance ASC NULLS LAST,id"
-          : req.sort === "name"
-            ? "relativePath COLLATE NOCASE,id"
-            : req.sort === "rating_desc"
-              ? "rating DESC,id"
-              : req.sort === "pixels_desc"
-                ? "width*height DESC,id"
-                : "addedAt DESC,id";
-      return {
-        items: this.db
-          .prepare(grouped + " ORDER BY " + publicOrder + " LIMIT ? OFFSET ?")
-          .all(...args, limit, offset)
-          .map((row) => this.mapFile(row)),
-        total,
-        offset,
-        limit,
-      };
-    }
-    // Count only filter dependencies; projected metadata is needed for the page, not every matching file.
-    const countFrom = " FROM files_visible f"
+
+    const from = (features: boolean) => " FROM files_visible f"
       + (countArtwork ? " LEFT JOIN artworks a ON a.id=f.artwork_id" : "")
-      + (countCreator ? " LEFT JOIN creators c ON c.id=a.creator_id" : "")
-      + (countFeatures ? " LEFT JOIN features z ON z.file_id=f.id" : "");
-    const total = (this.db.prepare("SELECT COUNT(*) n" + countFrom
-      + (countWhere.length ? " WHERE " + countWhere.join(" AND ") : "")).get(...args) as any).n;
-    return {
-      items: this.db
-        .prepare(queryBase + " ORDER BY " + order + " LIMIT ? OFFSET ?")
-        .all(...args, limit, offset)
-        .map((row) => this.mapFile(row)),
-      total,
-      offset,
-      limit,
+      + (features ? " LEFT JOIN features z ON z.file_id=f.id" : "");
+    const conditions = where.length ? " WHERE " + where.join(" AND ") : "";
+    const sources = from(countFeatures || colorOrder !== "NULL") + conditions;
+    const sorts = {
+      added_desc: ["f.added_at", "DESC"], name: ["f.relative_path", "COLLATE NOCASE"],
+      rating_desc: ["f.rating", "DESC"], pixels_desc: ["(f.width*f.height)", "DESC"],
+      color: [colorOrder, "ASC NULLS LAST"],
     };
+    const [sortKey, direction] = this.aiScores ? ["ai_similarity(f.id)", "DESC"] : sorts[req.sort ?? "added_desc"];
+    const order = (value: string, id: string) => sortKey === "NULL" ? id : `${value} ${direction},${id}`;
+    const pageOrder = order("sortKey", "id");
+    if (mode === "ids")
+      return this.db.prepare("SELECT f.id" + sources + " ORDER BY " + order(sortKey, "f.id")).pluck().all(...args) as string[];
+
+    if (mode === "all") {
+      const items = this.db.prepare(this.selectSql() + conditions + " ORDER BY " + order(sortKey, "f.id"))
+        .all(...args).map(row => this.mapFile(row));
+      return {items, total: items.length, offset, limit};
+    }
+    const sortProjection = `SELECT f.id,${sortKey} sortKey`;
+    let pageSql = sortProjection + sources + " ORDER BY " + order(sortKey, "f.id");
+    let metadata = this.aiScores ? ",p.sortKey semanticScore" : "";
+    let prefixPage: string | undefined;
+    let prefixMetadata = "";
+    if (req.stackArtworks) {
+      // Rank narrow keys only. Resolve artwork/creator/palette and local counts for the selected page.
+      const groupKey = "COALESCE(f.artwork_id,f.id)";
+      const matches = sortProjection + `,${groupKey} stackKey` + sources;
+      const window = `PARTITION BY stackKey ORDER BY ${pageOrder}`;
+      const ranked = `SELECT id,sortKey,COUNT(*) OVER (PARTITION BY stackKey) matchedCount,
+        ROW_NUMBER() OVER (${window}) stackRow FROM (${matches})`;
+      pageSql = `SELECT * FROM (${ranked}) WHERE stackRow=1 ORDER BY ${pageOrder}`;
+      metadata += `,${colorOrder !== "NULL" ? "p.sortKey" : "NULL"} colorDistance,p.stackRow,
+        CASE WHEN f.artwork_id IS NULL THEN 1 ELSE
+          (SELECT COUNT(*) FROM files_visible local WHERE local.artwork_id=f.artwork_id) END localCount`;
+
+      // In a sorted prefix the first member of every observed group is its global representative.
+      // For ordinary gallery pages try a bounded prefix before sorting the whole library.
+      const firstPageRows = offset + limit;
+      const plainGallery = !this.aiScores && filters.length === 1 && Object.keys(filters[0]).every(key => key === "missing");
+      if (plainGallery && firstPageRows <= 1024) {
+        const prefix = matches + " ORDER BY " + order(sortKey, "f.id") + ` LIMIT ${4 * firstPageRows}`;
+        prefixPage = `SELECT * FROM (SELECT id,sortKey,stackKey,ROW_NUMBER() OVER (${window}) stackRow
+          FROM (${prefix})) WHERE stackRow=1 ORDER BY ${pageOrder}`;
+        const missing = req.filter?.missing === undefined ? "" : ` AND peer.missing=${+req.filter.missing}`;
+        // An unlinked file's id may equal another file's artwork id. It belongs to the same stack.
+        prefixMetadata = metadata + `,(
+          (SELECT COUNT(*) FROM files_visible peer WHERE peer.artwork_id=p.stackKey${missing}) +
+          (SELECT COUNT(*) FROM files_visible peer WHERE peer.id=p.stackKey AND peer.artwork_id IS NULL${missing})
+        ) matchedCount`;
+      }
+      metadata += ",p.matchedCount";
+    }
+    const readPage = (sql: string, extra: string) => {
+      const page = `WITH page AS MATERIALIZED (${sql} LIMIT ? OFFSET ?) `;
+      const projection = this.selectSql("page p CROSS JOIN files f ON f.id=p.id", extra);
+      return this.db.prepare(page + projection + " ORDER BY " + order("p.sortKey", "p.id"))
+        .all(...args, limit, offset).map(row => this.mapFile(row));
+    };
+    let items = prefixPage ? readPage(prefixPage, prefixMetadata) : undefined;
+    if (!items || items.length < limit) items = readPage(pageSql, metadata);
+    // A partial final page already establishes the total, including an empty first page.
+    let total = offset + items.length;
+    if (items.length === limit || (items.length === 0 && offset > 0)) {
+      const broad = !where.length || (where.length === 1 && where[0] === "f.missing=?");
+      const countSources = broad ? this.visibleByRoot() + (where.length ? " AND " + where[0] : "")
+        : from(countFeatures) + conditions;
+      const countSql = "SELECT COUNT(" + (req.stackArtworks ? "DISTINCT COALESCE(f.artwork_id,f.id)" : "*")
+        + ")" + countSources;
+      const count = () => this.db.prepare(countSql).pluck().get(...args) as number;
+      total = this.aiScores ? count() : this.countCache.get(JSON.stringify([countSql, args]), count);
+    }
+    return { items, total, offset, limit };
+  }
+  query(req: QueryRequest = {}): QueryResult {
+    return this.readQuery(req, "page");
+  }
+  queryFileIds(filter: Filter): string[] {
+    return this.readQuery({filter}, "ids");
   }
   rankedQuery(req: QueryRequest, scores: Map<string, number>): QueryResult {
     this.aiScores = scores;
@@ -632,13 +687,7 @@ export class Catalog {
     }
   }
   queryAll(req: QueryRequest): import("../contracts.js").FileItem[] {
-    this.bulkQuery = true;
-    try {
-      return this.query({ ...req, offset: 0, limit: 1e9, stackArtworks: false })
-        .items;
-    } finally {
-      this.bulkQuery = false;
-    }
+    return this.readQuery({ ...req, offset: 0, limit: 1e9, stackArtworks: false }, "all").items;
   }
   authors(
     search = "",
@@ -647,7 +696,11 @@ export class Catalog {
   ): import("../api.js").AuthorDto[] {
     return this.db
       .prepare(
-        `SELECT c.id,c.name,COUNT(f.id) usageCount FROM creators c LEFT JOIN artworks a ON a.creator_id=c.id LEFT JOIN files_visible f ON f.artwork_id=a.id WHERE instr(normalize_text(c.name),?)>0 GROUP BY c.id ORDER BY normalize_text(c.name),c.id LIMIT ? OFFSET ?`,
+        `WITH page AS MATERIALIZED (
+          SELECT id,name,normalize_text(name) sortName FROM creators
+          WHERE instr(normalize_text(name),?)>0 ORDER BY sortName,id LIMIT ? OFFSET ?
+        ) SELECT p.id,p.name,(SELECT count(*) FROM artworks a CROSS JOIN files_visible f ON f.artwork_id=a.id
+          WHERE a.creator_id=p.id) usageCount FROM page p ORDER BY p.sortName,p.id`,
       )
       .all(
         normalize(search),
@@ -661,7 +714,7 @@ export class Catalog {
   tags(search = "", offset = 0, limit = 100, category?: TagCategory) {
     return this.db
       .prepare(
-        `WITH page AS MATERIALIZED(SELECT t.* FROM tags t WHERE (? IS NULL OR t.category=?) AND t.id IN (SELECT al.tag_id FROM tag_aliases al WHERE instr(al.alias_key,?)>0) ORDER BY t.name,t.id LIMIT ? OFFSET ?), effective AS (SELECT f.id file_id,at.tag_id FROM page p CROSS JOIN artwork_tags at ON at.tag_id=p.id CROSS JOIN files_visible f ON f.artwork_id=at.artwork_id UNION SELECT o.file_id,o.tag_id FROM page p JOIN file_tag_overrides o ON o.tag_id=p.id WHERE o.action='add' UNION SELECT r.file_id,r.tag_id FROM page p JOIN ai_reviews r ON r.tag_id=p.id WHERE r.action='accept' UNION SELECT d.file_id,d.tag_id FROM page p JOIN danbooru_tags d ON d.tag_id=p.id UNION SELECT a.file_id,a.tag_id FROM page p CROSS JOIN ai_auto_effective a ON a.tag_id=p.id), counts AS (SELECT e.tag_id,COUNT(DISTINCT e.file_id) n FROM effective e CROSS JOIN files_visible visible ON visible.id=e.file_id LEFT JOIN file_tag_overrides o ON o.file_id=e.file_id AND o.tag_id=e.tag_id AND o.action='exclude' WHERE o.file_id IS NULL GROUP BY e.tag_id) SELECT t.*,(SELECT json_group_array(alias) FROM tag_aliases al WHERE al.tag_id=t.id) aliasesJson,COALESCE(counts.n,0) usageCount FROM page t LEFT JOIN counts ON counts.tag_id=t.id ORDER BY t.name,t.id`,
+        `WITH page AS MATERIALIZED(SELECT t.* FROM tags t WHERE (? IS NULL OR t.category=?) AND EXISTS (SELECT 1 FROM tag_aliases al WHERE al.tag_id=t.id AND instr(al.alias_key,?)>0) ORDER BY t.name,t.id LIMIT ? OFFSET ?), effective AS (SELECT f.id file_id,at.tag_id FROM page p CROSS JOIN artwork_tags at ON at.tag_id=p.id CROSS JOIN files_visible f ON f.artwork_id=at.artwork_id UNION SELECT o.file_id,o.tag_id FROM page p JOIN file_tag_overrides o ON o.tag_id=p.id WHERE o.action='add' UNION SELECT r.file_id,r.tag_id FROM page p JOIN ai_reviews r ON r.tag_id=p.id WHERE r.action='accept' UNION SELECT d.file_id,d.tag_id FROM page p JOIN danbooru_tags d ON d.tag_id=p.id UNION SELECT a.file_id,a.tag_id FROM page p CROSS JOIN ai_auto_effective a ON a.tag_id=p.id), counts AS (SELECT e.tag_id,COUNT(DISTINCT e.file_id) n FROM effective e CROSS JOIN files_visible visible ON visible.id=e.file_id LEFT JOIN file_tag_overrides o ON o.file_id=e.file_id AND o.tag_id=e.tag_id AND o.action='exclude' WHERE o.file_id IS NULL GROUP BY e.tag_id) SELECT t.*,(SELECT json_group_array(alias) FROM tag_aliases al WHERE al.tag_id=t.id) aliasesJson,COALESCE(counts.n,0) usageCount FROM page t LEFT JOIN counts ON counts.tag_id=t.id ORDER BY t.name,t.id`,
       )
       .all(
         category ?? null,
@@ -728,22 +781,15 @@ export class Catalog {
     action: "add" | "exclude" | "clear",
   ) {
     return this.db.transaction(() => {
-      for (const fileId of fileIds) {
-        this.getFile(fileId);
-        for (const tagId of tagIds) {
-          if (action === "clear")
-            this.db
-              .prepare(
-                "DELETE FROM file_tag_overrides WHERE file_id=? AND tag_id=?",
-              )
-              .run(fileId, tagId);
-          else
-            this.db
-              .prepare(
-                "INSERT INTO file_tag_overrides VALUES(?,?,?) ON CONFLICT(file_id,tag_id) DO UPDATE SET action=excluded.action",
-              )
-              .run(fileId, tagId, action);
-        }
+      const files = JSON.stringify(fileIds), tags = JSON.stringify(tagIds);
+      this.requireVisibleFiles(files);
+      if (action === "clear") {
+        this.db.prepare(`DELETE FROM file_tag_overrides WHERE file_id IN (SELECT value FROM json_each(?))
+          AND tag_id IN (SELECT value FROM json_each(?))`).run(files,tags);
+      } else {
+        this.db.prepare(`INSERT INTO file_tag_overrides(file_id,tag_id,action)
+          SELECT f.value,t.value,? FROM json_each(?) f CROSS JOIN json_each(?) t WHERE true
+          ON CONFLICT(file_id,tag_id) DO UPDATE SET action=excluded.action`).run(action,files,tags);
       }
       return fileIds.length;
     })();
@@ -776,47 +822,30 @@ export class Catalog {
     createdTagIds: string[];
     collectionId?: string;
   }) {
+    const ids = JSON.stringify(scope.fileIds);
+    const files = this.db.prepare(`SELECT f.id,f.favorite,f.rating FROM json_each(?) ids
+      CROSS JOIN files_visible f ON f.id=ids.value ORDER BY ids.key`).all(ids) as
+        {id: string; favorite: number; rating: number}[];
+    if (files.length !== scope.fileIds.length) throw new Error("FILE_NOT_FOUND");
+
+    // Old undo records store ordered JSON. Preserve field and array order for conflict detection.
     return {
-      files: scope.fileIds.map((fileId) => {
-        const file = this.getFile(fileId);
-        return {
-          id: fileId,
-          ...(scope.favorite ? { favorite: file.favorite } : {}),
-          ...(scope.rating ? { rating: file.rating } : {}),
-        };
-      }),
-      overrides: scope.fileIds.flatMap((fileId) =>
-        scope.tagIds.map((tagId) => ({
-          fileId,
-          tagId,
-          action:
-            (
-              this.db
-                .prepare(
-                  "SELECT action FROM file_tag_overrides WHERE file_id=? AND tag_id=?",
-                )
-                .get(fileId, tagId) as any
-            )?.action ?? null,
-        })),
-      ),
-      ...(scope.collectionId
-        ? {
-            collection:
-              this.db
-                .prepare(
-                  "SELECT id,kind,created_at FROM collections WHERE id=?",
-                )
-                .get(scope.collectionId) ?? null,
-            members: scope.fileIds.map((fileId) => ({
-              fileId,
-              member: !!this.db
-                .prepare(
-                  "SELECT 1 FROM collection_items WHERE collection_id=? AND file_id=?",
-                )
-                .get(scope.collectionId!, fileId),
-            })),
-          }
-        : {}),
+      files: files.map(file => ({
+        id: file.id,
+        ...(scope.favorite ? {favorite: !!file.favorite} : {}),
+        ...(scope.rating ? {rating: file.rating} : {}),
+      })),
+      overrides: scope.tagIds.length ? this.db.prepare(`
+        SELECT f.value fileId,t.value tagId,o.action FROM json_each(?) f CROSS JOIN json_each(?) t
+        LEFT JOIN file_tag_overrides o ON o.file_id=f.value AND o.tag_id=t.value
+        ORDER BY f.key,t.key`).all(ids,JSON.stringify(scope.tagIds)) : [],
+      ...(scope.collectionId ? {
+        collection: this.db.prepare("SELECT id,kind,created_at FROM collections WHERE id=?").get(scope.collectionId) ?? null,
+        members: (this.db.prepare(`SELECT ids.value fileId,
+          EXISTS(SELECT 1 FROM collection_items ci WHERE ci.collection_id=? AND ci.file_id=ids.value) member
+          FROM json_each(?) ids ORDER BY ids.key`).all(scope.collectionId,ids) as {fileId:string;member:number}[])
+          .map(row => ({fileId:row.fileId, member:!!row.member})),
+      } : {}),
       created: scope.createdTagIds.length
         ? this.tagSnapshot({
             tagIds: scope.createdTagIds,
@@ -831,7 +860,7 @@ export class Catalog {
   ) {
     return this.db.transaction(() => {
       const fileIds = [...new Set(request.fileIds)];
-      for (const fileId of fileIds) this.getFile(fileId);
+      this.requireVisibleFiles(JSON.stringify(fileIds));
       if (
         request.collection &&
         (
@@ -931,23 +960,23 @@ export class Catalog {
       }
       const before = JSON.parse(record.before_json);
       if (scope.collectionId) {
-        for (const row of before.members)
-          this.collectionItems(scope.collectionId, [row.fileId], !row.member);
+        const members = before.members as { fileId: string; member: boolean }[];
+        for (const remove of [false,true])
+          this.collectionItems(scope.collectionId, members.filter(row => row.member !== remove).map(row => row.fileId), remove);
       }
-      for (const file of before.files) {
-        if (scope.favorite) this.setFavorite([file.id], file.favorite);
-        if (scope.rating) this.setRating([file.id], file.rating);
+      const fields = (["favorite","rating"] as const).filter(field => scope[field]);
+      if (fields.length) {
+        const updates = fields.map(field => `${field}=row.value ->> '$.${field}'`);
+        this.db.prepare(`UPDATE files SET ${updates.join(",")} FROM json_each(?) row
+          WHERE files.id=row.value ->> '$.id'`).run(JSON.stringify(before.files));
       }
-      for (const row of before.overrides) {
-        this.db
-          .prepare(
-            "DELETE FROM file_tag_overrides WHERE file_id=? AND tag_id=?",
-          )
-          .run(row.fileId, row.tagId);
-        if (row.action)
-          this.db
-            .prepare("INSERT INTO file_tag_overrides VALUES(?,?,?)")
-            .run(row.fileId, row.tagId, row.action);
+      if (before.overrides.length) {
+        const overrides = JSON.stringify(before.overrides);
+        this.db.prepare(`DELETE FROM file_tag_overrides WHERE (file_id,tag_id) IN
+          (SELECT value ->> '$.fileId',value ->> '$.tagId' FROM json_each(?))`).run(overrides);
+        this.db.prepare(`INSERT INTO file_tag_overrides
+          SELECT value ->> '$.fileId',value ->> '$.tagId',value ->> '$.action' FROM json_each(?)
+          WHERE value ->> '$.action' IS NOT NULL`).run(overrides);
       }
       for (const tagId of scope.createdTagIds)
         this.db.prepare("DELETE FROM tags WHERE id=?").run(tagId);
@@ -1264,16 +1293,13 @@ export class Catalog {
       .prepare("SELECT kind FROM collections WHERE id=?")
       .get(collectionId) as any;
     if (row?.kind !== "normal") throw new Error("NORMAL_COLLECTION_REQUIRED");
-    this.db.transaction(() => {
-      for (const fileId of fileIds)
-        this.db
-          .prepare(
-            remove
-              ? "DELETE FROM collection_items WHERE collection_id=? AND file_id=?"
-              : "INSERT OR IGNORE INTO collection_items VALUES(?,?)",
-          )
-          .run(collectionId, fileId);
-    })();
+    const ids = JSON.stringify(fileIds);
+    if (remove) {
+      this.db.prepare("DELETE FROM collection_items WHERE collection_id=? AND file_id IN (SELECT value FROM json_each(?))")
+        .run(collectionId,ids);
+    } else {
+      this.db.prepare("INSERT OR IGNORE INTO collection_items SELECT ?,value FROM json_each(?)").run(collectionId,ids);
+    }
   }
   private async safeOutput(destination: string) {
     if (!path.isAbsolute(destination))
@@ -1443,15 +1469,16 @@ export class Catalog {
     return target;
   }
   stats() {
+    const counts = this.statsCounts.get(null, () => ({
+      files: this.db.prepare("SELECT COUNT(*)" + this.visibleByRoot()).pluck().get() as number,
+      features: this.db.prepare("SELECT COUNT(*) FROM features z CROSS JOIN files_visible f ON f.id=z.file_id").pluck().get() as number,
+    }));
     return {
-      files: (this.db.prepare("SELECT COUNT(*) n FROM files_visible").get() as any).n,
+      ...counts,
       roots: this.roots(),
       jobs: this.db
         .prepare("SELECT status,COUNT(*) count FROM jobs GROUP BY status")
         .all(),
-      features: (
-        this.db.prepare("SELECT COUNT(*) n FROM features z JOIN files_visible f ON f.id=z.file_id").get() as any
-      ).n,
     };
   }
 }
