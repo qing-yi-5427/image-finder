@@ -52,10 +52,12 @@ const aiStorage = await openAiStorage(program, profile, catalog, aiHomePreferenc
 // The native window already runs in another process. This child can own the
 // catalog directly, just as the Electron service worker does.
 let pixivSession;
+let closing = false;
 async function sourceSession() {
   const host = process.env.IMAGE_FINDER_PIXIV_HOST;
   if (!host) throw new Error("需要 Pixiv 浏览器宿主");
   const { PixivSession } = await import("./pixiv-session.mjs");
+  if (closing) throw new Error("Service closing");
   return pixivSession ??= new PixivSession(catalog, profile, host);
 }
 const service = new ImageFinderService(catalog, {
@@ -253,10 +255,15 @@ try {
     reply.then(() => replies.delete(reply), () => replies.delete(reply));
   }
 } finally {
+  closing = true;
   ready.resolve(null);
-  await media?.close();
-  (await fileBridge)?.close();
-  await pixivSession?.close();
-  await Promise.allSettled(replies);
-  await service.close();
+  // Closing the service cancels active scans and inference. Those requests
+  // can settle only after cancellation, including when the host disappears.
+  await Promise.all([
+    service.close(),
+    media?.close(),
+    fileBridge?.then(bridge => bridge.close()),
+    pixivSession?.close(),
+    Promise.allSettled(replies),
+  ]);
 }

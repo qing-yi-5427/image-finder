@@ -9,10 +9,12 @@ export async function openAiStorage(program, profile, catalog, preferenceFile, m
   const { readAiHomePreferences } = await import(moduleUrl("electron/ai-preferences.js"));
   const preferences = await readAiHomePreferences(preferenceFile);
   const defaultHome = path.join(profile, "ai-runtime");
-  const inherited = process.env.IMAGE_FINDER_AI_HOME;
+  const inherited = process.env.IMAGE_FINDER_PROBE_AI_HOME;
   let managed = inherited ? defaultHome : (preferences.directory ?? defaultHome);
   let warning = inherited ? null : preferences.configurationError;
-  if (!inherited) {
+  if (inherited) {
+    process.env.IMAGE_FINDER_AI_HOME = inherited;
+  } else {
     const bundled = path.join(program, "ai-runtime");
     const offline = ["models/wd/model.onnx", "models/wd/selected_tags.csv", "models/semantic/image.onnx",
       "models/semantic/text.onnx", "models/semantic/vocab.txt", "models-ready.json"].every(

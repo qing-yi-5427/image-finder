@@ -1,0 +1,19 @@
+{
+  "hostSha256": "DFAA7581D8CDC59069DF91B1EBA958F7AB2318963DD79158B58208B584722A6B",
+  "managedAiSha256": "7280E6149FD952136B6FB2B6E34B4A19F36FAB1D9FE0DEEDF8D73B742083649B",
+  "method": "Exited the packaged preview normally on a private Windows desktop. Its no-argument launch inherited synthetic Electron catalog and AI directory overrides with normal AI bootstrap enabled. Compared file SHA-256, modification times and directory listings during the run and after exit. Verified core tables in the preview database and a newly installed worker in the preview profile.",
+  "result": {
+    "shortcut_default_catalog": true,
+    "ambient_electron_catalog_unchanged": true,
+    "shortcut_private_ai_worker": true,
+    "ambient_electron_ai_home_unchanged": true,
+    "cold_launch_owners": 1,
+    "same_catalog_junction_case_alias": true,
+    "duplicate_exited_without_runtime": true,
+    "restored_same_window_and_sidecar": true,
+    "same_profile_different_catalog_reused": true,
+    "explicit_catalog_locations": 2,
+    "independent_concurrent_backends": 2,
+    "reopened_after_exit": true
+  }
+}

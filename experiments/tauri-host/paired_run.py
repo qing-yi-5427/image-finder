@@ -61,9 +61,11 @@ def sample(mode, executable, seed, run, measure_interactions=False, scenario=Non
         location = run / name
         location.mkdir(exist_ok=True)
         env[key] = str(location)
+    env["IMAGE_FINDER_PROBE_AI_HOME"] = env["IMAGE_FINDER_AI_HOME"]
     env["IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"] = "1"
     if managed_ai:
-        del env["IMAGE_FINDER_AI_HOME"], env["IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"]
+        for key in ("IMAGE_FINDER_AI_HOME", "IMAGE_FINDER_PROBE_AI_HOME", "IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"):
+            del env[key]
     env["IMAGE_FINDER_PROBE_DATA"] = str(run)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))

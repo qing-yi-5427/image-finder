@@ -6,12 +6,18 @@
 | --- | --- | --- |
 | 复制路径、复制文件 | 原版 FileActions 从图库 ID 解析原始路径，保持顺序并去重，逐项返回错误。路径文本用 CRLF，文件列表用 UTF-16 CF_HDROP。 | 合成图库、部分缺失、原生写入失败回传、Unicode 文本及 Windows DragQueryFileW 对多路径列表的读取。 |
 | 复制图片 | 原版 Sharp 解码首帧、应用方向和 sRGB，保留 2500 万像素限制。PNG 通过单次令牌和临时环回连接交给宿主，提供 PNG 与 CF_DIBV5。 | 96 × 64 PNG 从 Node 到 Rust 的原尺寸传输、错误令牌、DIB 的方向、通道顺序和透明像素。 |
-| 拖出 | NativeFileDrag 验证整组选中项，Shell IDataObject 提供真实文件，SHDoDragDrop 启动复制拖放。拖动图像使用程序的 32 × 32 图标。 | 正式图库 dragstart 遇到变动原文件时拒绝，同步拖出请求互斥。Windows Shell 从同一个 OLE 数据对象读取两个目录的 Unicode 路径，并用 IFileOperation.CopyItems 将两个合成文件复制到第三个目录，逐字节核对通过。 |
+| 拖出 | NativeFileDrag 验证整组选中项，Shell IDataObject 提供真实文件，SHDoDragDrop 启动复制拖放。拖动图像使用程序的 32 × 32 图标。 | 图库选中两张图片后，触发卡片的 dragstart。另一进程注册的 Windows IDropTarget 收到 DragEnter 和 Drop，复制两个 Unicode 目录中的原文件，逐项核对 SHA-256。变动原文件、并发请求和 Windows Shell 消费数据对象也有独立用例。 |
 | 回收站 | 显示默认取消的原生确认框，确认后重新解析指纹。IFileOperation 在删除前检查回收标记，并在 Windows 确认项目成功后更新 SQLite。 | 从实际图库热键打开确认框、取消、确认期间改文件、去重、缺失项、实际回收、索引缺失标记。从 Windows 回收站只恢复本次合成原件，SHA-256 与回收前一致。 |
-| 默认打开、定位 | ShellExecuteExW 选择系统默认关联，SHOpenFolderAndSelectItems 按完整 PIDL 定位原文件。 | 合成路径经过正式 ID 解析，缺失 ID 会拒绝。私有桌面的默认 Shell 处理器打开专用快捷方式并生成回执。 |
+| 默认打开、定位 | ShellExecuteExW 选择系统默认关联，SHOpenFolderAndSelectItems 按完整 PIDL 定位原文件。 | 冻结包内的服务把同一图库 ID 解析为正确原图并分别交给 open、reveal。私有进程内嵌的 Windows Explorer 控件选中该原图，读取选区得到唯一的匹配项。默认 Shell 处理器在专用快捷方式用例中生成回执。 |
 | 打开作品、打开候选 | 读取对应图库条目或 Sauce 候选，使用正式 boundSourceUrl 生成 Pixiv 链接。 | 用已登记作品和候选得到对应的官方 URL，未绑定或未登记 ID 被拒绝。 |
 
-Windows 的剪贴板属于窗口站。当前机器允许新建隔离桌面，拒绝新建专用窗口站。实际跨应用粘贴、物理鼠标拖到其他程序、Explorer 窗口的选中状态、默认图片查看器及浏览器的可见界面仍待在专用 Windows 测试会话或虚拟机中验收。文件测试没有改写当前用户的剪贴板、默认关联或图库。
+跨进程拖放使用私有桌面的消息队列。接收程序先完成独立源进程的 COM 对照，再分别接收冻结宿主原生接口和图库卡片投递的原图，每一轮写入单独目录。复现时把程序路径替换为 Preview2 或 Preview3 安装包解出的宿主，为每个版本提供新的输出目录，依次运行。[两个版本的拖放与 Shell 选区记录](native-ole-shell-results.json)
+
+```powershell
+python experiments/tauri-host/ole_target_check.py --exe 'D:\test\unpacked\image-finder-tauri-probe.exe' --out D:\test\new-ole-check
+```
+
+这台机器的普通桌面共享窗口站剪贴板。支持的 8 种图片扩展名均由 AppX 的 DelegateExecute 代理打开。SHOpenFolderAndSelectItems 接受项目 PIDL，不能指定试验窗体或桌面。真实系统剪贴板跨应用粘贴、用户物理鼠标操作、该函数拉起的 Explorer 窗口，以及默认图片查看器和浏览器的可见界面仍待专用 Windows 会话验收。[Windows 窗口站](https://learn.microsoft.com/en-us/windows/win32/winstation/window-stations) · [SHOpenFolderAndSelectItems 参数](https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shopenfolderandselectitems)
 
 ## 单实例
 

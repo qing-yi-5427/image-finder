@@ -1,0 +1,74 @@
+{
+  "installerBytes": 28185278,
+  "sha256": "EA0274DC281B0F6066F0CF470E13BB8D8052365260DD89A7A560183E528B6C06",
+  "preview2Sha256": "AE5AAD66BF59C371A5FBDF8C0619DFDF9E7608DC52023225BB10E233E0149440",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview3",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100130597,
+        "generatedUninstallerBytes": 84887,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100215484,
+        "fileAllocationBytes": 101061624,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview2ToPreview3": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview2",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100124115,
+        "generatedUninstallerBytes": 84887,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100209002,
+        "fileAllocationBytes": 101057528,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview3",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100130597,
+        "generatedUninstallerBytes": 84887,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100215484,
+        "fileAllocationBytes": 101061624,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Preview2 starred an initially unstarred gallery item and enabled task power protection. After in-place upgrade, Preview3 read both settings from the same synthetic profile using the same item ID.",
+  "defaultShortcutTargetIsolation": {
+    "noArguments": true,
+    "ambientElectronCatalogUnchanged": true,
+    "privateDefaultPreviewGalleryCount": 4
+  }
+}

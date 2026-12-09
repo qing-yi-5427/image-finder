@@ -1,4 +1,6 @@
 use crate::image_stream::MediaEndpoint;
+use serde::Deserialize;
+use serde_json::value::RawValue;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, BufWriter, Write};
@@ -13,7 +15,15 @@ use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, oneshot};
 
 type Reply = Result<Value, String>;
-type Waiters = Arc<Mutex<Option<HashMap<u64, oneshot::Sender<Reply>>>>>;
+type RawReply = Result<Box<RawValue>, String>;
+type Waiters = Arc<Mutex<Option<HashMap<u64, oneshot::Sender<RawReply>>>>>;
+
+#[derive(Deserialize)]
+struct ServiceReply {
+    id: Option<u64>,
+    result: Option<Box<RawValue>>,
+    error: Option<String>,
+}
 
 // Also remove the slot when WebView shutdown cancels a waiting task.
 struct Pending<'a> {
@@ -28,6 +38,48 @@ impl Drop for Pending<'_> {
             }
         }
     }
+}
+
+fn request_timeout(request: &Value) -> Duration {
+    // A confirmed folder selection runs cache.configure or ai.configureHome in
+    // the sidecar. Initial cache.initialize is local to the sidecar at startup.
+    if request["kind"] == "dialog"
+        && request["selected"].is_string()
+        && matches!(
+            request["method"].as_str(),
+            Some("cache.select" | "ai.environmentSelect")
+        )
+    {
+        Duration::from_secs(30 * 60)
+    } else {
+        Duration::from_secs(5 * 60)
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn confirmed_storage_moves_get_the_electron_timeout() {
+    let ordinary = Duration::from_secs(300);
+    for method in ["cache.select", "ai.environmentSelect"] {
+        let mut dialog = json!({"kind":"dialog","method":method,"payload":{}});
+        assert_eq!(request_timeout(&dialog), ordinary);
+        dialog["selected"] = json!("C:/fixture");
+        assert_eq!(request_timeout(&dialog), Duration::from_secs(1800));
+        assert_eq!(
+            request_timeout(&json!({"method":method,"payload":{}})),
+            ordinary
+        );
+    }
+    assert_eq!(
+        request_timeout(
+            &json!({"kind":"dialog","method":"system.restore","selected":"C:/fixture"})
+        ),
+        ordinary
+    );
+    assert_eq!(
+        request_timeout(&json!({"kind":"desktop","method":"tick"})),
+        ordinary
+    );
 }
 
 fn write_requests(input: ChildStdin, mut queue: mpsc::Receiver<Vec<u8>>) -> std::io::Result<()> {
@@ -111,10 +163,10 @@ impl Backend {
                 return;
             }
             for line in lines.map_while(Result::ok) {
-                let Ok(mut reply) = serde_json::from_str::<Value>(&line) else {
+                let Ok(reply) = serde_json::from_str::<ServiceReply>(&line) else {
                     break;
                 };
-                let Some(id) = reply.get("id").and_then(Value::as_u64) else {
+                let Some(id) = reply.id else {
                     continue;
                 };
                 let sender = pending
@@ -123,9 +175,9 @@ impl Backend {
                     .as_mut()
                     .and_then(|map| map.remove(&id));
                 if let Some(sender) = sender {
-                    let result = match reply["error"].as_str() {
-                        Some(error) => Err(error.to_owned()),
-                        None => Ok(reply["result"].take()),
+                    let result = match reply.error {
+                        Some(error) => Err(error),
+                        None => Ok(reply.result.unwrap_or_else(|| RawValue::NULL.to_owned())),
                     };
                     let _ = sender.send(result);
                 }
@@ -157,7 +209,13 @@ impl Backend {
         tauri::async_runtime::block_on(self.call_async(request))
     }
 
-    pub async fn call_async(&self, mut request: Value) -> Reply {
+    pub async fn call_async(&self, request: Value) -> Reply {
+        let raw = self.call_raw_async(request).await?;
+        serde_json::from_str(raw.get()).map_err(|e| e.to_string())
+    }
+
+    // Renderer-bound results can travel as validated JSON, including large gallery pages.
+    pub async fn call_raw_async(&self, mut request: Value) -> RawReply {
         let sender = self
             .input
             .lock()
@@ -166,7 +224,7 @@ impl Backend {
             .ok_or("Service unavailable")?;
         let id = self.next.fetch_add(1, Ordering::Relaxed);
         request["id"] = json!(id);
-        tokio::time::timeout(Duration::from_secs(300), async {
+        tokio::time::timeout(request_timeout(&request), async {
             let slot = sender.reserve().await.map_err(|_| "Service unavailable")?;
             let mut bytes = serde_json::to_vec(&request).map_err(|e| e.to_string())?;
             bytes.push(b'\n');
@@ -196,7 +254,9 @@ impl Backend {
     pub fn stop(&self) {
         self.input.lock().unwrap().take();
         let mut child = self.child.lock().unwrap();
-        let deadline = Instant::now() + Duration::from_secs(5);
+        // Long-running catalog operations get the same shutdown budget as
+        // Electron's ServiceHost. The sidecar cancels work as soon as it gets EOF.
+        let deadline = Instant::now() + Duration::from_secs(40);
         while Instant::now() < deadline {
             if child.try_wait().ok().flatten().is_some() {
                 return;

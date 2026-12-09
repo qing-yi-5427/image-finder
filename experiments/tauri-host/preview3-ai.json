@@ -1,0 +1,39 @@
+{
+  "hostSha256": "dfaa7581d8cdc59069df91b1eba958f7ab2318963dd79158b58208b584722a6b",
+  "test": "ai_inference_check.py",
+  "provider": "CPUExecutionProvider",
+  "imageCount": 4,
+  "floatsPerVector": 512,
+  "hosts": {
+    "electron": {
+      "ranking": "f4acaba53a2fb6ed4530dcc97c52a17f4b5e3259aaf69e5e2fc400a0e6e6813c",
+      "tags": "8b0b9896bbbba9297082ed4d79d82c8f843b772d7c60a491f2a309478178e520",
+      "candidateCount": 45,
+      "seconds": {
+        "wd": 7.05,
+        "semantic": 1.77,
+        "firstTextSearch": 4.33
+      },
+      "rankedImages": 4,
+      "closed_ms": 14113.107,
+      "vectors": "ed5fc0fcbfafbac207424b531c2007f34eaef0fb08980caa220c55c9749492e9",
+      "storedCandidates": "099b751a84cbc8f5e545aa43c50ab75c27efd2808c0711714f03238e0ce5db1a",
+      "storedCandidateCount": 648
+    },
+    "tauri": {
+      "ranking": "f4acaba53a2fb6ed4530dcc97c52a17f4b5e3259aaf69e5e2fc400a0e6e6813c",
+      "tags": "8b0b9896bbbba9297082ed4d79d82c8f843b772d7c60a491f2a309478178e520",
+      "candidateCount": 45,
+      "seconds": {
+        "wd": 6.59,
+        "semantic": 1.52,
+        "firstTextSearch": 2.53
+      },
+      "rankedImages": 4,
+      "closed_ms": 11504.228,
+      "vectors": "ed5fc0fcbfafbac207424b531c2007f34eaef0fb08980caa220c55c9749492e9",
+      "storedCandidates": "099b751a84cbc8f5e545aa43c50ab75c27efd2808c0711714f03238e0ce5db1a",
+      "storedCandidateCount": 648
+    }
+  }
+}

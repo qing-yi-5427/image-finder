@@ -2,6 +2,8 @@
 
 退出 Electron 和 Tauri 两个程序。如果 Tauri 预览版还没有建立图库，在安装目录双击 `Import Electron Library.cmd`。它从 `%APPDATA%\image-finder` 导入当前 Windows 用户的 Electron 图库，然后打开 Tauri。以后可以从开始菜单照常启动。预览版仅在收到明确的导入请求后读取 Electron 目录。
 
+从 Preview 3 开始，即使电脑为 Electron 设置了 `IMAGE_FINDER_DATA_DIR` 和 `IMAGE_FINDER_AI_HOME`，从开始菜单启动仍会使用预览版自己的图库和 AI 环境。预览版的数据默认位于 `%LOCALAPPDATA%\Image Finder Tauri Probe`。可在预览版设置中选择其 AI 环境，或为单次实验设置 `IMAGE_FINDER_PROBE_AI_HOME`。
+
 有独立 Electron 索引目录、已有 Tauri 预览图库，或希望选择另一块磁盘时，从安装目录打开 PowerShell。以下命令把旧索引导入新的目录，并让 Tauri 使用它。
 
 ```powershell

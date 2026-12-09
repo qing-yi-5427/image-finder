@@ -1,0 +1,83 @@
+{
+  "windowsVersion": "10.0.26300",
+  "scenario": "Real OLE transfer from packaged host to an independent IDropTarget on a private desktop. Sender and receiver SHA-256 matched.",
+  "packages": {
+    "preview2": {
+      "hostSha256": "D9983C2A4B5F76471B10DF8B602B9A53D1809F58000506591DE65673B2B09621",
+      "hostPid": 49396,
+      "targetPid": 36444,
+      "controlSourcePid": 1760,
+      "files": {
+        "囍\\10203042_p0.png": "867b2a71b9885ea9500ca1620f317006534d8a8de430d76f3276bd5cadce4f51",
+        "鱚\\10203043_p0.png": "bf8a5fd47687484bda173382a5a3fcd136d6f0369d16f2c3d1c2374eee5cd312"
+      },
+      "callbacks": {
+        "independentControl": [
+          "DragEnter",
+          "DragOver",
+          "Drop"
+        ],
+        "files.drag": [
+          "DragEnter",
+          "DragOver",
+          "Drop"
+        ],
+        "galleryDragstart": [
+          "DragEnter",
+          "DragOver",
+          "Drop"
+        ]
+      },
+      "catalogResolvedOpenAndReveal": true,
+      "privateExplorerControlSelection": "囍\\10203040_p0.png",
+      "selectedCount": 1
+    },
+    "preview3": {
+      "hostSha256": "DFAA7581D8CDC59069DF91B1EBA958F7AB2318963DD79158B58208B584722A6B",
+      "hostPid": 50868,
+      "targetPid": 25128,
+      "controlSourcePid": 40348,
+      "files": {
+        "囍\\10203042_p0.png": "867b2a71b9885ea9500ca1620f317006534d8a8de430d76f3276bd5cadce4f51",
+        "鱚\\10203043_p0.png": "bf8a5fd47687484bda173382a5a3fcd136d6f0369d16f2c3d1c2374eee5cd312"
+      },
+      "callbacks": {
+        "independentControl": [
+          "DragEnter",
+          "DragOver",
+          "Drop"
+        ],
+        "files.drag": [
+          "DragEnter",
+          "DragOver",
+          "Drop"
+        ],
+        "galleryDragstart": [
+          "DragEnter",
+          "DragOver",
+          "Drop"
+        ]
+      },
+      "catalogResolvedOpenAndReveal": true,
+      "privateExplorerControlSelection": "囍\\10203040_p0.png",
+      "selectedCount": 1
+    }
+  },
+  "supportedExtensionsUsingAppxDelegate": [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+    ".avif",
+    ".gif",
+    ".tif",
+    ".tiff"
+  ],
+  "selectionScope": "IExplorerBrowser hosted by a private process. IShellView returned the single indexed item selected by PIDL.",
+  "remaining": [
+    "Cross-application paste on an independent window station",
+    "Physical-pointer drag",
+    "SHOpenFolderAndSelectItems opening the user's Explorer",
+    "Actual default image viewer and browser activation"
+  ]
+}

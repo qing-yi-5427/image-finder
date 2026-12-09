@@ -13,7 +13,12 @@ mod tray;
 use backend::Backend;
 use serde_json::{json, Value};
 use std::{fs, path::PathBuf, sync::Arc};
+use tauri::ipc::{InvokeResponseBody, IpcResponse};
 use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+
+fn json_reply(value: Value) -> Result<InvokeResponseBody, String> {
+    value.body().map_err(|e| e.to_string())
+}
 
 #[tauri::command]
 async fn dispatch(
@@ -21,7 +26,7 @@ async fn dispatch(
     method: String,
     payload: Value,
     backend: tauri::State<'_, Arc<Backend>>,
-) -> Result<Value, String> {
+) -> Result<InvokeResponseBody, String> {
     let url = window.url().map_err(|e| e.to_string())?;
     if window.label() != "main" || url.host_str() != Some("tauri.localhost") {
         return Err("Unauthorized window".into());
@@ -38,7 +43,8 @@ async fn dispatch(
                 .invoke(&service, &method, &payload)
         })
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string())?
+        .and_then(json_reply);
     }
     let task = match method.as_str() {
         "files.open"
@@ -49,14 +55,18 @@ async fn dispatch(
         | "files.drag"
         | "files.openSource"
         | "sauce.openCandidate" => {
-            return native_files::invoke(window, service, method, payload).await;
+            return native_files::invoke(window, service, method, payload)
+                .await
+                .and_then(json_reply);
         }
         "window.control" => spawn_blocking(move || desktop::control(&window, &payload)),
         "tray.status" => {
             if payload.as_object().is_none_or(|data| !data.is_empty()) {
                 return Err("Malformed invocation payload".into());
             }
-            return Ok(json!({"exists":window.app_handle().tray_by_id(tray::ID).is_some()}));
+            return json_reply(
+                json!({"exists":window.app_handle().tray_by_id(tray::ID).is_some()}),
+            );
         }
         "power.get" | "power.set" => spawn_blocking(move || {
             window
@@ -66,13 +76,14 @@ async fn dispatch(
         _ => {
             let Some(picker) = dialogs::Picker::for_method(&method) else {
                 return service
-                    .call_async(json!({"method":method,"payload":payload}))
-                    .await;
+                    .call_raw_async(json!({"method":method,"payload":payload}))
+                    .await
+                    .map(|raw| InvokeResponseBody::Json(String::from(Box::<str>::from(raw))));
             };
             spawn_blocking(move || picker.invoke(&window, &service, &method, &payload))
         }
     };
-    task.await.map_err(|e| e.to_string())?
+    task.await.map_err(|e| e.to_string())?.and_then(json_reply)
 }
 pub fn app_context() -> tauri::Context<tauri::Wry> {
     tauri::generate_context!()
@@ -114,11 +125,10 @@ fn main() {
     let runtime = std::env::var_os("IMAGE_FINDER_PROBE_RUNTIME")
         .map(PathBuf::from)
         .unwrap_or_else(|| executable.parent().unwrap().join("backend"));
-    let experiment = std::env::var_os("IMAGE_FINDER_PROBE_DATA");
     let user_data = directory_argument("--user-data-dir=");
     let data = user_data
         .clone()
-        .or_else(|| experiment.clone().map(PathBuf::from))
+        .or_else(|| std::env::var_os("IMAGE_FINDER_PROBE_DATA").map(PathBuf::from))
         .unwrap_or_else(|| {
             PathBuf::from(
                 std::env::var_os("LOCALAPPDATA").expect("Missing local application directory"),
@@ -131,15 +141,7 @@ fn main() {
     } else {
         data.join("profile")
     };
-    let catalog = directory_argument("--data-dir=")
-        .or_else(|| {
-            if experiment.is_none() {
-                std::env::var_os("IMAGE_FINDER_DATA_DIR").map(PathBuf::from)
-            } else {
-                None
-            }
-        })
-        .unwrap_or_else(|| data.join("catalog"));
+    let catalog = directory_argument("--data-dir=").unwrap_or_else(|| data.join("catalog"));
     let catalog = std::path::absolute(catalog).expect("Cannot resolve catalog directory");
     fs::create_dir_all(&catalog).expect("Cannot create catalog directory");
     fs::create_dir_all(&profile).expect("Cannot create app profile");

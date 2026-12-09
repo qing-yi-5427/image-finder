@@ -1,15 +1,18 @@
 """Check one backend per physical catalog, recovery and independent catalogs on a private Windows desktop."""
 import _winapi
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import time
 import uuid
 
 import psutil
 import pywintypes
+import win32api
 import win32con
 import win32event
 import win32gui
@@ -30,7 +33,7 @@ def check(exe, out):
     desktop = win32service.CreateDesktop(name,0,0x01ff,None)
     processes = []
 
-    def launch(profile, selected, suspended=False, invalid_runtime=False, use_profile=None):
+    def launch(profile, selected=None, suspended=False, invalid_runtime=False, use_profile=None, ambient_catalog=None, ambient_ai=None):
         base = out / profile
         base.mkdir()
         env = {k:v for k,v in os.environ.items() if not k.upper().startswith(("IMAGE_FINDER_","WEBVIEW2_"))}
@@ -40,7 +43,14 @@ def check(exe, out):
         env["IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"]="1"
         env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"]="--disable-background-networking --proxy-server=127.0.0.1:9 --disable-component-update"
         if invalid_runtime: env["IMAGE_FINDER_PROBE_RUNTIME"]=str(out/"absent-backend")
-        args=[str(exe),"--start-paused","--data-dir="+str(selected),"--user-data-dir="+str(use_profile or base/"profile")]
+        if ambient_catalog is not None:
+            env["IMAGE_FINDER_DATA_DIR"] = str(ambient_catalog)
+        if ambient_ai is not None:
+            env["IMAGE_FINDER_AI_HOME"] = str(ambient_ai)
+            del env["IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"]
+        args = [str(exe)]
+        if selected is not None:
+            args.extend(["--start-paused", "--data-dir="+str(selected), "--user-data-dir="+str(use_profile or base/"profile")])
         info=win32process.STARTUPINFO()
         info.lpDesktop=name
         flags=win32con.CREATE_NO_WINDOW | (win32con.CREATE_SUSPENDED if suspended else 0)
@@ -56,6 +66,9 @@ def check(exe, out):
         assert win32process.GetExitCodeProcess(p[0]) == 0
 
     def hwnd(p):
+        # EnumDesktopWindows can return zero on an empty desktop without
+        # setting last-error. Discard any previous Win32 call's stale error.
+        win32api.SetLastError(0)
         try: windows = desktop.EnumDesktopWindows()
         except pywintypes.error as e:
             if e.winerror: raise
@@ -74,7 +87,51 @@ def check(exe, out):
         win32gui.PostMessage(hwnd(p),win32con.WM_CLOSE,0,0)
         exited(p)
 
+    def check_shortcut():
+        # The installed shortcut has no command-line arguments. Simulate an
+        # existing Electron catalog override without using any installed profile.
+        ambient = out / "electron-custom-catalog"
+        ambient.mkdir()
+        database = ambient / "catalog.sqlite"
+        connection = sqlite3.connect(database)
+        try:
+            connection.execute("CREATE TABLE sentinel (value TEXT NOT NULL)")
+            connection.execute("INSERT INTO sentinel VALUES ('isolated fixture')")
+            connection.commit()
+        finally:
+            connection.close()
+
+        ai = out / "electron-custom-ai"
+        ai.mkdir()
+        worker = ai / "ai-worker.py"
+        worker.write_bytes(b"# Synthetic existing installation\n")
+
+        def fingerprint(file):
+            return (file.parent.stat().st_mtime_ns, sorted(item.name for item in file.parent.iterdir()),
+                    file.stat().st_mtime_ns, hashlib.sha256(file.read_bytes()).hexdigest())
+
+        before = fingerprint(database), fingerprint(worker)
+        profile = "start-menu"
+        root = out / profile / "local" / "Image Finder Tauri Probe"
+        preview = root / "catalog" / "catalog.sqlite"
+        shortcut = launch(profile, ambient_catalog=ambient, ambient_ai=ai)
+        active(shortcut)
+        wait_for(lambda: preview.is_file() or fingerprint(database) != before[0], bool, "default preview catalog")
+        assert fingerprint(database) == before[0], "Preview wrote to the inherited Electron catalog"
+        assert fingerprint(worker) == before[1], "Preview wrote to the inherited Electron AI home"
+        stop(shortcut)
+        assert (fingerprint(database), fingerprint(worker)) == before, "Shutdown changed an inherited Electron directory"
+        private_worker = root / "profile" / "ai-runtime" / "ai-worker.py"
+        assert private_worker.is_file() and private_worker.read_bytes() != worker.read_bytes()
+        connection = sqlite3.connect(preview.as_uri() + "?mode=ro", uri=True)
+        try:
+            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            assert {"roots", "files"} <= tables and "sentinel" not in tables
+        finally:
+            connection.close()
+
     try:
+        check_shortcut()
         racers = [launch("racer-1",catalog,True),launch("racer-2",alias_spelling,True)]
         for p in racers: win32process.ResumeThread(p[1])
         winner=wait_for(lambda:[p for p in racers if alive(p)], lambda v:len(v)==1,"cold-launch race",15)[0]
@@ -103,7 +160,9 @@ def check(exe, out):
         assert new_node!=first_node and alive(separate)
         stop(reopened)
         stop(separate)
-        return {"cold_launch_owners":1,"same_catalog_junction_case_alias":True,
+        return {"shortcut_default_catalog":True,"ambient_electron_catalog_unchanged":True,
+                "shortcut_private_ai_worker":True,"ambient_electron_ai_home_unchanged":True,
+                "cold_launch_owners":1,"same_catalog_junction_case_alias":True,
                 "duplicate_exited_without_runtime":True,"restored_same_window_and_sidecar":True,
                 "same_profile_different_catalog_reused":True,"explicit_catalog_locations":2,
                 "independent_concurrent_backends":2,"reopened_after_exit":True}

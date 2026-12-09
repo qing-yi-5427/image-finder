@@ -1,0 +1,83 @@
+{
+  "fixture": "Four generated images and a private user profile per host, all on private Windows desktops. A stand-in inference worker accepts an actual ai.runCurrent request and holds the reply for up to 25 seconds. Network queues stay paused.",
+  "normalExitProcedure": "Close the product window while inference is pending. Inspect the child exit and the persisted Danbooru pause reason before reopening. Validate the reopened catalog and AI queue. Electron calls service.close and kills the IPC child after the acknowledgement, so its exit code can be 1.",
+  "serviceLossProcedure": "A separate private run observes idle progress and power events. Terminate only the identified catalog child for that run, invoke files.query, then close and reopen the real application.",
+  "hostSha256": {
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "preview2": "d9983c2a4b5f76471b10df8b602b9a53d1809f58000506591de65673b2b09621",
+    "preview3": "dfaa7581d8cdc59069df91b1eba958f7ab2318963dd79158b58208b584722a6b"
+  },
+  "normalClose": {
+    "electron": {
+      "closeMs": 73.46,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    "preview2": {
+      "closeMs": 5060.53,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "user",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    "preview3": {
+      "closeMs": 52.63,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    }
+  },
+  "serviceLoss": {
+    "electron": {
+      "idleEventsOver3p4s": {
+        "progress": 3,
+        "power": 3
+      },
+      "readAfterServiceExit": {
+        "state": "rejected",
+        "ms": 1.9000000059604645
+      },
+      "autoRestarted": false,
+      "closed_ms": 4088.354,
+      "reopened": true
+    },
+    "preview2": {
+      "idleEventsOver3p4s": {
+        "progress": 3,
+        "power": 3
+      },
+      "readAfterServiceExit": {
+        "state": "rejected",
+        "ms": 1.5
+      },
+      "autoRestarted": false,
+      "closed_ms": 4005.956,
+      "reopened": true
+    },
+    "preview3": {
+      "idleEventsOver3p4s": {
+        "progress": 3,
+        "power": 3
+      },
+      "readAfterServiceExit": {
+        "state": "rejected",
+        "ms": 1.5
+      },
+      "autoRestarted": false,
+      "closed_ms": 4082.271,
+      "reopened": true
+    }
+  },
+  "requestTimeout": {
+    "name": "backend::confirmed_storage_moves_get_the_electron_timeout",
+    "passed": true,
+    "confirmedCacheOrAiDirectoryMoveSeconds": 1800,
+    "preflightAndOtherRpcSeconds": 300
+  }
+}

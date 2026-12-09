@@ -1,0 +1,281 @@
+{
+  "fixture": "30,000 catalog records using four existing thumbnails, in isolated profiles.",
+  "method": "Rotated host order. One warm-up per host excluded. Nine renderer-local calls per case and one gallery load-more click per measured run. Each complete reply is compared.",
+  "measuredRounds": 6,
+  "hosts": {
+    "electron": {
+      "hostSha256": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+      "medianMs": {
+        "page120": 1.7,
+        "deep120": 13.05,
+        "page500": 5.05,
+        "favorites": 1.6,
+        "text": 45.55,
+        "detail": 0.6,
+        "loadMore": 4.15
+      }
+    },
+    "tauri": {
+      "hostSha256": "d9983c2a4b5f76471b10df8b602b9a53d1809f58000506591de65673b2b09621",
+      "medianMs": {
+        "page120": 3.1,
+        "deep120": 15.1,
+        "page500": 6.9,
+        "favorites": 2.6,
+        "text": 53.85,
+        "detail": 1.3,
+        "loadMore": 5.3
+      }
+    },
+    "candidate": {
+      "hostSha256": "dfaa7581d8cdc59069df91b1eba958f7ab2318963dd79158b58208b584722a6b",
+      "medianMs": {
+        "page120": 2.65,
+        "deep120": 15.1,
+        "page500": 5.4,
+        "favorites": 2.2,
+        "text": 55.35,
+        "detail": 1.4,
+        "loadMore": 5.8
+      }
+    }
+  },
+  "cases": {
+    "page120": {
+      "signature": "9ba649cc00f46910201c7f51cc0a94d044c37e9d125f853c2024afd90ecf6f9a",
+      "bytes": 49953,
+      "count": 120,
+      "total": 30000
+    },
+    "deep120": {
+      "signature": "4932565f3bc16b2e1d17b67442585818de40c9c93e2511fa965dd21c830d8041",
+      "bytes": 49955,
+      "count": 120,
+      "total": 30000
+    },
+    "page500": {
+      "signature": "4bd4e695e5088f4e2a37eff0d21d08d77c4bb632fc5dc4a6f197607b58314646",
+      "bytes": 207976,
+      "count": 500,
+      "total": 30000
+    },
+    "favorites": {
+      "signature": "23f5f747294c7faf83a7f176f4c47433b9c5b2c3dcfc37fdfdb00db0fc1ec730",
+      "bytes": 49847,
+      "count": 120,
+      "total": 4287
+    },
+    "text": {
+      "signature": "9caece2ecd2e748672d9b62b504e5d3b987ee97b162253fb301155157208f3de",
+      "bytes": 41632,
+      "count": 100,
+      "total": 100
+    },
+    "detail": {
+      "signature": "a9734e91ecbe5c0c3df77d51be6f723a529138b6a8a065468109bf1ba46ae24a",
+      "bytes": 766,
+      "count": 1,
+      "total": 1
+    }
+  },
+  "roundMedianMs": [
+    {
+      "host": "tauri",
+      "round": 1,
+      "loadMore": 6.6,
+      "page120": 3.4,
+      "deep120": 14.9,
+      "page500": 6.6,
+      "favorites": 2.6,
+      "text": 54.7,
+      "detail": 1.5
+    },
+    {
+      "host": "candidate",
+      "round": 1,
+      "loadMore": 4.9,
+      "page120": 2.6,
+      "deep120": 14.3,
+      "page500": 5.2,
+      "favorites": 2.2,
+      "text": 53.9,
+      "detail": 1.4
+    },
+    {
+      "host": "electron",
+      "round": 1,
+      "loadMore": 4.6,
+      "page120": 1.7,
+      "deep120": 13.2,
+      "page500": 5.1,
+      "favorites": 1.6,
+      "text": 44,
+      "detail": 0.6
+    },
+    {
+      "host": "candidate",
+      "round": 2,
+      "loadMore": 5.6,
+      "page120": 2.4,
+      "deep120": 14.5,
+      "page500": 5.4,
+      "favorites": 2.3,
+      "text": 52.6,
+      "detail": 1.4
+    },
+    {
+      "host": "electron",
+      "round": 2,
+      "loadMore": 4.1,
+      "page120": 1.7,
+      "deep120": 12.5,
+      "page500": 5,
+      "favorites": 1.5,
+      "text": 44.3,
+      "detail": 0.6
+    },
+    {
+      "host": "tauri",
+      "round": 2,
+      "loadMore": 5.4,
+      "page120": 3.3,
+      "deep120": 18.9,
+      "page500": 7.2,
+      "favorites": 3.1,
+      "text": 52.2,
+      "detail": 1.3
+    },
+    {
+      "host": "electron",
+      "round": 3,
+      "loadMore": 4.9,
+      "page120": 1.8,
+      "deep120": 12.8,
+      "page500": 5,
+      "favorites": 1.7,
+      "text": 47,
+      "detail": 0.5
+    },
+    {
+      "host": "tauri",
+      "round": 3,
+      "loadMore": 5.2,
+      "page120": 3,
+      "deep120": 14,
+      "page500": 7.1,
+      "favorites": 2.7,
+      "text": 53.6,
+      "detail": 1.3
+    },
+    {
+      "host": "candidate",
+      "round": 3,
+      "loadMore": 6.4,
+      "page120": 2.8,
+      "deep120": 14.3,
+      "page500": 5.6,
+      "favorites": 2.2,
+      "text": 55,
+      "detail": 1.3
+    },
+    {
+      "host": "tauri",
+      "round": 4,
+      "loadMore": 4.9,
+      "page120": 2.8,
+      "deep120": 15.2,
+      "page500": 7,
+      "favorites": 2.6,
+      "text": 54.2,
+      "detail": 1.3
+    },
+    {
+      "host": "candidate",
+      "round": 4,
+      "loadMore": 6,
+      "page120": 2.8,
+      "deep120": 16.6,
+      "page500": 5.4,
+      "favorites": 2.2,
+      "text": 56,
+      "detail": 1.3
+    },
+    {
+      "host": "electron",
+      "round": 4,
+      "loadMore": 3.7,
+      "page120": 1.7,
+      "deep120": 13.2,
+      "page500": 5,
+      "favorites": 1.6,
+      "text": 44.5,
+      "detail": 0.6
+    },
+    {
+      "host": "candidate",
+      "round": 5,
+      "loadMore": 6,
+      "page120": 2.7,
+      "deep120": 15.2,
+      "page500": 5.3,
+      "favorites": 2.2,
+      "text": 57.4,
+      "detail": 1.4
+    },
+    {
+      "host": "electron",
+      "round": 5,
+      "loadMore": 4.1,
+      "page120": 1.7,
+      "deep120": 13,
+      "page500": 5,
+      "favorites": 1.6,
+      "text": 47.3,
+      "detail": 0.6
+    },
+    {
+      "host": "tauri",
+      "round": 5,
+      "loadMore": 4.9,
+      "page120": 3.3,
+      "deep120": 16.8,
+      "page500": 6.9,
+      "favorites": 2.6,
+      "text": 54.1,
+      "detail": 1.3
+    },
+    {
+      "host": "electron",
+      "round": 6,
+      "loadMore": 4.2,
+      "page120": 1.9,
+      "deep120": 13.7,
+      "page500": 5.2,
+      "favorites": 1.6,
+      "text": 46.5,
+      "detail": 0.5
+    },
+    {
+      "host": "tauri",
+      "round": 6,
+      "loadMore": 7.1,
+      "page120": 3.1,
+      "deep120": 15.9,
+      "page500": 6.8,
+      "favorites": 2.6,
+      "text": 54.3,
+      "detail": 1.3
+    },
+    {
+      "host": "candidate",
+      "round": 6,
+      "loadMore": 5.4,
+      "page120": 2.7,
+      "deep120": 17.2,
+      "page500": 5.5,
+      "favorites": 2.6,
+      "text": 56.6,
+      "detail": 1.3
+    }
+  ]
+}
