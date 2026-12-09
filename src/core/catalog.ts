@@ -11,7 +11,7 @@ import {
   type AutoTagScope,
 } from "./ai-effective.js";
 import Database from "better-sqlite3";
-import { DatabaseReadCache } from "./database-read-cache.js";
+import { DatabaseReadCache, databaseRevision } from "./database-read-cache.js";
 import { mkdirSync, realpathSync } from "node:fs";
 import { writeFile, realpath, lstat, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
@@ -43,6 +43,7 @@ export class Catalog {
   managedPathExclusion(){return dataPathExclusion(this.dataDir, this.cacheDirectory);}
   isManagedPath(target:string){return this.managedPathExclusion()(target);}
   private readonly statsCounts: DatabaseReadCache<null, {files: number; features: number}>;
+  private readonly keywordIds: DatabaseReadCache<string, string | null>;
   private readonly countCache: DatabaseReadCache<string, number>;
   private aiScores: Map<string, number> | null = null;
   readonly db: Database.Database;
@@ -56,6 +57,7 @@ export class Catalog {
     this.dataDirectoryWarning=hideManagedDataDirectory(this.dataDir);
     this.db = new Database(path.join(this.dataDir, "catalog.sqlite"));
     this.countCache = new DatabaseReadCache(this.db);
+    this.keywordIds = new DatabaseReadCache(this.db);
     this.statsCounts = new DatabaseReadCache(this.db);
     this.db.function("normalize_text", { deterministic: true }, (value) =>
       normalize(String(value ?? "")),
@@ -439,9 +441,13 @@ export class Catalog {
     )`;
   }
   private textFiles() {
+    // Printable ASCII and these unified Han ranges are NFKC-stable. In this alphabet
+    // JS trim removes only spaces and und lowercase changes only ASCII capitals.
+    const searchable = (column: string) => `CASE WHEN ${column} GLOB '*[^ -~㐀-䶿一-鿿]*'
+      THEN normalize_text(${column}) ELSE lower(trim(${column})) END`;
     // Each string is normalized once per source row, independent of how many files inherit it.
     return `WITH
-      translated AS MATERIALIZED (SELECT tag FROM ai_lexicon WHERE normalize_text(display_name) LIKE ? ESCAPE '\\'),
+      translated AS MATERIALIZED (SELECT tag FROM ai_lexicon WHERE ${searchable("display_name")} LIKE ? ESCAPE '\\'),
       matching AS MATERIALIZED (
         SELECT tag_id FROM tag_aliases WHERE alias_key LIKE ? ESCAPE '\\'
         UNION SELECT k.tag_id FROM translated x CROSS JOIN ai_tag_keys k ON k.tag=x.tag
@@ -457,10 +463,33 @@ export class Catalog {
       SELECT file_id FROM related r WHERE NOT EXISTS (
         SELECT 1 FROM file_tag_overrides o WHERE o.file_id=r.file_id AND o.tag_id=r.tag_id AND o.action='exclude'
       )
-      UNION ALL SELECT id FROM files WHERE normalize_text(relative_path) LIKE ? ESCAPE '\\'
-      UNION ALL SELECT f.id FROM artworks a CROSS JOIN files f ON f.artwork_id=a.id WHERE normalize_text(a.title) LIKE ? ESCAPE '\\'
+      UNION ALL SELECT id FROM files WHERE ${searchable("relative_path")} LIKE ? ESCAPE '\\'
+      UNION ALL SELECT f.id FROM artworks a CROSS JOIN files f ON f.artwork_id=a.id WHERE ${searchable("a.title")} LIKE ? ESCAPE '\\'
       UNION ALL SELECT f.id FROM creators c CROSS JOIN artworks a ON a.creator_id=c.id CROSS JOIN files f ON f.artwork_id=a.id
-        WHERE normalize_text(c.name) LIKE ? ESCAPE '\\'`;
+        WHERE ${searchable("c.name")} LIKE ? ESCAPE '\\'`;
+  }
+  private keywordFilter(pattern: string) {
+    const sql = this.textFiles();
+    const args = Array<string>(5).fill(pattern);
+    const direct = {sql: `f.id IN (${sql})`, args};
+    if (this.db.inTransaction) return direct;
+    const ids = this.keywordIds.get(pattern, () => {
+      // Reuse selective matches across count, pagination, filters and sort order.
+      // Broad terms still stream directly through SQLite, without retaining the whole library.
+      const result: string[] = [];
+      let chars = 2;
+      for (const id of this.db.prepare("SELECT DISTINCT file_id FROM (" + sql + ")")
+        .pluck().iterate(...args)) {
+        const encoded = JSON.stringify(id);
+        chars += encoded.length + 1;
+        if (chars > 128 * 1024 || result.length === 2048) return null;
+        result.push(encoded);
+      }
+      return "[" + result.join(",") + "]";
+    });
+    return ids === null
+      ? direct
+      : {sql: "f.id IN (SELECT value FROM json_each(?))", args: [ids]};
   }
   private readQuery(req: QueryRequest, mode: "ids"): string[];
   private readQuery(req: QueryRequest, mode: "all" | "page"): QueryResult;
@@ -543,7 +572,10 @@ export class Catalog {
       if (filter.text) {
         const t = "%" + normalize(filter.text).replace(/[\\%_]/g, "\\$&") + "%";
         // Whitespace normalizes to an empty substring and matches every path.
-        if (t !== "%%") add(`f.id IN (${this.textFiles()})`, t, t, t, t, t);
+        if (t !== "%%") {
+          const keyword = this.keywordFilter(t);
+          add(keyword.sql, ...keyword.args);
+        }
       }
       for (const group of filter.tags ?? []) {
         if (!group.ids.length) continue;
@@ -672,11 +704,19 @@ export class Catalog {
     }
     return { items, total, offset, limit };
   }
+  private stableKeywordRead<T>(filter: Filter | undefined, read: () => T): T {
+    if (this.db.inTransaction || !(filter?.text || filter?.collectionId)) return read();
+    // An external WAL writer can commit between collecting IDs and fetching their rows.
+    // In that case redo the whole read in one SQLite snapshot, bypassing cross-call caches.
+    const {external} = databaseRevision(this.db);
+    const value = read();
+    return databaseRevision(this.db).external === external ? value : this.db.transaction(read)();
+  }
   query(req: QueryRequest = {}): QueryResult {
-    return this.readQuery(req, "page");
+    return this.stableKeywordRead(req.filter, () => this.readQuery(req, "page"));
   }
   queryFileIds(filter: Filter): string[] {
-    return this.readQuery({filter}, "ids");
+    return this.stableKeywordRead(filter, () => this.readQuery({filter}, "ids"));
   }
   rankedQuery(req: QueryRequest, scores: Map<string, number>): QueryResult {
     this.aiScores = scores;
@@ -687,7 +727,8 @@ export class Catalog {
     }
   }
   queryAll(req: QueryRequest): import("../contracts.js").FileItem[] {
-    return this.readQuery({ ...req, offset: 0, limit: 1e9, stackArtworks: false }, "all").items;
+    return this.stableKeywordRead(req.filter, () =>
+      this.readQuery({ ...req, offset: 0, limit: 1e9, stackArtworks: false }, "all").items);
   }
   authors(
     search = "",

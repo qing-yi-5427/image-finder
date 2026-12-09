@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { Catalog } from "../src/core/catalog.js";
+import { Catalog, normalize } from "../src/core/catalog.js";
 import type { ArtworkPayload } from "../src/contracts.js";
 const artwork = (tags = ["初音ミク"]): ArtworkPayload => ({
   id: "81470181",
@@ -724,4 +724,91 @@ test("cached palette distances track every input and keep unanalyzed images last
     assert.deepEqual(matches("#ff0000",0.1),[]);
     assert.deepEqual(c.query({filter:{color:{hex:"#00ff00",restrict:false}},sort:"color"}).items.map(f=>f.id),["a","b","c"]);
   } finally { c.close(); await rm(dir,{recursive:true,force:true}); }
+});
+
+test("keyword filename matching agrees with ICU normalization and literal SQL escaping", async () => {
+  const {c,dir,root} = await fixture();
+  try {
+    const names = [
+      " 作　品/甲乙ａｂＣ.png", " 　 ＡΣ　 ", " 快捷K号%_路径\\文.gif", "測試ＡＢＣ.gif",
+      "图集/㐀䶿一鿿A-Z.png", "ｶﾀｶﾅ/꟱𠀀.png", "é/e\u0301/塚.png", "ΟΣ/İ/𝔸",
+      "前缀\u0000Ａ", "甲\t乙", "作品/甲乙abc.png",
+    ];
+    const insert = c.db.prepare("INSERT INTO files(id,root_id,relative_path,bytes,mtime_ms,added_at) VALUES(?,?,?,1,1,?)");
+    names.forEach((name,i)=>insert.run("unicode-"+i,root.id,name,i+10));
+    const original = c.db.prepare("SELECT id FROM files_visible WHERE normalize_text(relative_path) LIKE ? ESCAPE '\\' ORDER BY added_at DESC,id").pluck();
+    for (const term of ["作品","乙AbC","AΣ","K号%_","%","_","\\","㐀","䶿","鿿","꟱","Ｓ","カタカナ",
+      "É","e\u0301","塚","İ","𠀀","ος","οσ","𝔸","\u0000Ａ","　作品　"," "]) {
+      const pattern = "%" + normalize(term).replace(/[\\%_]/g,"\\$&") + "%";
+      assert.deepEqual(c.queryFileIds({text:term}),original.all(pattern),term);
+    }
+    // The two native ranges contain only unified ideographs, excluding compatibility ideographs.
+    for (const [low,high] of [[0x3400,0x4dbf],[0x4e00,0x9fff]]) {
+      const han = String.fromCodePoint(...Array.from({length:high-low+1},(_,i)=>low+i));
+      assert.equal(normalize(han),han);
+    }
+  } finally { c.close(); await rm(dir,{recursive:true,force:true}); }
+});
+
+test("keyword candidates follow local and external metadata edits and discard rolled-back matches", async () => {
+  const {c,dir} = await fixture();
+  const other = new Catalog(path.join(dir,"data"));
+  try {
+    const tag = c.createTag("银河","content",["Ｎｅｂｕｌａ"]);
+    const ids = () => c.queryFileIds({text:"nebula"});
+    assert.deepEqual(ids(),[]);
+    c.overrideTags(["a"],[tag],"add");
+    assert.deepEqual(ids(),["a"]);
+    other.overrideTags(["b"],[tag],"add");
+    assert.deepEqual(ids(),["b","a"]);
+    assert.throws(c.db.transaction(() => {
+      c.overrideTags(["a"],[tag],"exclude");
+      assert.deepEqual(ids(),["b"]);
+      throw Error("rollback");
+    }),/rollback/);
+    assert.deepEqual(ids(),["b","a"]);
+    c.applyArtwork({...artwork(),title:"琉璃％＿作品",creator:{id:"123",name:"作者ＡΒΣ"}});
+    assert.deepEqual(c.queryFileIds({text:"琉璃%_作品"}),["b","a"]);
+    assert.deepEqual(c.queryFileIds({text:"作者aβς"}),["b","a"]);
+    other.db.exec("UPDATE creators SET name='别名' WHERE id='123'");
+    assert.deepEqual(c.queryFileIds({text:"作者aβς"}),[]);
+  } finally { other.close(); c.close(); await rm(dir,{recursive:true,force:true}); }
+});
+
+test("keyword pages never combine pre-commit matches with renamed rows from a later snapshot", async () => {
+  const {c,dir} = await fixture();
+  const other = new Catalog(path.join(dir,"data"));
+  try {
+    const before = "旧名-K.png", after = "新名.png", filter = {text:"旧名-k"};
+    const smart = c.createCollection("关键词收藏","smart",filter);
+    let rename = false;
+    c.db.function("normalize_text",{deterministic:true},value => {
+      if (rename && value === before) {
+        rename = false;
+        other.db.prepare("UPDATE files SET relative_path=? WHERE id='a'").run(after);
+      }
+      return normalize(String(value??""));
+    });
+    const arm = () => {
+      c.db.prepare("UPDATE files SET relative_path=? WHERE id='a'").run(before);
+      rename = true;
+    };
+    for (const read of [
+      () => c.query({filter}).items,
+      () => c.query({filter:{collectionId:smart}}).items,
+      () => c.queryAll({filter}),
+      () => c.queryFileIds(filter),
+    ]) {
+      arm();
+      assert.deepEqual(read(),[]);
+      assert.equal(rename,false);
+    }
+    arm();
+    c.db.transaction(() => {
+      const result = c.query({filter});
+      assert.equal(result.items[0].relativePath,before);
+      assert.equal(c.query({filter}).total,1);
+    })();
+    assert.deepEqual(c.queryFileIds(filter),[]);
+  } finally { other.close(); c.close(); await rm(dir,{recursive:true,force:true}); }
 });

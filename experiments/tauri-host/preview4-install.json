@@ -1,0 +1,77 @@
+{
+  "installerBytes": 28182614,
+  "sha256": "C22E3E908C717D27AFC9E6545AD86B2B8036365CDE7D50AB947243DD0D7B53F2",
+  "preview3Sha256": "EA0274DC281B0F6066F0CF470E13BB8D8052365260DD89A7A560183E528B6C06",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview4",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100134350,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100219278,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "liveBrowserUserAgentEdgeVersion": "158.0.0.0"
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview3ToPreview4": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview3",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100130597,
+        "generatedUninstallerBytes": 84887,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100215484,
+        "fileAllocationBytes": 101061624,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "liveBrowserUserAgentEdgeVersion": "158.0.0.0"
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview4",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100134350,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100219278,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "liveBrowserUserAgentEdgeVersion": "158.0.0.0"
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Preview3 starred an initially unstarred gallery item and enabled task power protection. After in-place upgrade, Preview4 read both settings from the same synthetic profile using the same item ID.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  }
+}

@@ -4,6 +4,7 @@ use serde_json::value::RawValue;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, BufWriter, Write};
+use std::os::windows::io::AsRawHandle;
 use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -11,8 +12,9 @@ use std::sync::{
     atomic::{AtomicU64, Ordering},
     Arc, Mutex,
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
+use windows_sys::Win32::{Foundation::WAIT_OBJECT_0, System::Threading::WaitForSingleObject};
 
 type Reply = Result<Value, String>;
 type RawReply = Result<Box<RawValue>, String>;
@@ -256,14 +258,11 @@ impl Backend {
         let mut child = self.child.lock().unwrap();
         // Long-running catalog operations get the same shutdown budget as
         // Electron's ServiceHost. The sidecar cancels work as soon as it gets EOF.
-        let deadline = Instant::now() + Duration::from_secs(40);
-        while Instant::now() < deadline {
-            if child.try_wait().ok().flatten().is_some() {
-                return;
-            }
-            std::thread::sleep(Duration::from_millis(30));
+        // Child owns a valid process handle until this guard is dropped.
+        let status = unsafe { WaitForSingleObject(child.as_raw_handle(), 40_000) };
+        if status != WAIT_OBJECT_0 {
+            let _ = child.kill();
         }
-        let _ = child.kill();
         let _ = child.wait();
     }
 }

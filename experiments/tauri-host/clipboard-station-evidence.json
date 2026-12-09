@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-09",
+  "scope": "Windows x64, current process token with no elevation request",
+  "testDesktopIdentity": {
+    "parent": {
+      "pid": 34968,
+      "session": 1,
+      "station": "WinSta0",
+      "desktop": "Default"
+    },
+    "testChildren": [
+      {
+        "pid": 50464,
+        "session": 1,
+        "station": "WinSta0",
+        "desktop": "ImageFinderDesktopProof-46d79b21481f49549cb3663a7f3045e4"
+      },
+      {
+        "pid": 48256,
+        "session": 1,
+        "station": "WinSta0",
+        "desktop": "ImageFinderDesktopProof-a01c62b04c434013a421649844877ad3"
+      }
+    ],
+    "visibleStationCounts": {
+      "interactive": 1,
+      "service": 2,
+      "explicitlyProjectOwned": 0,
+      "other": 1
+    }
+  },
+  "identityApis": [
+    "GetProcessWindowStation",
+    "GetThreadDesktop",
+    "GetUserObjectInformationW(UOI_NAME)",
+    "ProcessIdToSessionId",
+    "EnumWindowStationsW"
+  ],
+  "freshOwnedStation": {
+    "api": "CreateWindowStationW",
+    "newName": "ImageFinderClipboardProbe-64eee48c74e24e5ab462ddbe28257091",
+    "creationFlags": 1,
+    "desiredAccess": "0x001F",
+    "securityAttributes": "NULL",
+    "created": false,
+    "win32Error": 5,
+    "message": "拒绝访问。",
+    "requestedRights": [
+      "WINSTA_ENUMDESKTOPS",
+      "WINSTA_READATTRIBUTES",
+      "WINSTA_ACCESSCLIPBOARD",
+      "WINSTA_CREATEDESKTOP",
+      "WINSTA_WRITEATTRIBUTES"
+    ]
+  },
+  "previousProbe": {
+    "source": "Earlier same-machine test; not rerun",
+    "api": "CreateWindowStationW(fresh name, 0, desiredAccess, NULL)",
+    "desiredAccess": [
+      "0x02000000",
+      "0x00000006",
+      "0x0000037F",
+      "0x000F037F"
+    ],
+    "allWin32Error": 5
+  },
+  "optionalFeatures": {
+    "source": "Win32_OptionalFeature.InstallState; 2 = Disabled",
+    "Containers-DisposableClientVM": 2,
+    "Microsoft-Hyper-V-All": 2,
+    "Containers": 2
+  },
+  "disposition": "Cross-application paste remains unverified. Both private desktops use session 1 WinSta0. No dedicated project-owned station or authorized running guest was available.",
+  "clipboardApiCalls": 0,
+  "sourceLinks": [
+    "https://learn.microsoft.com/en-us/windows/win32/winstation/window-stations",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-createwindowstationw",
+    "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-optionalfeature"
+  ]
+}

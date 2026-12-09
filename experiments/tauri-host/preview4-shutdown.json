@@ -1,0 +1,201 @@
+{
+  "method": "Six rotating measured rounds after one warm-up. Close while a synthetic slow inference worker is busy, check task state on disk and reopen. Elapsed from the last scenario action to host exit.",
+  "hostSha256": {
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "preview3": "dfaa7581d8cdc59069df91b1eba958f7ab2318963dd79158b58208b584722a6b",
+    "preview4": "42d125eb759e0ffcea155b0394998c63d82eb6d04dac9d47d3fa2514502381cd"
+  },
+  "mediansMs": {
+    "electron": 72.13,
+    "preview3": 52.48,
+    "preview4": 47.755
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "host": "preview3",
+      "closeMs": 53.44,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 1,
+      "host": "preview4",
+      "closeMs": 39.1,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 1,
+      "host": "electron",
+      "closeMs": 70.57,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 2,
+      "host": "preview4",
+      "closeMs": 49.87,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 2,
+      "host": "electron",
+      "closeMs": 70.14,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 2,
+      "host": "preview3",
+      "closeMs": 55.35,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 3,
+      "host": "electron",
+      "closeMs": 76.91,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 3,
+      "host": "preview3",
+      "closeMs": 52.0,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 3,
+      "host": "preview4",
+      "closeMs": 50.41,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 4,
+      "host": "preview3",
+      "closeMs": 52.96,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 4,
+      "host": "preview4",
+      "closeMs": 51.3,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 4,
+      "host": "electron",
+      "closeMs": 72.48,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 5,
+      "host": "preview4",
+      "closeMs": 42.25,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 5,
+      "host": "electron",
+      "closeMs": 73.14,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 5,
+      "host": "preview3",
+      "closeMs": 51.76,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 6,
+      "host": "electron",
+      "closeMs": 71.78,
+      "serviceExitCode": 1,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 6,
+      "host": "preview3",
+      "closeMs": 51.77,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    },
+    {
+      "round": 6,
+      "host": "preview4",
+      "closeMs": 45.64,
+      "serviceExitCode": 0,
+      "inferenceChildSurvivedClose": false,
+      "danbooruReasonOnDiskBeforeReopen": "shutdown",
+      "waitingAfterRestart": 1,
+      "visibleFilesAfterRestart": 4
+    }
+  ],
+  "instrumentedStall": {
+    "closed_via_ui": true,
+    "serviceExitMs": 40035.49,
+    "serviceExitCode": 1,
+    "closed_ms": 40626.668
+  }
+}

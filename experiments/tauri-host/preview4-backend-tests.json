@@ -1,0 +1,92 @@
+{
+  "scope": "Backend regression on the Windows x64 distribution runtime and dependencies in a new private working directory, with synthetic test catalogs, profiles and temp directories. No Electron runtime was started.",
+  "command": "node.exe --test --test-concurrency=1 --test-reporter=tap <all 45 dist/tests/*.test.js>",
+  "previousBuiltBackend": {
+    "tests": 283,
+    "pass": 283,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "final": {
+    "runtime": {
+      "node": "v24.18.0",
+      "modules": "137",
+      "icu": "77.1",
+      "sqlite": "3.53.2",
+      "sharp": "0.35.5",
+      "betterSqlite3": "12.11.1"
+    },
+    "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+    "compiledTestFiles": 45,
+    "totals": {
+      "tests": 286,
+      "pass": 286,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "runnerExit": 0,
+    "inputHashes": {
+      "dist/src": {
+        "files": 118,
+        "treeSha256": "f795e855c5c96bbb4ce4184cd76ea71ef402e5d585e3e073f3e54173fbaa4d8c"
+      },
+      "dist/tests": {
+        "files": 90,
+        "treeSha256": "79c812004cf81e0472187614fbde7bb1a10ad7f3e0511675a0996fb85912a77c"
+      },
+      "tests": {
+        "files": 45,
+        "treeSha256": "501e232b7c3ffc67d4c64ab2872874c4d2853d5f660c612cba9fc7c184a8fc4c"
+      },
+      "src": {
+        "files": 59,
+        "treeSha256": "0fd490ee61cbfd361ace0a96e97cb9d7728bdd926f0f950a2ece8110b15892bf"
+      },
+      "node_modules": {
+        "files": 278,
+        "treeSha256": "9dc72daf164b8b684ef4ec9fc74c42950a35b38c2712960381d7d7df9520f70e"
+      }
+    },
+    "compiledMatchesWorkspace": true,
+    "tapSha256": "bc294b1217e68794769bb30dbd570259b503c541184a0ad837c2326779842809",
+    "elapsedSeconds": 26.07
+  },
+  "newPassingTests": [
+    "keyword filename matching agrees with ICU normalization and literal SQL escaping",
+    "keyword candidates follow local and external metadata edits and discard rolled-back matches",
+    "keyword pages never combine pre-commit matches with renamed rows from a later snapshot"
+  ],
+  "sourceRebuild": {
+    "tscVersion": "5.9.3",
+    "backendFilesIdenticalIncludingMaps": 118,
+    "testFilesIdenticalIncludingMaps": 90
+  },
+  "selectedFileSha256": {
+    "src/core/catalog.ts": "55eb294e1c4102133f7ffaee88a3939f34d8f05ab023c78d647c56cc76894c4f",
+    "dist/src/core/catalog.js": "dbb35efd284a1766c3f09d6befac0cffaa282f09370966913e572492b2129223",
+    "tests/catalog.test.ts": "fc7d27cf7b01dcf793bae80e2e1468ef94bb0901bf048d9d550a7e99cee55e6d",
+    "dist/tests/catalog.test.js": "bf2a148cce7698801a4e1e215d6a338b64f815b7d93557c123f1a89a5fe61c88",
+    "node_modules/better-sqlite3/build/Release/better_sqlite3.node": "e75b8c024a85179d8e0e51203a8b8867916e9a51327ce3953db5f8483cc9a91e"
+  },
+  "treeDigestMethod": "SHA-256 of compact UTF-8 JSON mapping slash-separated relative file names to lowercase file SHA-256, with keys sorted and ensure_ascii=false.",
+  "shippingInstaller": {
+    "sha256": "c22e3e908c717d27afc9e6545ad86b2b8036365cde7d50ab947243dd0d7b53f2",
+    "tauriHostSha256": "42d125eb759e0ffcea155b0394998c63d82eb6d04dac9d47d3fa2514502381cd",
+    "nodeBinaryIdentical": true,
+    "backendFilesIdentical": 118,
+    "runtimeDependencyFilesIdentical": 278,
+    "bundledAIScriptsIdentical": [
+      "ai-download.mjs",
+      "ai-export.py",
+      "ai-install.mjs",
+      "ai-manifest.json",
+      "ai-translation.py",
+      "ai-verify.py",
+      "ai-worker.py"
+    ]
+  }
+}

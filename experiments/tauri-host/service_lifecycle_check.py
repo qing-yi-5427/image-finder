@@ -14,7 +14,9 @@ from contextlib import closing
 
 import psutil
 import win32api
+import win32con
 import win32event
+import win32gui
 import win32process
 
 from paired_page import page_session, wait_for
@@ -145,11 +147,51 @@ def crash_case(mode, exe, seed, run):
     return {**result,"reopened":True}
 
 
+def stalled_case(exe, seed, root):
+    """Exercise the 40 s exit deadline with an instrumented, disposable service copy."""
+    program = root / "stalled-program"
+    program.mkdir()
+    host_copy = program / exe.name
+    shutil.copy2(exe, host_copy)
+    shutil.copytree(exe.parent / "backend", program / "backend")
+    sidecar = program / "backend" / "sidecar.mjs"
+    code = sidecar.read_text(encoding="utf8")
+    marker = "\n  closing = true;"
+    assert code.count(marker) == 1
+    sidecar.write_text(code.replace(marker, marker + "\n  await new Promise(ok => setTimeout(ok, 90000));"), encoding="utf8")
+
+    def close(port, mode, desktop, host_pid, run):
+        with page_session(port, mode) as (js, _):
+            wait_for(lambda: js("typeof window.imageFinder?.invoke"), lambda value: value == "function", "renderer")
+            assert js("window.imageFinder.invoke('files.query',{}).then(p=>p.total)") == 4
+        host = psutil.Process(host_pid)
+        service, = [p for p in host.children() if Path(p.exe()).resolve() == (program / "backend/node.exe").resolve()]
+        assert "--catalog=" + str(run / "catalog") in service.cmdline()
+        window, = [h for h in desktop.EnumDesktopWindows()
+                   if win32process.GetWindowThreadProcessId(h)[1] == host_pid
+                   and win32gui.GetWindowText(h) == "Image Finder" and win32gui.IsWindowVisible(h)]
+        handle = win32api.OpenProcess(0x101000, False, service.pid)
+        try:
+            start = time.monotonic()
+            win32gui.PostMessage(window, win32con.WM_CLOSE, 0, 0)
+            assert win32event.WaitForSingleObject(handle, 48000) == win32event.WAIT_OBJECT_0
+            elapsed = round(1000 * (time.monotonic() - start), 2)
+            assert 39_900 <= elapsed < 48_000
+            exit_code = win32process.GetExitCodeProcess(handle)
+            assert exit_code != 0
+            return {"closed_via_ui":True, "serviceExitMs":elapsed, "serviceExitCode":exit_code}
+        finally:
+            handle.Close()
+
+    return sample("tauri", host_copy, seed, root/"stalled-profile", scenario=close)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("electron","preview2","candidate","seed"):
         parser.add_argument("--"+name, type=lambda v:Path(v).resolve(), required=True)
     parser.add_argument("--out", type=Path, help="Save the measured results as JSON")
+    parser.add_argument("--check-stall", action="store_true", help="Also check the real deadline for a stuck private sidecar")
     args = parser.parse_args()
     with private_run() as tmp:
         node = args.candidate.parent / "backend" / "node.exe"
@@ -169,10 +211,12 @@ def main():
             mode = "electron" if name == "electron" else "tauri"
             crash[name] = crash_case(mode,getattr(args,name),args.seed,Path(tmp)/(name+"-crash"))
             print(name+"-crash", json.dumps(crash[name]), flush=True)
+        stall = stalled_case(args.candidate, args.seed, Path(tmp)) if args.check_stall else None
     if args.out:
         hosts = {name:hashlib.sha256(getattr(args,name).read_bytes()).hexdigest()
                  for name in ("electron","preview2","candidate")}
-        args.out.write_text(json.dumps({"hostSha256":hosts,"normalClose":results,"serviceLoss":crash}, indent=2)+"\n",
+        args.out.write_text(json.dumps({"hostSha256":hosts,"normalClose":results,"serviceLoss":crash,
+                                        **({"stalledService":stall} if stall else {})}, indent=2)+"\n",
                             encoding="utf8")
 
 

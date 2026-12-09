@@ -2,7 +2,11 @@
 
 Tauri 使用系统 WebView2 显示 0.2.28 的 React 前端。SQLite、sharp 和任务服务使用原版业务代码；独立的 Node 24.18.0 进程使用与原 Electron 相同的 ICU 77.1 数据。图片以图库 ID 访问，服务在本机回环地址按块传输文件。样机使用自己的 Windows 应用标识和配置目录。
 
-## 当前交付 · Preview 3
+## 当前交付 · Preview 4
+
+Windows x64 安装包为 28,182,614 字节，实装含卸载器为 100,219,278 字节。第四版加快中文关键词检索，新增安装前 WebView2 检查，支持从第三版原位升级。3 万条索引中首次输入中文到显示正确结果的中位数从 73.35 ms 降至 25.95 ms。[安装、性能和验收范围](./PREVIEW4.md)
+
+## Preview 3
 
 Windows x64 安装包为 28,185,278 字节，实装含卸载器为 100,215,484 字节。第三版缩短了分页和分析中退出的等待时间。默认启动使用预览版自己的图库和 AI 环境，支持从第二版原位升级。[性能、安装大小和功能验收](./PREVIEW3.md)
 
@@ -45,6 +49,10 @@ Rust 与图库后端之间使用有界写队列及异步回复。默认最多 4 
 按相邻的 electron-icu-node 实验说明，从原版 0.2.28 安装包和固定的源码输入构建 x64 后端布局。下例将生成的完整布局放在 C:\test\native-node-layout。使用 Windows x64、MSVC Rust 工具链、Python 3.12+ 和 Tauri CLI 2.13.0。
 
 ```powershell
+Push-Location ../..
+npm ci --ignore-scripts
+npm run build
+Pop-Location
 python prepare-ui.py C:\test\native-node-layout
 python prepare-bundle.py C:\test\native-node-layout
 cargo build --release --locked

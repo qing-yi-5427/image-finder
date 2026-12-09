@@ -1,0 +1,174 @@
+{
+  "platform": "Windows x64; NSIS 3.13; private desktops",
+  "hookSha256": "B21224056B99F20B0ABFC99773EA00A148A844460D345531154CEC4160BBE346",
+  "applicationInstaller": {
+    "bytes": 28182614,
+    "sha256": "C22E3E908C717D27AFC9E6545AD86B2B8036365CDE7D50AB947243DD0D7B53F2",
+    "combinedDownloadBytesWithStandaloneX64": 322849590
+  },
+  "scope": "The fixture compiled the product hook with synthetic registry values. It ran the actual NSIS HTTPS download once and Windows Authenticode verification against the Microsoft bootstrapper. The runtime installation process was replaced in the test build; its return code and subsequent registry state were simulated. No runtime was installed or removed.",
+  "source": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution",
+  "bootstrapper": {
+    "officialLink": "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
+    "bytes": 1994464,
+    "sha256": "73A3C800E8F46029116BEBD78E617A8036510FADB4D09F0285535B6B009EBCAC",
+    "authenticodeStatus": "Valid",
+    "publisher": "Microsoft Corporation"
+  },
+  "standaloneX64": {
+    "officialLink": "https://go.microsoft.com/fwlink/?linkid=2124701",
+    "bytes": 294666976,
+    "sha256": "E5B687C6AC28691E4D367F2F697E702F387CAC7D41C3EACB28A81AF1661AD81B",
+    "authenticodeStatus": "Valid",
+    "publisher": "Microsoft Corporation"
+  },
+  "offlineDeployment": "Provision the x64 standalone installer alongside the application installer and run the Microsoft installer first. On a disconnected client the application installer uses the registered runtime. The standalone payload is separate from the measured application package.",
+  "priorInstallerCheck": {
+    "sha256": "EA0274DC281B0F6066F0CF470E13BB8D8052365260DD89A7A560183E528B6C06",
+    "nsisDownloadPluginSha256": "D3E61C4DF837625AC0503CEA5B6765A04D37FC35399899A5503B53A3108BFBF6",
+    "updateWithMissingRuntime": "The compiled stock section continued into payload installation in /UPDATE mode without checking for a runtime."
+  },
+  "privateCases": [
+    {
+      "case": "installed",
+      "exit": 0,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": false,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": true
+    },
+    {
+      "case": "installed-gui",
+      "exit": 0,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": false,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": true,
+      "overwroteFixtureApplication": true
+    },
+    {
+      "case": "per-user",
+      "exit": 0,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": false,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": true
+    },
+    {
+      "case": "download-fails",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "update-zero",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "passive",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "update-gui",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "cancel",
+      "exit": 1,
+      "consentOrErrorDialogs": [
+        "consent"
+      ],
+      "downloadAttempted": false,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "manual-failure",
+      "exit": 2,
+      "consentOrErrorDialogs": [
+        "consent",
+        "error"
+      ],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "unsigned",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "other-signed",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": false,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "installer-error",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": true,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "registration-missing",
+      "exit": 2,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": true,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": false
+    },
+    {
+      "case": "registered",
+      "exit": 0,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": true,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": true
+    },
+    {
+      "case": "online-registered",
+      "exit": 0,
+      "consentOrErrorDialogs": [],
+      "downloadAttempted": true,
+      "authenticodeAndIdentityAccepted": true,
+      "enteredReinstallPage": false,
+      "overwroteFixtureApplication": true
+    }
+  ],
+  "notVerified": "End-to-end installation of the Microsoft runtime and initial product launch on an actual Windows installation with no WebView2, both online and fully offline."
+}

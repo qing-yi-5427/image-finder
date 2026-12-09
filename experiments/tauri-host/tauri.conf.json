@@ -19,11 +19,12 @@
     "useLocalToolsDir": true,
     "windows": {
       "webviewInstallMode": {
-        "type": "downloadBootstrapper"
+        "type": "skip"
       },
       "nsis": {
         "installMode": "currentUser",
-        "compression": "lzma"
+        "compression": "lzma",
+        "installerHooks": "webview-prerequisite.nsh"
       }
     }
   }

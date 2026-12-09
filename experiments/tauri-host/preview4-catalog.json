@@ -1,0 +1,555 @@
+{
+  "fixture": "30,000 catalog records using four existing thumbnails, in isolated profiles.",
+  "method": "Rotated host order. One warm-up per host excluded. Nine renderer-local calls per case and one gallery load-more click per measured run. Each complete reply is compared. UI search uses a browser input event and waits for the matching count and first file ID.",
+  "measuredRounds": 6,
+  "hosts": {
+    "electron": {
+      "hostSha256": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+      "medianMs": {
+        "page120": 1.6,
+        "deep120": 13.3,
+        "page500": 5.2,
+        "favorites": 1.6,
+        "text": 46.4,
+        "detail": 0.6,
+        "loadMore": 4.35
+      },
+      "searchInputMs": {
+        "firstTerm": 58.35,
+        "narrowerTerm": 50.35,
+        "broaderTerm": 96.45,
+        "nearlyAll": 176.55,
+        "revisitTerm": 50.1
+      },
+      "catalogArtifactSha256": "091574a6aa1690bd513ca13be1245bc29c3bc2f8cb063ff6a11dc47be6765548"
+    },
+    "tauri": {
+      "hostSha256": "dfaa7581d8cdc59069df91b1eba958f7ab2318963dd79158b58208b584722a6b",
+      "medianMs": {
+        "page120": 2.6,
+        "deep120": 14.1,
+        "page500": 5.3,
+        "favorites": 2.2,
+        "text": 53.45,
+        "detail": 1.3,
+        "loadMore": 5.5
+      },
+      "searchInputMs": {
+        "firstTerm": 73.35,
+        "narrowerTerm": 58.15,
+        "broaderTerm": 114.8,
+        "nearlyAll": 189.8,
+        "revisitTerm": 61.95
+      },
+      "catalogArtifactSha256": "5abb09a1bddd7e0263b9659f654cfbae5b773b34fdb13dfb28d8895bc6476db9"
+    },
+    "candidate": {
+      "hostSha256": "42d125eb759e0ffcea155b0394998c63d82eb6d04dac9d47d3fa2514502381cd",
+      "medianMs": {
+        "page120": 2.5,
+        "deep120": 15.3,
+        "page500": 5.6,
+        "favorites": 2.2,
+        "text": 2.1,
+        "detail": 1.3,
+        "loadMore": 5.1
+      },
+      "searchInputMs": {
+        "firstTerm": 25.95,
+        "narrowerTerm": 14.85,
+        "broaderTerm": 18.8,
+        "nearlyAll": 113.15,
+        "revisitTerm": 16.2
+      },
+      "catalogArtifactSha256": "dbb35efd284a1766c3f09d6befac0cffaa282f09370966913e572492b2129223"
+    }
+  },
+  "cases": {
+    "page120": {
+      "signature": "9ba649cc00f46910201c7f51cc0a94d044c37e9d125f853c2024afd90ecf6f9a",
+      "bytes": 49953,
+      "count": 120,
+      "total": 30000
+    },
+    "deep120": {
+      "signature": "4932565f3bc16b2e1d17b67442585818de40c9c93e2511fa965dd21c830d8041",
+      "bytes": 49955,
+      "count": 120,
+      "total": 30000
+    },
+    "page500": {
+      "signature": "4bd4e695e5088f4e2a37eff0d21d08d77c4bb632fc5dc4a6f197607b58314646",
+      "bytes": 207976,
+      "count": 500,
+      "total": 30000
+    },
+    "favorites": {
+      "signature": "23f5f747294c7faf83a7f176f4c47433b9c5b2c3dcfc37fdfdb00db0fc1ec730",
+      "bytes": 49847,
+      "count": 120,
+      "total": 4287
+    },
+    "text": {
+      "signature": "9caece2ecd2e748672d9b62b504e5d3b987ee97b162253fb301155157208f3de",
+      "bytes": 41632,
+      "count": 100,
+      "total": 100
+    },
+    "detail": {
+      "signature": "a9734e91ecbe5c0c3df77d51be6f723a529138b6a8a065468109bf1ba46ae24a",
+      "bytes": 766,
+      "count": 1,
+      "total": 1
+    }
+  },
+  "roundMedianMs": [
+    {
+      "host": "tauri",
+      "round": 1,
+      "loadMore": 4.7,
+      "searchInputMs": {
+        "firstTerm": 66,
+        "narrowerTerm": 55.4,
+        "broaderTerm": 116,
+        "nearlyAll": 196.9,
+        "revisitTerm": 62.7
+      },
+      "page120": 2.3,
+      "deep120": 13.7,
+      "page500": 5.2,
+      "favorites": 2.3,
+      "text": 54.4,
+      "detail": 1.3
+    },
+    {
+      "host": "candidate",
+      "round": 1,
+      "loadMore": 4.6,
+      "searchInputMs": {
+        "firstTerm": 26.2,
+        "narrowerTerm": 13.3,
+        "broaderTerm": 20.4,
+        "nearlyAll": 112.8,
+        "revisitTerm": 16.3
+      },
+      "page120": 2.5,
+      "deep120": 13.9,
+      "page500": 5.1,
+      "favorites": 2.2,
+      "text": 2.1,
+      "detail": 1.4
+    },
+    {
+      "host": "electron",
+      "round": 1,
+      "loadMore": 4,
+      "searchInputMs": {
+        "firstTerm": 58.2,
+        "narrowerTerm": 50.8,
+        "broaderTerm": 95.7,
+        "nearlyAll": 177,
+        "revisitTerm": 49.3
+      },
+      "page120": 1.6,
+      "deep120": 13,
+      "page500": 5.1,
+      "favorites": 1.6,
+      "text": 45.7,
+      "detail": 0.6
+    },
+    {
+      "host": "candidate",
+      "round": 2,
+      "loadMore": 4.5,
+      "searchInputMs": {
+        "firstTerm": 27.4,
+        "narrowerTerm": 19.2,
+        "broaderTerm": 17.1,
+        "nearlyAll": 108.7,
+        "revisitTerm": 16.1
+      },
+      "page120": 2.3,
+      "deep120": 15,
+      "page500": 5.4,
+      "favorites": 2.3,
+      "text": 2.1,
+      "detail": 1.3
+    },
+    {
+      "host": "electron",
+      "round": 2,
+      "loadMore": 4.1,
+      "searchInputMs": {
+        "firstTerm": 57.9,
+        "narrowerTerm": 47.2,
+        "broaderTerm": 96.3,
+        "nearlyAll": 174.2,
+        "revisitTerm": 49.6
+      },
+      "page120": 1.7,
+      "deep120": 13.3,
+      "page500": 5,
+      "favorites": 1.6,
+      "text": 47.3,
+      "detail": 0.6
+    },
+    {
+      "host": "tauri",
+      "round": 2,
+      "loadMore": 5.4,
+      "searchInputMs": {
+        "firstTerm": 73.5,
+        "narrowerTerm": 62.4,
+        "broaderTerm": 116.6,
+        "nearlyAll": 188.2,
+        "revisitTerm": 56.7
+      },
+      "page120": 2.6,
+      "deep120": 14.1,
+      "page500": 5.1,
+      "favorites": 2.1,
+      "text": 52.9,
+      "detail": 1.3
+    },
+    {
+      "host": "electron",
+      "round": 3,
+      "loadMore": 5.4,
+      "searchInputMs": {
+        "firstTerm": 63.5,
+        "narrowerTerm": 53.1,
+        "broaderTerm": 102.1,
+        "nearlyAll": 182.2,
+        "revisitTerm": 51.7
+      },
+      "page120": 1.7,
+      "deep120": 13.3,
+      "page500": 5.3,
+      "favorites": 1.6,
+      "text": 45.6,
+      "detail": 0.6
+    },
+    {
+      "host": "tauri",
+      "round": 3,
+      "loadMore": 6.3,
+      "searchInputMs": {
+        "firstTerm": 79.9,
+        "narrowerTerm": 63,
+        "broaderTerm": 112.4,
+        "nearlyAll": 190,
+        "revisitTerm": 58
+      },
+      "page120": 2.2,
+      "deep120": 14.4,
+      "page500": 5,
+      "favorites": 2.2,
+      "text": 56.3,
+      "detail": 1.3
+    },
+    {
+      "host": "candidate",
+      "round": 3,
+      "loadMore": 5.8,
+      "searchInputMs": {
+        "firstTerm": 28.4,
+        "narrowerTerm": 14.3,
+        "broaderTerm": 18.5,
+        "nearlyAll": 108,
+        "revisitTerm": 14.6
+      },
+      "page120": 2.4,
+      "deep120": 15.8,
+      "page500": 5.5,
+      "favorites": 2.2,
+      "text": 2.2,
+      "detail": 1.4
+    },
+    {
+      "host": "tauri",
+      "round": 4,
+      "loadMore": 5.6,
+      "searchInputMs": {
+        "firstTerm": 73.2,
+        "narrowerTerm": 58.1,
+        "broaderTerm": 109.7,
+        "nearlyAll": 189.6,
+        "revisitTerm": 61.2
+      },
+      "page120": 2.4,
+      "deep120": 14.5,
+      "page500": 5.3,
+      "favorites": 2.2,
+      "text": 53.4,
+      "detail": 1.3
+    },
+    {
+      "host": "candidate",
+      "round": 4,
+      "loadMore": 5.3,
+      "searchInputMs": {
+        "firstTerm": 24.4,
+        "narrowerTerm": 13.3,
+        "broaderTerm": 19.1,
+        "nearlyAll": 113.7,
+        "revisitTerm": 16.4
+      },
+      "page120": 2.7,
+      "deep120": 17.4,
+      "page500": 6.1,
+      "favorites": 2.3,
+      "text": 2.1,
+      "detail": 1.3
+    },
+    {
+      "host": "electron",
+      "round": 4,
+      "loadMore": 4.3,
+      "searchInputMs": {
+        "firstTerm": 58.5,
+        "narrowerTerm": 52,
+        "broaderTerm": 103.4,
+        "nearlyAll": 187.2,
+        "revisitTerm": 53.3
+      },
+      "page120": 1.6,
+      "deep120": 13.9,
+      "page500": 5.2,
+      "favorites": 1.8,
+      "text": 46.5,
+      "detail": 0.5
+    },
+    {
+      "host": "candidate",
+      "round": 5,
+      "loadMore": 4.9,
+      "searchInputMs": {
+        "firstTerm": 25.7,
+        "narrowerTerm": 15.4,
+        "broaderTerm": 21.7,
+        "nearlyAll": 120.4,
+        "revisitTerm": 16.4
+      },
+      "page120": 2.6,
+      "deep120": 15.9,
+      "page500": 5.6,
+      "favorites": 2.2,
+      "text": 2,
+      "detail": 1.2
+    },
+    {
+      "host": "electron",
+      "round": 5,
+      "loadMore": 4.4,
+      "searchInputMs": {
+        "firstTerm": 59.9,
+        "narrowerTerm": 49.9,
+        "broaderTerm": 96.6,
+        "nearlyAll": 176.1,
+        "revisitTerm": 50.6
+      },
+      "page120": 1.6,
+      "deep120": 12.5,
+      "page500": 5.2,
+      "favorites": 1.7,
+      "text": 46.4,
+      "detail": 0.5
+    },
+    {
+      "host": "tauri",
+      "round": 5,
+      "loadMore": 6.6,
+      "searchInputMs": {
+        "firstTerm": 71.3,
+        "narrowerTerm": 56.6,
+        "broaderTerm": 113.6,
+        "nearlyAll": 187.1,
+        "revisitTerm": 62.7
+      },
+      "page120": 2.8,
+      "deep120": 13.6,
+      "page500": 5.3,
+      "favorites": 2.2,
+      "text": 52.2,
+      "detail": 1.3
+    },
+    {
+      "host": "electron",
+      "round": 6,
+      "loadMore": 4.8,
+      "searchInputMs": {
+        "firstTerm": 57.6,
+        "narrowerTerm": 48.6,
+        "broaderTerm": 95.3,
+        "nearlyAll": 173.4,
+        "revisitTerm": 46.9
+      },
+      "page120": 1.6,
+      "deep120": 13.3,
+      "page500": 5.3,
+      "favorites": 1.6,
+      "text": 46.3,
+      "detail": 0.5
+    },
+    {
+      "host": "tauri",
+      "round": 6,
+      "loadMore": 4.8,
+      "searchInputMs": {
+        "firstTerm": 76.3,
+        "narrowerTerm": 58.2,
+        "broaderTerm": 118,
+        "nearlyAll": 208.7,
+        "revisitTerm": 64.2
+      },
+      "page120": 3,
+      "deep120": 15.1,
+      "page500": 5.4,
+      "favorites": 2.2,
+      "text": 53.6,
+      "detail": 1.3
+    },
+    {
+      "host": "candidate",
+      "round": 6,
+      "loadMore": 5.6,
+      "searchInputMs": {
+        "firstTerm": 24.3,
+        "narrowerTerm": 16.4,
+        "broaderTerm": 17.6,
+        "nearlyAll": 113.5,
+        "revisitTerm": 14.8
+      },
+      "page120": 2.3,
+      "deep120": 14.8,
+      "page500": 7.8,
+      "favorites": 2.3,
+      "text": 2.2,
+      "detail": 1.4
+    }
+  ],
+  "hostLabels": {
+    "electron": "Electron 0.2.28",
+    "tauri": "Tauri Preview 3",
+    "candidate": "Tauri Preview 4"
+  },
+  "serviceComparison": {
+    "method": "Run scripts/perf-keyword.mjs on the packaged Node runtime and service files; nine measurements per scenario; cold invalidates the result cache with a write, warm repeats the same request and nextPage changes sorting and offset. Heap delta includes runtime noise.",
+    "preview3": {
+      "chinese": {
+        "total": 100,
+        "hash": "30e55c0a02c3ad5d4dc98b5aae19f3ac8600bdc7ad54c22501ca75bdb08cbbc4",
+        "coldMs": 60.88130000000001,
+        "warmMs": 60.65130000000022,
+        "nextPageMs": 121.27420000000006,
+        "retainedHeapDelta": 160144
+      },
+      "author": {
+        "total": 250,
+        "hash": "b4cbcd7f068e2ffb66edb15ced5ff4a13f65d190e6be501833e7ed971a1d0695",
+        "coldMs": 135.75599999999986,
+        "warmMs": 66.70560000000023,
+        "nextPageMs": 66.27820000000065,
+        "retainedHeapDelta": 11200
+      },
+      "title": {
+        "total": 400,
+        "hash": "53fd24007e00e67155ef93baf27ec5ae012bf110ba00634bc99617f6f37edf69",
+        "coldMs": 135.81960000000072,
+        "warmMs": 68.17199999999957,
+        "nextPageMs": 68.91419999999925,
+        "retainedHeapDelta": 26376
+      },
+      "alias": {
+        "total": 495,
+        "hash": "beb48d62cc3405312f59cbd8272fa4732697c28da038fdb56efb27844d017674",
+        "coldMs": 141.9390999999996,
+        "warmMs": 70.95509999999922,
+        "nextPageMs": 69.89320000000043,
+        "retainedHeapDelta": 1688
+      },
+      "kana": {
+        "total": 527,
+        "hash": "eb9c35c140f005604303a7962c6676ee2e1c1f0316c38765913f2f804de1fc2a",
+        "coldMs": 134.8737999999994,
+        "warmMs": 69.89949999999953,
+        "nextPageMs": 71.53660000000127,
+        "retainedHeapDelta": 3240
+      },
+      "broad": {
+        "total": 30000,
+        "hash": "2d08786bfe1195388c359e12fdff8fdaf74de92059200eb74a5ec28db2bfb651",
+        "coldMs": 216.99980000000141,
+        "warmMs": 110.54929999999877,
+        "nextPageMs": 103.09029999999984,
+        "retainedHeapDelta": 536
+      },
+      "boundary": {
+        "total": 10000,
+        "hash": "42a4aafd9647a8c98c9b6bf9ddac57f64ae8aef7e5dab28b2d7ae966c212ccf8",
+        "coldMs": 163.34200000000055,
+        "warmMs": 81.70569999999861,
+        "nextPageMs": 79.80619999999908,
+        "retainedHeapDelta": -1120
+      }
+    },
+    "preview4": {
+      "chinese": {
+        "total": 100,
+        "hash": "30e55c0a02c3ad5d4dc98b5aae19f3ac8600bdc7ad54c22501ca75bdb08cbbc4",
+        "coldMs": 12.714700000000448,
+        "warmMs": 0.7355000000025029,
+        "nextPageMs": 0.5776000000005297,
+        "retainedHeapDelta": 158680
+      },
+      "author": {
+        "total": 250,
+        "hash": "b4cbcd7f068e2ffb66edb15ced5ff4a13f65d190e6be501833e7ed971a1d0695",
+        "coldMs": 13.651099999999133,
+        "warmMs": 0.8950000000004366,
+        "nextPageMs": 0.5100999999995111,
+        "retainedHeapDelta": 24728
+      },
+      "title": {
+        "total": 400,
+        "hash": "53fd24007e00e67155ef93baf27ec5ae012bf110ba00634bc99617f6f37edf69",
+        "coldMs": 14.058400000001711,
+        "warmMs": 1.057700000001205,
+        "nextPageMs": 0.6496999999981199,
+        "retainedHeapDelta": 6208
+      },
+      "alias": {
+        "total": 495,
+        "hash": "beb48d62cc3405312f59cbd8272fa4732697c28da038fdb56efb27844d017674",
+        "coldMs": 15.31079999999929,
+        "warmMs": 1.157099999996717,
+        "nextPageMs": 0.7969999999986612,
+        "retainedHeapDelta": 8920
+      },
+      "kana": {
+        "total": 527,
+        "hash": "eb9c35c140f005604303a7962c6676ee2e1c1f0316c38765913f2f804de1fc2a",
+        "coldMs": 16.52889999999752,
+        "warmMs": 1.3130999999993946,
+        "nextPageMs": 1.0685000000012224,
+        "retainedHeapDelta": 12872
+      },
+      "broad": {
+        "total": 30000,
+        "hash": "2d08786bfe1195388c359e12fdff8fdaf74de92059200eb74a5ec28db2bfb651",
+        "coldMs": 103.01350000000093,
+        "warmMs": 53.62619999999879,
+        "nextPageMs": 48.93369999999777,
+        "retainedHeapDelta": -3888
+      },
+      "boundary": {
+        "total": 10000,
+        "hash": "42a4aafd9647a8c98c9b6bf9ddac57f64ae8aef7e5dab28b2d7ae966c212ccf8",
+        "coldMs": 55.84269999999742,
+        "warmMs": 28.037200000002485,
+        "nextPageMs": 26.37749999999869,
+        "retainedHeapDelta": -1720
+      }
+    }
+  }
+}

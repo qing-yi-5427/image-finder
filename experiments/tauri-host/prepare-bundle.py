@@ -10,11 +10,15 @@ layout = Path(sys.argv[1]).resolve(strict=True)
 host = Path(__file__).resolve().parent
 resources = {}
 for name in (
-    "ai-runtime", "branding/image-finder.ico", "compat", "dist/src", "node_modules", "renderer-licenses",
+    "ai-runtime", "branding/image-finder.ico", "compat", "node_modules", "renderer-licenses",
     "resources", "NODE-LICENSE", "node.exe", "package.json", "THIRD_PARTY_NOTICES.md",
 ):
     source = (layout / name).resolve(strict=True)
     resources[source.as_posix()] = "backend/" + name
+service = host.parents[1] / "dist" / "src"
+if not (service / "core" / "service.js").is_file():
+    raise SystemExit("Run npm run build at the repository root before packaging the catalog service.")
+resources[service.as_posix()] = "backend/dist/src"
 for name in ("sidecar.mjs", "media-server.mjs", "pixiv-session.mjs", "managed-ai.mjs", "sauce-submit.mjs", "native-files.mjs"):
     source = host.parent / "windows-shared-runtime" / name
     resources[source.resolve(strict=True).as_posix()] = "backend/" + name

@@ -34,6 +34,44 @@ CASES = {
     "detail": ("files.detail", {"fileId": "probe-10000"}),
 }
 
+def measure_search_input(js, cdp):
+    # All synthetic files use added_at order, so verify the first row as well as the hit count.
+    steps = [
+        ("firstTerm", "作品-198", 100, "probe-19899"),
+        ("narrowerTerm", "作品-1981", 10, "probe-19819"),
+        ("broaderTerm", "作品-19", 1000, "probe-19999"),
+        ("nearlyAll", "作品", 29_996, "probe-29995"),
+        ("revisitTerm", "作品-198", 100, "probe-19899"),
+    ]
+    js("""window.prepareSearchMeasurement = (text, total, id) => {
+      const input = document.querySelector('input[aria-label="全局搜索"]');
+      input.focus();
+      input.select();
+      window.searchMeasurement = new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => { observer.disconnect(); reject(Error('Search result did not render')); }, 8000);
+        let start;
+        input.addEventListener('input', () => { start = performance.now(); }, { capture: true, once: true });
+        const observer = new MutationObserver(() => {
+          const grid = document.querySelector('.if-virtual-canvas');
+          const first = grid?.querySelector('.if-gallery-card');
+          if (start !== undefined && input.value === text && Number(grid?.dataset.total) === total &&
+              first?.dataset.fileId === id) {
+            observer.disconnect();
+            clearTimeout(timeout);
+            resolve(performance.now() - start);
+          }
+        });
+        observer.observe(document.body, {subtree:true, childList:true, attributes:true});
+      });
+    }; true""")
+    times = {}
+    for name, term, total, first in steps:
+        js(f"window.prepareSearchMeasurement({json.dumps(term)}, {total}, {json.dumps(first)}); true")
+        cdp("Input.insertText", {"text": term})
+        times[name] = round(js("window.searchMeasurement"), 3)
+    return times
+
+
 def inspect(port, mode, _desktop, _pid, _run):
     with page_session(port, mode) as (js, cdp):
         cdp("Emulation.setDeviceMetricsOverride", {"width":1184, "height":761, "deviceScaleFactor":1, "mobile":False})
@@ -57,6 +95,7 @@ def inspect(port, mode, _desktop, _pid, _run):
           return {before,after:Number(grid.dataset.loaded),ms:performance.now()-start};
         })()""")
         assert ui["after"] == ui["before"] + 120
+        search_input = measure_search_input(js, cdp)
         js("""window.catalogPageProbe=async(method,payload)=>{
           const read=()=>window.imageFinder.invoke(method,payload);
           const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?
@@ -76,7 +115,7 @@ def inspect(port, mode, _desktop, _pid, _run):
                    for key, (method, payload) in CASES.items()}
         assert results["page120"]["count"] == results["deep120"]["count"] == 120
         assert results["page500"]["count"] == 500 and results["text"]["total"] == 100
-        return {"ui":ui, "cases":results}
+        return {"ui":ui, "searchInputMs":search_input, "cases":results}
 
 
 def report(rows, hosts, args):
@@ -88,9 +127,16 @@ def report(rows, hosts, args):
             for case in CASES
         }
         medians["loadMore"] = round(statistics.median(run["ui"]["ms"] for run in runs), 3)
-        with getattr(args, host).open("rb") as exe:
+        executable = getattr(args, host)
+        with executable.open("rb") as exe:
             executable_hash = hashlib.file_digest(exe, "sha256").hexdigest()
-        summary[host] = {"hostSha256": executable_hash, "medianMs": medians}
+        summary[host] = {"hostSha256": executable_hash, "medianMs": medians,
+                         "searchInputMs": {key: round(statistics.median(run["searchInputMs"][key] for run in runs), 3)
+                                           for key in runs[0]["searchInputMs"]}}
+        backend = (executable.parent / "resources/app.asar" if host == "electron"
+                   else executable.parent / "backend/dist/src/core/catalog.js")
+        with backend.open("rb") as code:
+            summary[host]["catalogArtifactSha256"] = hashlib.file_digest(code, "sha256").hexdigest()
     cases = {
         name: {key: value for key, value in case.items() if key != "ms"}
         for name, case in rows[0]["cases"].items()
@@ -98,12 +144,14 @@ def report(rows, hosts, args):
     return {
         "fixture": "30,000 catalog records using four existing thumbnails, in isolated profiles.",
         "method": ("Rotated host order. One warm-up per host excluded. Nine renderer-local calls per case "
-                   "and one gallery load-more click per measured run. Each complete reply is compared."),
+                   "and one gallery load-more click per measured run. Each complete reply is compared. "
+                   "UI search uses a browser input event and waits for the matching count and first file ID."),
         "measuredRounds": args.pairs,
         "hosts": summary,
         "cases": cases,
         "roundMedianMs": [
             {"host": run["host"], "round": run["pair"], "loadMore": round(run["ui"]["ms"], 3),
+             "searchInputMs": run["searchInputMs"],
              **{name: round(statistics.median(case["ms"]), 3) for name, case in run["cases"].items()}}
             for run in rows
         ],
