@@ -72,6 +72,7 @@
   "nsis": {
     "oneClick": false,
     "differentialPackage": false,
+    "include": "scripts/installer-notices.nsh",
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
     "deleteAppDataOnUninstall": false,
