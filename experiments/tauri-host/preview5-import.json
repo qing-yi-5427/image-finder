@@ -1,0 +1,149 @@
+{
+  "method": "Four alternating pairs after one warm-up pair. Each unmodified extracted x64 package runs on a private desktop with a new profile and a cloned four-image seed. Add the synthetic folder using the native folder chooser; then time explicit full scan, local image processing and no-change rescan from renderer dispatch to reply. Folder chooser time is excluded. No AI model or external service used.",
+  "fixture": "36 images (JPEG with EXIF orientation 6, PNG, WebP, GIF, TIFF and AVIF), an invalid JPEG, an unrelated text file and an image in an excluded dot-directory. Repair the invalid file in place and remove another image after the no-change scan. Verify stable ID on repair and exact missing path.",
+  "verification": "Signature covers relative path, catalog format and dimensions, decoded WebP thumbnail dimensions and SHA-256 of every valid thumbnail. It excludes randomly assigned catalog IDs. This measures import and cache generation, not original-image rendering in a browser.",
+  "medians": {
+    "electron": {
+      "scan_ms": 13.68,
+      "process_ms": 408.145,
+      "rescan_ms": 5.805
+    },
+    "tauri": {
+      "scan_ms": 16.175,
+      "process_ms": 416.935,
+      "rescan_ms": 7.225
+    }
+  },
+  "rows": [
+    {
+      "pair": 0,
+      "warmup": true,
+      "mode": "electron",
+      "scan_ms": 12.85,
+      "process_ms": 418.63,
+      "rescan_ms": 5.67,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1572.025
+    },
+    {
+      "pair": 0,
+      "warmup": true,
+      "mode": "tauri",
+      "scan_ms": 16.42,
+      "process_ms": 407.97,
+      "rescan_ms": 8.26,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1491.406
+    },
+    {
+      "pair": 1,
+      "warmup": false,
+      "mode": "tauri",
+      "scan_ms": 16.12,
+      "process_ms": 414.24,
+      "rescan_ms": 7.41,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1545.499
+    },
+    {
+      "pair": 1,
+      "warmup": false,
+      "mode": "electron",
+      "scan_ms": 13.47,
+      "process_ms": 404.85,
+      "rescan_ms": 5.47,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1548.726
+    },
+    {
+      "pair": 2,
+      "warmup": false,
+      "mode": "electron",
+      "scan_ms": 14.23,
+      "process_ms": 411.44,
+      "rescan_ms": 5.68,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1568.343
+    },
+    {
+      "pair": 2,
+      "warmup": false,
+      "mode": "tauri",
+      "scan_ms": 16.23,
+      "process_ms": 419.63,
+      "rescan_ms": 7.73,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1478.069
+    },
+    {
+      "pair": 3,
+      "warmup": false,
+      "mode": "tauri",
+      "scan_ms": 16.0,
+      "process_ms": 409.48,
+      "rescan_ms": 6.77,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1458.682
+    },
+    {
+      "pair": 3,
+      "warmup": false,
+      "mode": "electron",
+      "scan_ms": 13.33,
+      "process_ms": 404.69,
+      "rescan_ms": 5.93,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1566.124
+    },
+    {
+      "pair": 4,
+      "warmup": false,
+      "mode": "electron",
+      "scan_ms": 13.89,
+      "process_ms": 430.85,
+      "rescan_ms": 5.96,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1595.244
+    },
+    {
+      "pair": 4,
+      "warmup": false,
+      "mode": "tauri",
+      "scan_ms": 16.38,
+      "process_ms": 421.72,
+      "rescan_ms": 7.04,
+      "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837",
+      "valid": 36,
+      "repaired": true,
+      "missing": 1,
+      "closed_ms": 1501.802
+    }
+  ]
+}
