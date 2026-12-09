@@ -22,7 +22,7 @@ from paired_page import page_session, wait_for
 from paired_run import sample
 
 
-def inspect_browser(exe, run, desktop, mode, address, seed_cookie=False):
+def inspect_browser(exe, run, desktop, mode, address, seed_cookie=False, cookie_lifetime_seconds=3600):
     """Use only this test's child, private desktop and private DevTools endpoint."""
     name = c.create_unicode_buffer(1024)
     size = w.DWORD()
@@ -77,7 +77,7 @@ def inspect_browser(exe, run, desktop, mode, address, seed_cookie=False):
                 if seed_cookie:
                     assert command("Network.setCookie", {"name":"PHPSESSID","value":"invalid-offline-fixture",
                         "url":"https://www.pixiv.net/", "domain":".pixiv.net", "path":"/",
-                        "httpOnly":True, "secure":True, "expires":time.time()+3600})["success"]
+                        "httpOnly":True, "secure":True, "expires":time.time()+cookie_lifetime_seconds})["success"]
             input_.write(b"status\n")
             input_.close()
             if win32event.WaitForSingleObject(process, 10000) != win32event.WAIT_OBJECT_0:
