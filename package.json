@@ -12,6 +12,7 @@
     "smoke": "electron . --smoke",
     "package": "npm run build && electron-builder --dir",
     "package:smoke": "node scripts/packaged-smoke.mjs",
+    "package:preferences": "node scripts/packaged-preferences.mjs",
     "postinstall": "electron-builder install-app-deps",
     "check": "npm run build && npm test",
     "format": "prettier --write src tests scripts/*.ts scripts/*.mjs package.json tsconfig.json",
