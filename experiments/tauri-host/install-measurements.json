@@ -1,0 +1,26 @@
+{
+  "sha256": "217E5F5377CA70D1C9B0F89F2C45C9290B0B60C8E42F609710679CD672135BA7",
+  "installerBytes": 27959723,
+  "rounds": [
+    {
+      "round": 1,
+      "files": 437,
+      "bytes": 99115774,
+      "uninstallerBytes": 84823,
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "files": 437,
+      "bytes": 99115774,
+      "uninstallerBytes": 84823,
+      "exit": 0
+    }
+  ],
+  "officialFilesChecked": 188,
+  "officialSettingsChecked": 3,
+  "officialRegistryUnchanged": true,
+  "catalogSizeAndMtimeUnchanged": true,
+  "uninstallExit": 0,
+  "probeNamespaceAbsent": true
+}

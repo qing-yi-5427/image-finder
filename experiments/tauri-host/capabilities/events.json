@@ -1,0 +1,5 @@
+{
+  "identifier": "gallery-events",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen"]
+}

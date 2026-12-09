@@ -3,6 +3,7 @@ import json
 import time
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from urllib.parse import urlsplit
 
 from websockets.sync.client import connect
@@ -19,7 +20,8 @@ def wait_for(get_value, ready, stage, timeout=10):
     raise TimeoutError(f"{stage}: {value!r}")
 
 
-def exercise(port, mode, started, measure_interactions=False):
+@contextmanager
+def page_session(port, mode):
     http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def target():
@@ -58,9 +60,14 @@ def exercise(port, mode, started, measure_interactions=False):
                 raise RuntimeError(result["exceptionDetails"])
             return result["result"].get("value")
 
-        def elapsed():
-            return round(1000 * (time.perf_counter() - started), 3)
+        yield js, cdp
 
+
+def exercise(port, mode, started, measure_interactions=False):
+    def elapsed():
+        return round(1000 * (time.perf_counter() - started), 3)
+
+    with page_session(port, mode) as (js, cdp):
         cdp("Emulation.setDeviceMetricsOverride", {"width": 1184, "height": 761, "deviceScaleFactor": 1, "mobile": False})
         gallery = wait_for(
             lambda: js("""(() => {

@@ -97,7 +97,7 @@ with ExitStack() as clean:
     si.lpDesktop = desktop
     pi = PI()
     if sys.argv[2] == "--tauri":
-        args = [str(Path(sys.argv[3]).resolve())]
+        args = [str(Path(sys.argv[3]).resolve()), "--start-paused"]
     else:
         host = Path(os.environ.get("IMAGE_FINDER_PROBE_HOST_EXE", base / "artifacts" / "host.exe"))
         renderer = Path(sys.argv[3]).resolve().parent / "dist" / "renderer"

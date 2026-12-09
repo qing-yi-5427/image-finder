@@ -1,0 +1,162 @@
+"""Measure full-size preview/flip/decode and process-tree memory on a --large seed.
+
+Requires pywin32, websockets, and psutil. Pass existing unpacked executables and
+a new output directory. Include the previous Tauri build with --buffered to
+compare its whole-file response against the file-backed stream.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import threading
+import time
+
+import psutil
+from paired_page import page_session, wait_for
+from paired_run import sample
+
+
+def memory(root, roles, cpu):
+    private = rss = root_private = 0
+    names = set()
+    groups = {}
+    for p in [root, *root.children(recursive=True)]:
+        try:
+            usage = p.memory_info()
+            if p not in roles:
+                name = p.name().lower()
+                if p.pid == root.pid: group = "host"
+                elif name == "node.exe": group = "node"
+                else:
+                    args = p.cmdline()
+                    group = ("renderer" if "--type=renderer" in args else
+                             "gpu" if "--type=gpu-process" in args else "other")
+                roles[p] = name, group
+            name,group=roles[p]
+            names.add(name)
+            clocks=p.cpu_times()
+            cpu[p]=clocks.user+clocks.system
+            private += usage.private
+            rss += usage.rss
+            subtotal = groups.setdefault(group,{"private":0,"working_set":0})
+            subtotal["private"] += usage.private
+            subtotal["working_set"] += usage.rss
+            if p.pid == root.pid:
+                root_private = usage.private
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+    group_cpu = {}
+    for proc, ticks in cpu.items():
+        group = roles[proc][1]
+        group_cpu[group] = group_cpu.get(group,0) + ticks*1000
+    return {"private": private, "working_set": rss, "host_private": root_private, "groups": groups,
+            "group_cpu_ms":group_cpu,
+            "cpu_ms": round(1000*sum(cpu.values()), 2), "processes": sorted(names)}
+
+
+def scenario(port, mode, desktop, pid, run):
+    process = psutil.Process(pid)
+    with page_session(port, mode) as (js, cdp):
+        cdp("Emulation.setDeviceMetricsOverride",
+            {"width": 1184, "height": 761, "deviceScaleFactor": 1, "mobile": False})
+        wait_for(lambda: js("""(() => { const grid=document.querySelector('.if-virtual-canvas');
+            const imgs=grid?.querySelectorAll('.if-art img');
+            return grid?.dataset.total==='4' && imgs.length===4 && [...imgs].every(i=>i.naturalWidth>0) })()"""),
+                 bool, "decoded gallery")
+        cards = js("""(async () => {
+            const files=(await window.imageFinder.invoke("files.query",{})).items;
+            return [...document.querySelectorAll('.if-gallery-card')].map(card => {
+              const f=files.find(f=>f.id===card.dataset.fileId);
+              return {id:f.id, name:f.relativePath, bytes:f.bytes, width:f.width,height:f.height};
+            });
+        })()""")
+        if len(cards) != 4 or not all(x["bytes"] >= 10_000_000 for x in cards):
+            raise ValueError("Expected the large four-file test fixture")
+        js("""window.flipForTiming=async (action,file) => {
+          const start=performance.now();
+          let watch, timer;
+          const image = new Promise((resolve,reject) => {
+            const end=()=>{watch.disconnect();clearTimeout(timer);document.removeEventListener('load',check,true)};
+            const check=()=>{
+              const n=document.querySelector('.if-viewer-image-area img');
+              if(n?.src.includes(file.id) && n.complete && n.naturalWidth===file.width && n.naturalHeight===file.height) {
+                end(); resolve(n);
+              }
+            };
+            watch=new MutationObserver(check);
+            watch.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+            document.addEventListener('load',check,true);
+            timer=setTimeout(()=>{end();reject(Error('Original unavailable'))},8000);
+          });
+          if(action==='open') document.querySelector('.if-card-image-button').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+          else document.querySelector('.if-viewer button[aria-label="'+action+'"]').click();
+          const img=await image;
+          await img.decode();
+          return performance.now()-start;
+        }; true""")
+        roles, cpu = {}, {}
+        baseline = memory(process, roles, cpu)
+        readings = []
+        stop = threading.Event()
+
+        def record():
+            while not stop.is_set():
+                readings.append((time.perf_counter(), memory(process, roles, cpu)))
+                stop.wait(.018)
+
+        worker = threading.Thread(target=record, daemon=True)
+        worker.start()
+        steps = []
+        try:
+            path = [("open",0),("下一张",1),("下一张",2),("下一张",3),
+                    ("上一张",2),("上一张",1),("上一张",0),("下一张",1),("下一张",2),("下一张",3)]
+            for action, index in path:
+                elapsed = js(f"window.flipForTiming({json.dumps(action)}, {json.dumps(cards[index])})")
+                steps.append({"index": index, "decode_ms": round(elapsed, 2)})
+            js("document.querySelector('.if-viewer-exit').click(); true")
+            wait_for(lambda: js("!document.querySelector('.if-viewer')"), bool, "viewer close")
+            time.sleep(.5)
+        finally:
+            stop.set()
+            worker.join()
+        after = memory(process, roles, cpu)
+        peak = {key: max(r[key] for _, r in readings) for key in ("private", "working_set", "host_private")}
+        groups = {k for _,r in readings for k in r["groups"]}
+        group_peaks = {k: {metric:max(r["groups"].get(k,{}).get(metric,0) for _,r in readings)
+                           for metric in ("private","working_set")} for k in sorted(groups)}
+        names = sorted({name for _, r in readings for name in r["processes"]})
+        if mode == "tauri" and not {"msedgewebview2.exe", "node.exe"}.issubset(set(n.lower() for n in names)):
+            raise AssertionError(f"Incomplete WebView2 and Node process tree: {names}")
+        return {"images": cards, "steps": steps, "before": baseline, "peak": peak,
+                "group_peaks":group_peaks, "cpu_ms":round(after["cpu_ms"]-baseline["cpu_ms"],2),
+                "group_cpu_ms":{k:round(value-baseline["group_cpu_ms"].get(k,0),2)
+                                for k,value in after["group_cpu_ms"].items()},
+                "after_close_500ms": after, "processes": names, "memory_samples": len(readings),
+                "longest_sample_gap_ms": round(max(b[0]-a[0] for a,b in zip(readings,readings[1:]))*1000,1)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("seed", "electron", "stream", "buffered", "candidate", "out"):
+        parser.add_argument("--"+name, type=lambda s: Path(s).resolve(), required=name not in ("buffered","candidate"))
+    parser.add_argument("--pairs", type=int, default=3)
+    args=parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=False)
+    hosts=["electron","stream"]
+    if args.buffered:
+        hosts.append("buffered")
+    if args.candidate:
+        hosts.append("candidate")
+    for pair in range(args.pairs+1):
+        shift=pair%len(hosts)
+        for host in hosts[shift:]+hosts[:shift]:
+            mode="electron" if host=="electron" else "tauri"
+            result=sample(mode,getattr(args,host),args.seed,args.out/f"{pair}-{host}",scenario=scenario)
+            result.update(host=host,pair=pair,warmup=pair==0)
+            with (args.out/"samples.jsonl").open("a",encoding="utf8") as records:
+                print(json.dumps(result,ensure_ascii=False),file=records)
+            print(pair,host,"first",result["steps"][0]["decode_ms"],"peak private",result["peak"]["private"],flush=True)
+
+
+if __name__=="__main__":
+    main()

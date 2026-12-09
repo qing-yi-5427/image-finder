@@ -3,8 +3,9 @@ import path from "node:path";
 import { mkdir, utimes } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-const [target] = process.argv.slice(2);
+const [target, preset] = process.argv.slice(2);
 if (!target || !path.isAbsolute(target)) throw new Error("Supply a new absolute fixture directory");
+if (preset !== undefined && preset !== "--large") throw new Error("Unknown fixture preset");
 await mkdir(target); // Refuse to open or alter an existing catalog.
 const program = path.dirname(process.execPath);
 const catalog = path.join(target, "catalog");
@@ -28,15 +29,37 @@ await mkdir(gallery);
 for (let i = 0; i < 4; i++) {
   const dir = path.join(gallery, ["囍", "鱚"][i % 2]);
   await mkdir(dir, { recursive: true });
-  const file = path.join(dir, `${10203040 + i}_p0.png`);
-  await sharp({ create: {
-    width: 96 + i, height: 64 + i, channels: 3,
-    background: { r: 20 + 40 * i, g: 55, b: 100 },
-  }}).png().toFile(file);
+  const extension = preset === "--large" && i % 2 === 0 ? "jpg" : "png";
+  const file = path.join(dir, `${10203040 + i}_p0.${extension}`);
+  if (preset === "--large") {
+    const [width, height] = [[6048, 4032], [4096, 3072], [5760, 3840], [4096, 4096]][i];
+    const pixels = Buffer.allocUnsafe(width * height * 3);
+    // Deterministic high-entropy input keeps both compressed I/O and decode costs measurable.
+    let state = 0x1234abcd + i;
+    for (let offset = 0; offset < pixels.length; offset += 4) {
+      state ^= state << 13;
+      state ^= state >>> 17;
+      state ^= state << 5;
+      pixels.writeUInt32LE(state >>> 0, offset);
+    }
+    const image = sharp(pixels, {raw: {width, height, channels: 3}});
+    if (extension === "jpg") await image.jpeg({quality: 90}).toFile(file);
+    else await image.png({compressionLevel: 1}).toFile(file);
+  } else {
+    await sharp({ create: {
+      width: 96 + i, height: 64 + i, channels: 3,
+      background: { r: 20 + 40 * i, g: 55, b: 100 },
+    }}).png().toFile(file);
+  }
   await utimes(file, new Date(0), new Date(0));
 }
 const service = new ImageFinderService(catalog, { startPaused: true });
 try {
+  const profile = path.join(target, "profile");
+  await mkdir(profile);
+  const directory = path.join(profile, ".image-finder-cache");
+  const cache = await service.invoke("cache.initialize", {directory});
+  assert.equal(path.resolve(cache.directory).toLowerCase(), directory.toLowerCase());
   const root = await service.invoke("library.add", {directory: gallery});
   await service.invoke("library.scan", {rootId: root.id});
   await service.invoke("images.processPending", {limit: 8});

@@ -1,63 +1,53 @@
-# 在 Tauri 中运行 Image Finder 正式前端和图库服务
+# Image Finder 的 Windows Tauri 性能样机
 
-此实验把 0.2.28 的 React 页面打入 Tauri 可执行文件，用独立 Node 进程运行相同的 SQLite、图像处理与图库服务。Rust 宿主通过匿名管道发送请求，原图和缩略图使用专用 WebView2 协议。独立实验标识和专用数据目录允许在合成图库上验证。
+Tauri 使用系统 WebView2 显示 0.2.28 的 React 前端。SQLite、sharp 和任务服务使用原版业务代码；独立的 Node 24.18.0 进程使用与原 Electron 相同的 ICU 77.1 数据。图片以图库 ID 访问，服务在本机回环地址按块传输文件。样机使用自己的 Windows 应用标识和配置目录。
 
-## Windows x64 体积实测
+## Windows x64 体积
 
-| 构建 | 安装包（字节） | 程序文件（字节） |
+| 构建 | NSIS 安装包 | 解包后的程序文件 |
 | --- | ---: | ---: |
-| Electron 0.2.27 | 112,044,848 | 434,147,425 |
-| Electron 0.2.28 | 97,900,389 | 388,307,731 |
-| Tauri 宿主和兼容 Node 后端 | 36,121,116 | 130,827,550 |
+| Electron 0.2.27 | 112,044,848 B | 434,147,425 B |
+| Electron 0.2.28 | 97,900,389 B | 388,307,731 B |
+| Tauri 性能样机 | 27,959,723 B | 99,115,774 B |
 
-Tauri 程序文件按解包后的主程序和 444 个后端文件相加，未计卸载器、系统 WebView2 和用户数据。主程序为 3,823,616 字节，后端内的 node.exe 为 92,534,088 字节。该次 NSIS 安装包的 SHA-256 为 `96e49763982a34b465d1f3fcba55223562857bcb24d53f061e1a65d272828509`。相对于 0.2.27，安装包缩小 67.76%，程序文件缩小 69.87%。相对于同版本的 Electron 0.2.28，两项分别缩小 63.10% 和 66.31%。
+相对同版本 Electron，安装包减少 71.44%，程序文件减少 74.47%。当前包含 437 个程序及许可文件，Rust 宿主为 3,921,408 字节。安装包 SHA-256 为 `217e5f5377ca70d1c9b0f89f2c45c9290b0b60c8e42f609710679cd672135ba7`。三行都排除卸载器、用户图库、缓存以及另行下载的 AI 模型。对 Tauri 的两项统计也排除系统 WebView2。安装包采用标准 NSIS 在线引导模式，离线且尚未安装 WebView2 的设备需要另备微软的独立运行时。[WebView2 分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
 
-在私有 Windows 桌面，从 NSIS 解出的程序成功显示四张合成图库缩略图，按文件 ID 读取详情和原图，打开设置并显示版本 0.2.28 和四个设置分类，最后正常退出。测试还验证了网页无法调用宿主专有的图片路径解析方法。
+## 性能
 
-## 与同版本 Electron 的配对计时
+大图验收使用 4 张 1260 万至 2440 万像素的 PNG/JPEG，分别测量首次打开、连续回翻、进程树峰值私有内存和累计 CPU。图片服务只在应用存活时监听本机地址，复用已有缓存，支持按范围读取及条件请求。图片默认以 1 MiB 数据块按需读取。[大图测试、分组指标和原始数据](./MEDIA.md)
 
-两端运行同一版本的前端。每端各预热一次，再交错进行六组测试。每轮使用同一合成图库的 SQLite 备份、已有的四张缩略图和全新的用户配置。程序从各自的安装包解出，两端的计时都从创建进程前开始。窗口使用相同的页面尺寸。
+最终安装包解出的程序另做了六组四张小图测试。启动到所有缩略图解码的中位数从 598.8 ms 降至 528.1 ms。图库就绪后首次打开其余三张小图，从 7.4 ms 增至 8.5 ms；重复打开从 2.9 ms 降至 2.7 ms。读取详情为 0.75 → 1.40 ms，故意调用私有接口后收到拒绝为 0.9 → 39.2 ms。[小图分轮记录](./final-small-measurements.json)
 
-| 从进程启动到指定步骤，六轮中位数 | Electron 0.2.28 | Tauri 样机 |
-| --- | ---: | ---: |
-| 四张缩略图全部解码 | 590.8 ms | 426.7 ms |
-| 读取详情、打开并关闭原图、验证私有接口访问限制 | 625.2 ms | 474.4 ms |
-| 设置页显示正确版本和四个分类 | 649.8 ms | 498.7 ms |
-| 窗口和进程正常退出 | 698.1 ms | 547.8 ms |
+Rust 与图库后端之间使用有界写队列及异步回复。默认最多 4 个 Rust 异步调度线程，UI、图片处理和 AI 各有独立执行环境。在同一份定制 Node 后端、四图 SQLite 种子与六组交错测试中，并发 32 个文件详情请求后的宿主线程数中位数从 68 降到 34。单请求为 1.40 → 1.35 ms，8 个并发请求整批为 3.15 → 3.03 ms，32 个为 7.38 → 7.55 ms。每批验证每个回复的文件 ID。终止隔离的图库子进程后，64 个等待请求及后续请求均正确返回错误，窗口正常关闭。[IPC 分轮记录](./transport-measurements.json)
 
-单独计算从缩略图就绪到完成原图及接口检查的增量，Electron 中位数为 34.3 ms，Tauri 为 48.8 ms。这个区间包含多次界面操作、跨进程调用和 18 ms 间隔的外部轮询。首次启动耗时、大图库吞吐量和单张图片解码耗时需分别测量。
+## 已验证的用户操作
 
-随后在两端用页面内的 performance.now、DOM 观察及图片加载事件分开测量各项操作。每端六次独立启动，每次以四张图循环三轮，共 72 次。排除此前打开过的第一张图，对其余三张图首次双击到原图可用的 18 次观测，中位数为 Electron 7.55 ms、Tauri 15.70 ms。第 2、3 轮的 48 次重复打开分别为 2.80 ms、2.65 ms。首次预览有可复现的回退。读取文件详情的中位数为 0.70 ms、1.20 ms，主动调用不允许的私有接口并收到拒绝为 0.80 ms、20.95 ms。这些用时不含大图或大量并发请求。
+- 添加图库、重定位原图、导出 JSON、备份及恢复 SQLite、导入 SauceNAO 账本。使用实际 Windows 文件对话框，验证取消、受信任的路径选择、备份完整性和恢复后的图库内容。
+- 缩略图缓存迁移后，四个缓存文件逐一核对哈希。AI 环境默认目录、原生选择目录、跨重启读取和清理均通过合成文件测试。清理保留用户另外放入的文件。普通启动使用应用设置，测试可显式传入 `--start-paused`。
+- 窗口、托盘、后台任务事件与防休眠均有独立桌面验收。Pixiv 队列使用正式界面及独立测试会话验证任务缩略图、代理和会话状态。[桌面测试](./DESKTOP.md) · [队列与网络测试](./PIXIV-NETWORK.md)
+- 新 Node 使用原有 SQLite 和 sharp 二进制模块，原 283 项测试全部通过。已对照 Unicode 归一化和中文排序，并测试本地 TLS、AI 下载器的断点续传和 worker_threads。[后端构建与测试](../electron-icu-node/README.md)
+- 对最终安装包执行了实际安装、同版覆盖安装和卸载。前两次均逐一核对 437 个文件的大小和 SHA-256。实际安装目录含 84,823 B 卸载器，共 99,200,597 B。卸载后独立实验目录和注册项已清理。[安装记录](./install-measurements.json)
 
-以下命令所用的四图种子可由下文的 seed.mjs 创建。运行配对脚本还需 pywin32 和 websockets 15 或更高版本，测试结果会写入一个新目录。
+完整剪贴板、原生拖拽、回收站与外部文件操作，已有登录态迁移、Pixiv/SauceNAO 的认证联网流程，以及带真实模型的 AI 推理仍需接入或端到端验收。生产数据升级与目标机器缺少 WebView2 时的完全离线交付也需单独验证。当前产物是未签名的实验安装包。
+
+## 复建和复测
+
+按相邻的 electron-icu-node 实验说明，从原版 0.2.28 安装包和固定的源码输入构建 x64 后端布局。下例将生成的完整布局放在 C:\test\native-node-layout。使用 Windows x64、MSVC Rust 工具链、Python 3.12+ 和 Tauri CLI 2.13.0。
 
 ```powershell
-python paired_run.py --seed C:\test\fixture --electron "C:\test\electron\Image Finder.exe" --tauri C:\test\unpacked\image-finder-tauri-probe.exe --out C:\test\paired
-```
-
-在同一命令加上 `--measure-interactions` 并指定另一个全新输出目录，可复现页内分项测试。
-
-## 复建
-
-使用 x64 MSVC Rust 工具链、Python 3.12+、Tauri CLI 2.13.0 及系统 WebView2。在相邻的 windows-shared-runtime 实验中，先用 make-node-layout.py 从 0.2.28 安装包还原服务布局，然后按 unicode-compat 的说明生成带中文目录排序和标签键兼容修正的后端。以下示例中，该后端目录为 C:\test\corrected。
-
-```powershell
-python prepare-ui.py C:\test\corrected
-python prepare-bundle.py C:\test\corrected
+python prepare-ui.py C:\test\native-node-layout
+python prepare-bundle.py C:\test\native-node-layout
 cargo build --release --locked
 tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci
 ```
 
-将生成的 NSIS 安装包解到新目录后，该目录应同时包含 image-finder-tauri-probe.exe 和 backend。可用相邻实验中的脚本在独立桌面复测，Python 需安装 websockets。图库种子脚本只接受全新的目标目录。
+解出 NSIS 安装包并保留宿主旁边的 backend 目录。以下脚本使用新建的四图种子、独立用户配置和私有 Windows 桌面。Python 环境需安装 pywin32、websockets 15+ 和 psutil。
 
 ```powershell
-C:\test\corrected\node.exe ..\windows-shared-runtime\seed.mjs C:\test\fixture
-$env:IMAGE_FINDER_PROBE_DATA = 'C:\test\fixture'
-python ..\windows-shared-runtime\desktop.py C:\test\run --tauri C:\test\unpacked\image-finder-tauri-probe.exe
+C:\test\native-node-layout\node.exe ..\windows-shared-runtime\seed.mjs C:\test\fixture
+python dialog_check.py tauri C:\test\unpacked\image-finder-tauri-probe.exe C:\test\fixture C:\test\dialog-run
+python storage_check.py tauri C:\test\unpacked\image-finder-tauri-probe.exe C:\test\fixture C:\test\storage-run
+python paired_run.py --seed C:\test\fixture --electron "C:\test\electron\Image Finder.exe" --tauri C:\test\unpacked\image-finder-tauri-probe.exe --out C:\test\paired
 ```
 
-## 验收范围
-
-托盘、原生文件操作、登录会话、联网来源、任务事件和 AI 环境管理还需要接入并验证。实验的服务从暂停状态启动。图片协议会将文件读入内存，大图和并发预览需要额外测量。发布前还须覆盖大图库扫描、搜索、AI、内存峰值、升级和用户配置迁移。
-
-安装包使用 Tauri 的 WebView2 在线引导模式。系统已装共享运行时时即可使用，缺少运行时的离线机器需要另行提供 WebView2 独立安装程序。[微软的分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
+早期使用原版 Node 与单独 ICU 兼容库时，安装包为 36,121,116 B，程序文件为 130,827,550 B；该阶段的性能数据仍可查阅。[早期记录](./paired-measurements.json)

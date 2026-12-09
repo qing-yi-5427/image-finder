@@ -46,9 +46,13 @@ def clone_seed(seed, run):
     (catalog / "network.json").write_text(json.dumps({"mode": "custom", "proxyRules": "127.0.0.1:9"}), encoding="utf8")
 
 
-def sample(mode, executable, seed, run, measure_interactions=False):
-    run.mkdir()
-    clone_seed(seed, run)
+def sample(mode, executable, seed, run, measure_interactions=False, scenario=None, resume_test_profile=False,
+           managed_ai=False, start_paused=True):
+    if not resume_test_profile:
+        run.mkdir()
+        clone_seed(seed, run)
+    elif not (run / "catalog" / "catalog.sqlite").is_file():
+        raise ValueError("Expected the previous scenario's private catalog")
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith(("IMAGE_FINDER_", "WEBVIEW2_"))
            and k.upper() not in {"ELECTRON_RUN_AS_NODE", "NODE_OPTIONS"}}
@@ -58,6 +62,8 @@ def sample(mode, executable, seed, run, measure_interactions=False):
         location.mkdir(exist_ok=True)
         env[key] = str(location)
     env["IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"] = "1"
+    if managed_ai:
+        del env["IMAGE_FINDER_AI_HOME"], env["IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"]
     env["IMAGE_FINDER_PROBE_DATA"] = str(run)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -67,8 +73,10 @@ def sample(mode, executable, seed, run, measure_interactions=False):
     env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = " ".join(common_flags)
     env["WEBVIEW2_USER_DATA_FOLDER"] = str(run / "webview")
     args = [str(executable)]
+    if start_paused:
+        args.append("--start-paused")
     if mode == "electron":
-        args.extend([f"--user-data-dir={run / 'profile'}", f"--data-dir={run / 'catalog'}", "--start-paused", *common_flags])
+        args.extend([f"--user-data-dir={run / 'profile'}", f"--data-dir={run / 'catalog'}", *common_flags])
     name = "ImageFinderLab-" + uuid.uuid4().hex
     desktop = win32service.CreateDesktop(name, 0, 0x01FF, None)
     try:
@@ -80,12 +88,14 @@ def sample(mode, executable, seed, run, measure_interactions=False):
             win32con.CREATE_NO_WINDOW, env, str(run), info,
         )
         try:
-            result = exercise(port, mode, start, measure_interactions)
-            windows = [h for h in desktop.EnumDesktopWindows() if win32process.GetWindowThreadProcessId(h)[1] == pid
-                       and win32gui.GetWindowText(h) == "Image Finder" and win32gui.IsWindowVisible(h)]
-            if len(windows) != 1:
-                raise RuntimeError("Expected one product window on the experiment desktop")
-            win32gui.PostMessage(windows[0], win32con.WM_CLOSE, 0, 0)
+            result = (scenario(port, mode, desktop, pid, run) if scenario
+                      else exercise(port, mode, start, measure_interactions))
+            if not result.get("closed_via_ui"):
+                windows = [h for h in desktop.EnumDesktopWindows() if win32process.GetWindowThreadProcessId(h)[1] == pid
+                           and win32gui.GetWindowText(h) == "Image Finder" and win32gui.IsWindowVisible(h)]
+                if len(windows) != 1:
+                    raise RuntimeError("Expected one product window on the experiment desktop")
+                win32gui.PostMessage(windows[0], win32con.WM_CLOSE, 0, 0)
             if win32event.WaitForSingleObject(process, 15000) != win32event.WAIT_OBJECT_0:
                 raise TimeoutError("Normal close timed out")
             if win32process.GetExitCodeProcess(process) != 0:
