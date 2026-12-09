@@ -1,0 +1,91 @@
+{
+  "installers": {"preview7Sha256": "ea34fed933c9fbd029a25e0faa63e93007f78504993c237da206c3e8582df816", "preview8Sha256": "af92e770a0aeb0c832455da5aa4bde9b028f082a0951bcce6d02cc0f3524a006"},
+  "method": "Private Windows desktop, identical four-image fixture and managed AI. Two batches in opposite order, alternating builds. In each batch pair 0 is warm-up, pairs 1-4 measured. Each launch verifies the decoded grid screenshot, original viewer and clean exit. From process create to decoded, two frame callbacks and screenshot receipt, including automation overhead. Negative paired deltas favor Preview 8.",
+  "driver": "managed_startup_check.py --baseline-reuses-helpers --pairs 4; second batch also --candidate-first",
+  "uiMedians": {
+    "new": {"four_decoded_ms": {"preview7MedianMs": 631.6, "preview8MedianMs": 627.85, "pairedMedianDifferenceMs": -1.55, "candidateFasterPairs": 4}, "four_after_frames_ms": {"preview7MedianMs": 644.6, "preview8MedianMs": 638.3, "pairedMedianDifferenceMs": -3.9, "candidateFasterPairs": 5}, "screenshot_received_ms": {"preview7MedianMs": 816.368, "preview8MedianMs": 814.951, "pairedMedianDifferenceMs": 2.712, "candidateFasterPairs": 4}},
+    "reopen": {"four_decoded_ms": {"preview7MedianMs": 619.55, "preview8MedianMs": 560.3, "pairedMedianDifferenceMs": -8.15, "candidateFasterPairs": 5}, "four_after_frames_ms": {"preview7MedianMs": 643.35, "preview8MedianMs": 634.4, "pairedMedianDifferenceMs": -6.75, "candidateFasterPairs": 5}, "screenshot_received_ms": {"preview7MedianMs": 810.518, "preview8MedianMs": 802.805, "pairedMedianDifferenceMs": -7.713, "candidateFasterPairs": 6}}
+  },
+  "columns": ["pair", "build", "phase", "helpers_written", "four_decoded_ms", "four_after_frames_ms", "screenshot_received_ms"],
+  "rawBatches": [
+    [
+      [0, "baseline", "new", 7, 574.1, 702.2, 861.645],
+      [0, "baseline", "reopen", 0, 503.4, 624.9, 784.376],
+      [0, "candidate", "new", 7, 629.9, 641.8, 814.48],
+      [0, "candidate", "reopen", 0, 504.3, 627.1, 794.979],
+      [1, "candidate", "new", 7, 629.5, 642.8, 815.099],
+      [1, "candidate", "reopen", 0, 622.3, 635.2, 807.719],
+      [1, "baseline", "new", 7, 635.3, 646.5, 818.234],
+      [1, "baseline", "reopen", 0, 500.5, 622.4, 789.886],
+      [2, "baseline", "new", 7, 513.5, 632.4, 799.305],
+      [2, "baseline", "reopen", 0, 641.2, 649.5, 831.606],
+      [2, "candidate", "new", 7, 630.6, 640.0, 816.535],
+      [2, "candidate", "reopen", 0, 502.6, 624.8, 785.344],
+      [3, "candidate", "new", 7, 629.4, 637.7, 815.107],
+      [3, "candidate", "reopen", 0, 615.4, 639.2, 803.814],
+      [3, "baseline", "new", 7, 632.5, 644.3, 816.174],
+      [3, "baseline", "reopen", 0, 620.4, 644.0, 809.257],
+      [4, "baseline", "new", 7, 625.7, 644.9, 803.19],
+      [4, "baseline", "reopen", 0, 623.5, 631.7, 805.27],
+      [4, "candidate", "new", 7, 626.3, 637.0, 809.681],
+      [4, "candidate", "reopen", 0, 499.8, 623.0, 790.335]
+    ],
+    [
+      [0, "candidate", "new", 7, 515.8, 631.2, 777.897],
+      [0, "candidate", "reopen", 0, 500.5, 623.0, 793.428],
+      [0, "baseline", "new", 7, 627.8, 639.3, 816.51],
+      [0, "baseline", "reopen", 0, 501.1, 623.4, 790.016],
+      [1, "baseline", "new", 7, 632.0, 640.6, 816.561],
+      [1, "baseline", "reopen", 0, 526.3, 643.3, 831.637],
+      [1, "candidate", "new", 7, 514.7, 636.5, 803.966],
+      [1, "candidate", "reopen", 0, 638.3, 661.5, 828.228],
+      [2, "candidate", "new", 7, 521.0, 638.0, 814.582],
+      [2, "candidate", "reopen", 0, 498.2, 627.7, 795.687],
+      [2, "baseline", "new", 7, 518.2, 636.1, 800.316],
+      [2, "baseline", "reopen", 0, 627.0, 646.0, 820.776],
+      [3, "baseline", "new", 7, 631.2, 654.4, 820.672],
+      [3, "baseline", "reopen", 0, 516.5, 643.4, 811.78],
+      [3, "candidate", "new", 7, 631.2, 672.8, 835.066],
+      [3, "candidate", "reopen", 0, 505.2, 633.6, 801.797],
+      [4, "candidate", "new", 7, 519.6, 638.6, 814.802],
+      [4, "candidate", "reopen", 0, 628.3, 638.8, 815.122],
+      [4, "baseline", "new", 7, 634.2, 658.8, 821.155],
+      [4, "baseline", "reopen", 0, 618.7, 636.2, 796.749]
+    ]
+  ],
+  "formatEvidence": {
+    "method": "One private Windows desktop and fresh profile per host. Real gallery cards and viewer. CDP compositor PNG crops at 1184x761 CSS px, scale 1. Sampled at quarter positions in TL, TR, BL, BR order. Animation samples use center 16x16 PNGs for 7.2 seconds. OS-level presentation and monitor refresh were not measured.",
+    "executable_sha256": {"electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459", "tauri": "ec5b9877e5b735ca42d675e72ab9a347298f5674682018bde12c1203c0fd5e19"},
+    "installer_sha256": {"electron": "d4a2bb79f3448fccae8b4b2d1f7b67d6a5dbe7def3575b88ab6aa3a4db8704fd", "tauri": "af92e770a0aeb0c832455da5aa4bde9b028f082a0951bcce6d02cc0f3524a006"},
+    "input_sha256": {"exif-6.jpg": "7901cf123e50bb7e738218580381daf7aa4849b2def1394b865e88ff67faebd5", "exif-8.jpg": "464771a9695311b3cdbf6d5118d2623d073479728327993e19dff224b28a8223", "two-pages.tiff": "db77dbcf6458084efa081c52bfadae773a5715631fd662ed3ba4cc301de11a22", "unequal.gif": "031e4205039aef0a82cd3272ea3cb0c704afe7b1d2e687e362f64c93ef703de5"},
+    "raw_size": [192, 120],
+    "gif_input_frame_ms": {"red": 500, "blue": 1200},
+    "orientation": {"exif-6.jpg": {"expected": ["blue", "red", "gold", "green"], "electron": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[45, 85, 219], [231, 35, 55], [240, 200, 40], [36, 190, 76]], "thumbnail_size": [119, 193], "thumbnail_rgb": [[45, 85, 220], [231, 34, 55], [240, 199, 40], [36, 191, 77]]}, "tauri": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[45, 85, 219], [231, 35, 55], [240, 200, 40], [36, 190, 76]], "thumbnail_size": [120, 195], "thumbnail_rgb": [[45, 85, 220], [231, 34, 55], [240, 199, 40], [36, 191, 77]]}, "original_pixel_difference": {"same_size": true, "pixels": 23040, "equal_pixels": 22656, "changed_x": [0, 60], "max_flat_interior_channel_difference": 0, "max_channel_difference": 69}}, "exif-8.jpg": {"expected": ["green", "gold", "red", "blue"], "electron": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[36, 190, 76], [240, 200, 40], [231, 35, 55], [45, 85, 219]], "thumbnail_size": [119, 193], "thumbnail_rgb": [[36, 191, 77], [240, 199, 40], [231, 34, 55], [45, 85, 220]]}, "tauri": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[36, 190, 76], [240, 200, 40], [231, 35, 55], [45, 85, 219]], "thumbnail_size": [120, 194], "thumbnail_rgb": [[36, 191, 77], [240, 199, 40], [231, 34, 55], [45, 85, 220]]}, "original_pixel_difference": {"same_size": true, "pixels": 23040, "equal_pixels": 22656, "changed_x": [0, 60], "max_flat_interior_channel_difference": 0, "max_channel_difference": 68}}},
+    "animation": {"electron": {"status": "rendered", "thumbnail_quadrants": ["red", "red", "red", "red"], "samples": 145, "colors_in_sequence": ["red", "blue", "red", "blue", "red", "blue", "red", "blue", "red"], "fully_bracketed_dwell_ms": [["blue", 1156, 1298], ["red", 419, 556], ["blue", 1128, 1271], ["red", 421, 572], ["blue", 1136, 1285], ["red", 434, 573], ["blue", 1113, 1264]], "median_midpoint_ms": {"red": 496, "blue": 1205}, "largest_capture_ms": 30, "pixel_examples": {"blue": [45, 85, 220], "red": [230, 35, 55]}}, "tauri": {"status": "rendered", "thumbnail_quadrants": ["red", "red", "red", "red"], "samples": 150, "colors_in_sequence": ["red", "blue", "red", "blue", "red", "blue", "red", "blue", "red"], "fully_bracketed_dwell_ms": [["blue", 1142, 1276], ["red", 412, 551], ["blue", 1138, 1276], ["red", 415, 554], ["blue", 1113, 1267], ["red", 456, 604], ["blue", 1140, 1279]], "median_midpoint_ms": {"red": 485, "blue": 1208}, "largest_capture_ms": 36, "pixel_examples": {"blue": [45, 85, 220], "red": [230, 35, 55]}}},
+    "multipage_tiff": {"electron": {"original_status": "placeholder", "thumbnail_quadrants": ["red", "green", "blue", "gold"], "message": "预览暂时不可用\n点击重试预览", "retry_title": "点击重试预览", "retry_status": "placeholder", "retry_message": "预览暂时不可用\n点击重试预览", "retry_identical_pixels": true}, "tauri": {"original_status": "placeholder", "thumbnail_quadrants": ["red", "green", "blue", "gold"], "message": "预览暂时不可用\n点击重试预览", "retry_title": "点击重试预览", "retry_status": "placeholder", "retry_message": "预览暂时不可用\n点击重试预览", "retry_identical_pixels": true}},
+    "issues": [],
+    "webview2_version": "158.0.4370.61"
+  },
+  "dragAndShell": {
+    "privateShellSelection": {"windowsShellControl": "IExplorerBrowser", "viewOwnedByPrivateProcess": true, "selectedRelativePath": "囍\\10203040_p0.png", "selectedCount": 1},
+    "hostResult": {"count": 2, "started": true},
+    "hostDropEvents": [{"action": "DragEnter", "pid": 49376, "files": ["囍\\10203040_p0.png", "鱚\\10203041_p0.png"]}, {"action": "DragOver", "pid": 49376}, {"action": "Drop", "pid": 49376, "hashes": ["2ba95f9985c56a8517180fa2b8edcaf3a1410ea955dc98dc2b369fba0825a84a", "fe1580120e58126103bbd1eba33f96a5a3949ca1933048128e0005ddf97fd0ff"]}],
+    "galleryDropEvents": [{"action": "DragEnter", "pid": 49376, "files": ["囍\\10203040_p0.png", "鱚\\10203041_p0.png"]}, {"action": "DragOver", "pid": 49376}, {"action": "Drop", "pid": 49376, "hashes": ["2ba95f9985c56a8517180fa2b8edcaf3a1410ea955dc98dc2b369fba0825a84a", "fe1580120e58126103bbd1eba33f96a5a3949ca1933048128e0005ddf97fd0ff"]}],
+    "controlEvents": [{"action": "DragEnter", "pid": 49376, "files": ["囍\\10203040_p0.png", "鱚\\10203041_p0.png"]}, {"action": "DragOver", "pid": 49376}, {"action": "Drop", "pid": 49376, "hashes": ["2ba95f9985c56a8517180fa2b8edcaf3a1410ea955dc98dc2b369fba0825a84a", "fe1580120e58126103bbd1eba33f96a5a3949ca1933048128e0005ddf97fd0ff"]}],
+    "sourcePid": 49452,
+    "controlSenderPid": 49388,
+    "receiverPid": 49376,
+    "galleryCount": 4,
+    "catalogHandoffs": {"relativePath": "囍\\10203040_p0.png", "catalogIdMatched": true, "resolvedOpenAndReveal": true},
+    "fileAssociations": {".jpg": {"hasDelegateExecute": true, "packagedDefault": true}, ".jpeg": {"hasDelegateExecute": true, "packagedDefault": true}, ".png": {"hasDelegateExecute": true, "packagedDefault": true}, ".webp": {"hasDelegateExecute": true, "packagedDefault": true}, ".avif": {"hasDelegateExecute": true, "packagedDefault": true}, ".gif": {"hasDelegateExecute": true, "packagedDefault": true}, ".tif": {"hasDelegateExecute": true, "packagedDefault": true}, ".tiff": {"hasDelegateExecute": true, "packagedDefault": true}},
+    "hostSha256": "EC5B9877E5B735CA42D675E72AB9A347298F5674682018BDE12C1203C0FD5E19",
+    "interaction": "DOM dragstart and private UI thread messages only",
+    "remaining": ["Cross-application paste on an independent window station", "Physical-pointer drag", "SHOpenFolderAndSelectItems opening the user's Explorer", "Actual default image viewer and browser activation"]
+  },
+  "sourceSha256": {
+    "ui-a/summary.json": "2c0c56e54a8737a3a4575fd2c847cb20a73b6b90dc9f833b9fd7696d229758c5",
+    "ui-b/summary.json": "4b261419222fd1cf17f3902dfe639a386d2c5fe48f3b4d9faefc6964ca77b221",
+    "formats/evidence.json": "e3396969eb9263c58a65734caea70928bc609c414b9a98611bb13bd72dca27a9",
+    "drag/results.json": "7a0fd3eff1551da9c5f83901322ae79de9043270bcc80c6a38e5d885e54170e9"
+  }
+}

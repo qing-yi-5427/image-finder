@@ -1,0 +1,220 @@
+{
+  "installerBytes": 28177957,
+  "sha256": "AF92E770A0AEB0C832455DA5AA4BDE9B028F082A0951BCCE6D02CC0F3524A006",
+  "preview7Sha256": "EA34FED933C9FBD029A25E0FAA63E93007F78504993C237DA206C3E8582DF816",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview8",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100146811,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100231739,
+        "fileAllocationBytes": 101073912,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0,
+        "window": {
+          "titlebar": {
+            "width": 128,
+            "height": 128,
+            "visible": true,
+            "brand": "Image Finder",
+            "titleButtons": 4,
+            "pngSha256": "5530a01112fdcda729a3f3d92a82ad427289d198af06b884d3fe18246cc121c5"
+          },
+          "shellExtractedLargeAndSmallIcon": true,
+          "hwndClassIcon": false,
+          "hwndWindowIcon": true
+        }
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview7ToPreview8AndBack": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview7",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100145787,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100230715,
+        "fileAllocationBytes": 101069816,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0,
+        "window": {
+          "titlebar": {
+            "width": 128,
+            "height": 128,
+            "visible": true,
+            "brand": "Image Finder",
+            "titleButtons": 4,
+            "pngSha256": "5530a01112fdcda729a3f3d92a82ad427289d198af06b884d3fe18246cc121c5"
+          },
+          "shellExtractedLargeAndSmallIcon": true,
+          "hwndClassIcon": false,
+          "hwndWindowIcon": true
+        }
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview8",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100146811,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100231739,
+        "fileAllocationBytes": 101073912,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4,
+        "window": {
+          "titlebar": {
+            "width": 128,
+            "height": 128,
+            "visible": true,
+            "brand": "Image Finder",
+            "titleButtons": 4,
+            "pngSha256": "5530a01112fdcda729a3f3d92a82ad427289d198af06b884d3fe18246cc121c5"
+          },
+          "shellExtractedLargeAndSmallIcon": true,
+          "hwndClassIcon": false,
+          "hwndWindowIcon": true
+        }
+      },
+      {
+        "stage": "rollback",
+        "app": "Preview7",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100145787,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100230715,
+        "fileAllocationBytes": 101069816,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4,
+        "window": {
+          "titlebar": {
+            "width": 128,
+            "height": 128,
+            "visible": true,
+            "brand": "Image Finder",
+            "titleButtons": 4,
+            "pngSha256": "5530a01112fdcda729a3f3d92a82ad427289d198af06b884d3fe18246cc121c5"
+          },
+          "shellExtractedLargeAndSmallIcon": true,
+          "hwndClassIcon": false,
+          "hwndWindowIcon": true
+        }
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Installed Preview7 starred an initially unstarred item, enabled power protection and switched the renderer to light. Preview8 preserved the gallery IDs and preferences, rendered the same brand image and changed the rating. Reinstating Preview7 read the same IDs and new rating.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "distributionComparison": {
+    "samePathSet": true,
+    "programFiles": 442,
+    "byteIdenticalProgramFiles": 441,
+    "identicalBackendFiles": 440,
+    "backendPathSha256Digest": "0099f8dba44c9837bcb9773ca06a4d8b39c207a9b9a9d714dfafae1da2d55089",
+    "changed": [
+      {
+        "path": "image-finder-tauri-probe.exe",
+        "preview7": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+        "preview8": "ec5b9877e5b735ca42d675e72ab9a347298f5674682018bde12c1203c0fd5e19"
+      }
+    ]
+  },
+  "toolchain": {
+    "target": "x86_64-pc-windows-msvc",
+    "rustc": "1.99.0 (b940084d7)",
+    "cargo": "1.99.0 (5f94df478)",
+    "tauri": "2.12.5",
+    "tauriBuild": "2.7.4",
+    "tauriCli": "2.13.0",
+    "visualCpp": "14.44.35207",
+    "linkExeVersion": "14.44.35229.0",
+    "windowsSdk": "10.0.26100.0",
+    "nsis": "3.13",
+    "cargoLockSha256": "7d4ea592fd6c03f5b83c4b67ab10b5690dca549254477ce92efa4cb81c5be32a",
+    "npmLockSha256": "82dd2a9d0b2d54685465879bf9b78ef0b4edfbc091c2715279decfb113952ab2",
+    "rustClipboardSourceSha256": "d358677a366eb5ee81120804f71cbdee388f28540ca1c72d0413e8ea1362e5d7",
+    "rustClipboardGitBlob": "4e209092175c9e2b29f2967dda8716cd11d6384f"
+  },
+  "rustHost": {
+    "rawBytes": 4408320,
+    "packagedBytes": 4408320,
+    "rawSha256": "7c4f5bf2f5c76c8fbe53d5e773d2cf9cda69fcf9c24cc640d033e46c95a1f9c4",
+    "packagedSha256": "ec5b9877e5b735ca42d675e72ab9a347298f5674682018bde12c1203c0fd5e19",
+    "nsisStamp": "Replacing the one BUNDLE_TYPE_VAR_UNK string with BUNDLE_TYPE_VAR_NSS in the release binary reproduces exactly the extracted NSIS program binary.",
+    "samePeResourceSectionAsPreview7": true,
+    "peResourceSectionSha256": "57bcfab837b3d85ae66ddb12c0e46c9896c275f7c9af459464478fb3ebece146"
+  },
+  "rebuildCommands": [
+    "npm ci --ignore-scripts --offline",
+    "npm run build (UI and JS reused from identical release input)",
+    "python prepare-ui.py",
+    "cargo build --release --locked --offline",
+    "python prepare-bundle.py <previous extracted backend>",
+    "tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci"
+  ],
+  "finalStages": [
+    {
+      "stage": "fresh",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "previous",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "upgrade",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "rollback",
+      "exit": 0,
+      "registrationCorrect": true
+    }
+  ],
+  "observerNotes": "Two preliminary fresh-install runs exited successfully from NSIS but the additional Python observer initially enumerated before a window existed and then expected a single handle when requesting both icon sizes. The final complete runs waited for the rendered gallery, checked both icon handles and destroyed them. The Windows acquired icons, rendered brand-image hash and four title-bar buttons matched at every final stage."
+}

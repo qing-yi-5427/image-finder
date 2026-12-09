@@ -1,0 +1,96 @@
+{
+  "runtime": {
+    "node": "v24.18.0",
+    "modules": "137",
+    "icu": "77.1",
+    "sqlite": "3.53.2",
+    "sharp": "0.35.5",
+    "betterSqlite3": "12.11.1"
+  },
+  "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+  "compiledTestFiles": 45,
+  "totals": {
+    "tests": 290,
+    "pass": 290,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "runnerExit": 0,
+  "inputHashes": {
+    "dist/src": {
+      "files": 118,
+      "treeSha256": "5193022bbfa5e7ca7dd89cf995e7c6ae5576d0c7dc60d961a7273abb94ece9dd"
+    },
+    "dist/tests": {
+      "files": 90,
+      "treeSha256": "645abed088abdfd136a3cb15aa35a5aa16247cdb08eda8fe2c7424dd33c3ee20"
+    },
+    "tests": {
+      "files": 45,
+      "treeSha256": "1a1dbd450ccbd8b76c96d2890d15b07a46c4b25c920a471f0570dd398f18e0f5"
+    },
+    "src": {
+      "files": 59,
+      "treeSha256": "ed6502ac8ce87f92128582901b76596c1548503d9c92aeb38d68360d6a83e115"
+    },
+    "node_modules": {
+      "files": 278,
+      "treeSha256": "9dc72daf164b8b684ef4ec9fc74c42950a35b38c2712960381d7d7df9520f70e"
+    }
+  },
+  "compiledMatchesWorkspace": true,
+  "tapSha256": "0676c37d0ad17760292b2e96a0ca324e8f55316d0e391076ef38ae5660426b83",
+  "elapsedSeconds": 25.35,
+  "sha256Installer": "AF92E770A0AEB0C832455DA5AA4BDE9B028F082A0951BCCE6D02CC0F3524A006",
+  "sourceRebuild": {
+    "tscVersion": "5.9.3",
+    "backendFilesIdenticalIncludingMaps": 118,
+    "testFilesIdenticalIncludingMaps": 90
+  },
+  "matchesAllPreviousInputHashes": true,
+  "previousPassingTestNamesRetained": 290,
+  "testCommand": "Extracted backend/node.exe --test --test-concurrency=1 --test-reporter=tap <all dist/tests/*.test.js> using copied application scripts and isolated app, profile and catalog directories.",
+  "treeDigestMethod": "SHA-256 of compact UTF-8 JSON mapping sorted slash-separated relative file names to lowercase content SHA-256.",
+  "rustRelease": {
+    "command": "cargo test --release --locked --offline -- --test-threads=1",
+    "target": "x86_64-pc-windows-msvc",
+    "passed": [
+      "backend::confirmed_storage_moves_get_the_electron_timeout",
+      "native_files::clipboard::tests::clipboard_payloads_decode_without_writing_the_users_clipboard",
+      "native_files::clipboard::tests::packed_channels_expand_without_overwriting_unread_pixels",
+      "native_files::tests::native_drag_exposes_originals_from_two_directories"
+    ],
+    "failed": 0,
+    "ignoredByDefault": [
+      "native_files::clipboard::tests::received_image",
+      "native_files::tests::default_shell_handler",
+      "tray::tests::explorer_registers_product_icon"
+    ],
+    "testExecutableSha256": "49f04cea8212efbc339123535fae872d1762065c771f08b8ba4e4adaa951a3b2",
+    "privatePngStream": {
+      "command": "<extracted backend/node.exe> experiments/windows-shared-runtime/file-actions-check.mjs <isolated generated PNG> <compiled release test exe>",
+      "explicitTest": "native_files::clipboard::tests::received_image",
+      "exit": 0,
+      "passed": 1,
+      "adapterResult": {
+        "unicodeOriginal": true,
+        "partialCopy": true,
+        "clipboardWriteError": true,
+        "exclusiveDrag": true,
+        "closedImageStream": true,
+        "imageDimensions": [
+          96,
+          64
+        ],
+        "catalogAndCandidateURLs": true
+      },
+      "scope": "The adapter starts the production loopback image stream and invokes the release test executable with the generated PNG dimensions. Private fixture and environment directories were used. The check leaves the interactive system clipboard alone."
+    },
+    "remainingIgnored": [
+      "native_files::tests::default_shell_handler",
+      "tray::tests::explorer_registers_product_icon"
+    ]
+  }
+}

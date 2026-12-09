@@ -15,6 +15,8 @@ def main():
         parser.add_argument("--" + name, type=lambda s: Path(s).resolve(), required=True)
     parser.add_argument("--pairs", type=int, default=6)
     parser.add_argument("--candidate-first", action="store_true", help="Reverse launch order for a second batch")
+    parser.add_argument("--baseline-reuses-helpers", action="store_true",
+                        help="Expect zero helper rewrites when comparing against Preview 7 or newer")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("Use at least one measured pair")
@@ -40,7 +42,8 @@ def main():
                 assert all((home / name).read_bytes() == (bundled / name).read_bytes() for name in helpers)
                 refreshed = sum((home / name).stat().st_mtime_ns != sentinel_ns for name in helpers)
                 if phase == "reopen":
-                    assert refreshed == (7 if build == "baseline" else 0), (build, refreshed)
+                    expected = 7 if build == "baseline" and not args.baseline_reuses_helpers else 0
+                    assert refreshed == expected, (build, refreshed)
                 row = {key: result[key] for key in ("four_decoded_ms", "four_after_frames_ms", "screenshot_received_ms")}
                 rows.append({"pair": pair, "build": build, "phase": phase, "helpers_written": refreshed, **row})
                 print(pair, build, phase, row["four_decoded_ms"], refreshed, flush=True)
