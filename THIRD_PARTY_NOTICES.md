@@ -2,7 +2,7 @@
 
 产品界面沿用用户交付的 Image Finder React 原型组件/最终样式，已移除48张模拟数据、占位图集、模拟任务计时器和演示入口。原始zip保留，安全解压参考目录不进入产品包。
 
-React、ReactDOM采用MIT许可证，Lucide React采用ISC并保留其Feather来源说明；运行依赖包中保留各自LICENSE。Vite/@vitejs/plugin-react采用MIT，TypeScript采用Apache-2.0；这些为构建工具，不是远程宿主运行库。测试使用playwright-core，不随产品运行。
+React、ReactDOM采用MIT许可证，Lucide React采用ISC并保留其Feather来源说明。安装包的 `resources/renderer-licenses/` 目录保留 React、ReactDOM、Scheduler 和 Lucide React 各自的 LICENSE。Vite/@vitejs/plugin-react采用MIT，TypeScript采用Apache-2.0。这些为构建工具，不是远程宿主运行库。测试使用playwright-core，不随产品运行。
 
 SQLite驱动better-sqlite3、sharp及Electron等组件的许可证随各自安装包保留。应用未声明整体开源许可。图片版权归各自权利人。
 

@@ -3,14 +3,16 @@
   "appId": "local.imagefinder.app",
   "productName": "Image Finder",
   "directories": {
-    "output": "artifacts/installer-v0.2.27"
+    "output": "artifacts/installer-v0.2.28"
   },
   "files": [
     "dist/src/**/*",
     "dist/renderer/**/*",
     "package.json",
     "resources/ai/**/*",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "!node_modules/better-sqlite3/{binding.gyp,deps,src}{,/**/*}",
+    "!node_modules/sharp/src{,/**/*}"
   ],
   "asarUnpack": [
     "node_modules/better-sqlite3/**/*",
@@ -46,6 +48,13 @@
     {
       "from": "resources/ai/wd-translations.json",
       "to": "ai-runtime/wd-translations.json"
+    },
+    {
+      "from": "node_modules",
+      "to": "renderer-licenses",
+      "filter": [
+        "{lucide-react,react,react-dom,scheduler}/LICENSE"
+      ]
     }
   ],
   "win": {
@@ -62,6 +71,7 @@
   "artifactName": "Image-Finder-Setup-${version}-${arch}.${ext}",
   "nsis": {
     "oneClick": false,
+    "differentialPackage": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
     "deleteAppDataOnUninstall": false,

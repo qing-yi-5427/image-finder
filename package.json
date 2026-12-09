@@ -1,6 +1,6 @@
 {
   "name": "image-finder",
-  "version": "0.2.27",
+  "version": "0.2.28",
   "private": true,
   "description": "本地插画目录索引与整理服务",
   "main": "dist/src/electron/main.js",
@@ -19,9 +19,6 @@
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",
-    "lucide-react": "^0.577.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "sharp": "^0.35.5"
   },
   "devDependencies": {
@@ -32,8 +29,11 @@
     "@vitejs/plugin-react": "^4.7.0",
     "electron": "^41.0.0",
     "electron-builder": "^26.0.12",
+    "lucide-react": "^0.577.0",
     "playwright-core": "^1.64.1",
     "prettier": "^3.6.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^5.9.3",
     "vite": "^6.4.4"
   },
@@ -41,14 +41,16 @@
     "appId": "local.imagefinder.app",
     "productName": "Image Finder",
     "directories": {
-      "output": "artifacts/package-v0.2.27"
+      "output": "artifacts/package-v0.2.28"
     },
     "files": [
       "dist/src/**/*",
       "dist/renderer/**/*",
       "package.json",
       "resources/ai/**/*",
-      "THIRD_PARTY_NOTICES.md"
+      "THIRD_PARTY_NOTICES.md",
+      "!node_modules/better-sqlite3/{binding.gyp,deps,src}{,/**/*}",
+      "!node_modules/sharp/src{,/**/*}"
     ],
     "asarUnpack": [
       "node_modules/better-sqlite3/**/*",
@@ -96,6 +98,13 @@
       {
         "from": "resources/ai/wd-translations.json",
         "to": "ai-runtime/wd-translations.json"
+      },
+      {
+        "from": "node_modules",
+        "to": "renderer-licenses",
+        "filter": [
+          "{lucide-react,react,react-dom,scheduler}/LICENSE"
+        ]
       }
     ],
     "win": {
