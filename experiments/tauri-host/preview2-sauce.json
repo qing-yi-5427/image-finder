@@ -1,0 +1,23 @@
+{
+  "host_sha256": "d9983c2a4b5f76471b10df8b602b9a53d1809f58000506591de65673b2b09621",
+  "transport": "Synthetic fetch response in private submitter process; no external HTTP",
+  "setup": {
+    "configured": true,
+    "encrypted_bytes": 246,
+    "closed_ms": 645.942
+  },
+  "restarted": {
+    "review": {
+      "artworkId": "12345678",
+      "similarity": 93.5,
+      "title": "Offline queue check",
+      "url": "https://www.pixiv.net/artworks/12345678"
+    },
+    "quotas": [
+      3,
+      24
+    ],
+    "key_removed": true,
+    "closed_ms": 757.252
+  }
+}

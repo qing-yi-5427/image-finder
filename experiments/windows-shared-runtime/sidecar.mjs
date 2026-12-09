@@ -51,12 +51,19 @@ const { openAiStorage } = await import("./managed-ai.mjs");
 const aiStorage = await openAiStorage(program, profile, catalog, aiHomePreferenceFile, moduleUrl);
 // The native window already runs in another process. This child can own the
 // catalog directly, just as the Electron service worker does.
-async function desktopTransportRequired() {
-  throw new Error("This source requires the Windows desktop transport");
+let pixivSession;
+async function sourceSession() {
+  const host = process.env.IMAGE_FINDER_PIXIV_HOST;
+  if (!host) throw new Error("需要 Pixiv 浏览器宿主");
+  const { PixivSession } = await import("./pixiv-session.mjs");
+  return pixivSession ??= new PixivSession(catalog, profile, host);
 }
 const service = new ImageFinderService(catalog, {
-  fetcher: desktopTransportRequired,
-  sauceRequest: desktopTransportRequired,
+  fetcher: async (url, options) => (await sourceSession()).request(url, options),
+  sauceRequest: async preview => {
+    const { submitPreview } = await import("./sauce-submit.mjs");
+    return submitPreview(process.env.IMAGE_FINDER_PIXIV_HOST, catalog, preview);
+  },
   startPaused: values["start-paused"],
   cachePreferenceFile,
   aiHomePreferenceFile,
@@ -106,7 +113,7 @@ const powerDemand = {
 };
 const power = new TaskPowerPreference(path.join(profile, "task-power.json"), powerDemand);
 let powerRevision = 0;
-let pixivSession;
+let fileBridge;
 function powerSnapshot() {
   const { active: requested, enabled, error } = power.status();
   return { revision: ++powerRevision, enabled, requested, error };
@@ -141,6 +148,18 @@ async function desktopRequest(method, payload) {
 }
 
 async function invoke(message) {
+  if (message.kind === "fileAction" || message.kind === "fileReply") {
+    fileBridge ??= import("./native-files.mjs").then(m => m.nativeFiles(service, moduleUrl));
+    const bridge = await fileBridge;
+    return message.kind === "fileAction" ? bridge.start(message.method, message.payload) : bridge.reply(message);
+  }
+  if (message.kind === "sauce") {
+    const { method, payload } = message;
+    if (!["sauce.configure", "sauce.status", "sauce.resume"].includes(method)) throw new Error("Unknown SauceNAO operation");
+    validateInvocation(method, payload);
+    if (method === "sauce.configure" && payload.apiKey !== "") throw new Error("Unexpected SauceNAO key");
+    return service.invoke(method, payload);
+  }
   if (message.kind === "dialog") {
     aiStorage.check(message.method);
     if (message.method === "cache.select" || message.method === "ai.environmentSelect") {
@@ -190,15 +209,11 @@ async function invoke(message) {
   if (method === "ai.environment" || method === "ai.environmentClear") {
     return aiStorage.environment(service, method === "ai.environmentClear");
   }
-  if (method === "network.status" || method === "network.configure") {
-    const host = process.env.IMAGE_FINDER_PIXIV_HOST;
-    if (!host) throw new Error("需要 Pixiv 浏览器宿主");
-    const { PixivSession } = await import("./pixiv-session.mjs");
-    pixivSession ??= new PixivSession(catalog, profile, host);
-    return pixivSession.invoke(method, payload);
+  if (method.startsWith("network.")) {
+    return (await sourceSession()).invoke(method, payload);
   }
   if (method === "app.version") return { version: metadata.version, packaged: true };
-  if (nativeMethods.has(method) || method.startsWith("network.")) {
+  if (nativeMethods.has(method)) {
     throw new Error("This operation requires the Windows desktop host");
   }
   return service.invoke(method, payload);
@@ -240,7 +255,8 @@ try {
 } finally {
   ready.resolve(null);
   await media?.close();
-  await Promise.allSettled(replies);
+  (await fileBridge)?.close();
   await pixivSession?.close();
+  await Promise.allSettled(replies);
   await service.close();
 }

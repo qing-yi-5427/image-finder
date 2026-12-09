@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import sys
+from host_notices import write_notices
 
 
 layout = Path(sys.argv[1]).resolve(strict=True)
@@ -14,9 +15,16 @@ for name in (
 ):
     source = (layout / name).resolve(strict=True)
     resources[source.as_posix()] = "backend/" + name
-for name in ("sidecar.mjs", "media-server.mjs", "pixiv-session.mjs", "managed-ai.mjs"):
+for name in ("sidecar.mjs", "media-server.mjs", "pixiv-session.mjs", "managed-ai.mjs", "sauce-submit.mjs", "native-files.mjs"):
     source = host.parent / "windows-shared-runtime" / name
     resources[source.resolve(strict=True).as_posix()] = "backend/" + name
+importer = host.parent / "windows-shared-runtime" / "import-electron.mjs"
+resources[importer.resolve(strict=True).as_posix()] = "backend/import-electron.mjs"
+launcher = host / "Import Electron Library.cmd"
+resources[launcher.resolve(strict=True).as_posix()] = launcher.name
 output = host / "artifacts" / "bundle.json"
 output.parent.mkdir(exist_ok=True)
+notices = output.parent / "Rust-THIRD-PARTY-NOTICES.txt"
+write_notices(host, notices)
+resources[notices.as_posix()] = "backend/Rust-THIRD-PARTY-NOTICES.txt"
 output.write_text(json.dumps({"bundle": {"resources": resources}}, indent=2), encoding="utf-8")

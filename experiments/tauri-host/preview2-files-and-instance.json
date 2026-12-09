@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-09",
+  "executable": "image-finder-tauri-probe.exe",
+  "sha256": "D9983C2A4B5F76471B10DF8B602B9A53D1809F58000506591DE65673B2B09621",
+  "executableBytes": 4401152,
+  "testEnvironment": "Windows x64 private desktops; newly generated local originals and profiles",
+  "files": {
+    "file_menu": [
+      "复制图片",
+      "复制文件",
+      "复制路径",
+      "用默认程序打开",
+      "打开所在文件夹",
+      "移到回收站"
+    ],
+    "delete_shortcut": true,
+    "gallery_drag_rechecked": true,
+    "default_button": "取消",
+    "canceled": true,
+    "fingerprint_rechecked": true,
+    "recycled_and_catalog_updated": true,
+    "restored_sha256": "867b2a71b9885ea9500ca1620f317006534d8a8de430d76f3276bd5cadce4f51",
+    "invalid_requests_rejected": true,
+    "sidecar": {
+      "unicodeOriginal": true,
+      "partialCopy": true,
+      "clipboardWriteError": true,
+      "exclusiveDrag": true,
+      "closedImageStream": true,
+      "imageDimensions": [
+        96,
+        64
+      ],
+      "catalogAndCandidateURLs": true
+    },
+    "shell_opened_hidden_fixture": true
+  },
+  "singleInstance": {
+    "cold_launch_owners": 1,
+    "same_catalog_junction_case_alias": true,
+    "duplicate_exited_without_runtime": true,
+    "restored_same_window_and_sidecar": true,
+    "same_profile_different_catalog_reused": true,
+    "explicit_catalog_locations": 2,
+    "independent_concurrent_backends": 2,
+    "reopened_after_exit": true
+  },
+  "nativeTests": {
+    "native_files::clipboard::tests::clipboard_payloads_decode_without_writing_the_users_clipboard": "passed",
+    "native_files::tests::native_drag_exposes_originals_from_two_directories": "passed"
+  },
+  "fixtureDrivenNativeTests": {
+    "native_files::clipboard::tests::received_image": "passed (original Sharp PNG to Rust DIB)",
+    "native_files::tests::default_shell_handler": "passed (private desktop, generated shortcut, hidden process receipt)"
+  },
+  "dragConsumer": "Windows Shell IFileOperation.CopyItems accepted the product's OLE IDataObject. Two originals from separate Unicode directories copied to a third directory with identical bytes.",
+  "remainingInteractiveChecks": [
+    "Paste into other applications using their real OS clipboard",
+    "Complete a physical pointer drag into another application",
+    "Observe Explorer selecting a real item",
+    "Observe the selected default image viewer and web browser windows"
+  ]
+}

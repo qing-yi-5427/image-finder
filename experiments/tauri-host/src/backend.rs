@@ -54,11 +54,16 @@ pub struct Backend {
     next: AtomicU64,
 }
 impl Backend {
-    pub fn start(runtime: &Path, data: &Path) -> std::io::Result<Self> {
+    pub fn start(
+        runtime: &Path,
+        data: &Path,
+        profile: &Path,
+        catalog: &Path,
+    ) -> std::io::Result<Self> {
         let mut child = Command::new(runtime.join("node.exe"))
             .arg(runtime.join("sidecar.mjs"))
-            .arg(format!("--profile={}", data.join("profile").display()))
-            .arg(format!("--catalog={}", data.join("catalog").display()))
+            .arg(format!("--profile={}", profile.display()))
+            .arg(format!("--catalog={}", catalog.display()))
             .args(
                 std::env::args_os()
                     .skip(1)

@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-09",
+  "platform": "Windows x64",
+  "artifacts": {
+    "tauriHostSha256": "d9983c2a4b5f76471b10df8b602b9a53d1809f58000506591de65673b2b09621",
+    "electronAppAsarSha256": "091574a6aa1690bd513ca13be1245bc29c3bc2f8cb063ff6a11dc47be6765548"
+  },
+  "ai": {
+    "harness": "ai_inference_check.py",
+    "fixture": {
+      "images": "4 generated PNGs in independent catalogs on a private desktop",
+      "models": "Local copies of the complete WD and Chinese CLIP models and managed Python",
+      "provider": "CPUExecutionProvider",
+      "vectorDimension": 512
+    },
+    "modelSha256": {
+      "wd": "9e768793060c7939b277ccb382783e8670e8a042d29d77aa736be0c8cc898bfc",
+      "semanticImage": "d91ad6b6dbb227f5b8f704c063b959460b1fafe22de5c7e89a1074886a7b3936",
+      "semanticText": "499ee8b06a88672197bc22a761b099a84072a7807ff015b41ba48979f700375c"
+    },
+    "checks": [
+      "Queue both tasks from the renderer and resume each in the task overview",
+      "Verify four completed jobs per model and inspect the persisted execution provider",
+      "Submit a Chinese query through the search field and compare its ranking and second page",
+      "Compare every displayed tag and score, all stored candidate scores and every vector byte"
+    ],
+    "timingScope": "One sequential functional run per host, Electron first. Times include queue polling. The first text search starts at Enter and ends at the rendered coverage update.",
+    "results": {
+      "electron": {
+        "ranking": "f4acaba53a2fb6ed4530dcc97c52a17f4b5e3259aaf69e5e2fc400a0e6e6813c",
+        "tags": "8b0b9896bbbba9297082ed4d79d82c8f843b772d7c60a491f2a309478178e520",
+        "candidateCount": 45,
+        "seconds": {
+          "wd": 6.29,
+          "semantic": 1.51,
+          "firstTextSearch": 4.17
+        },
+        "rankedImages": 4,
+        "closed_ms": 12873.326,
+        "vectors": "ed5fc0fcbfafbac207424b531c2007f34eaef0fb08980caa220c55c9749492e9",
+        "storedCandidates": "099b751a84cbc8f5e545aa43c50ab75c27efd2808c0711714f03238e0ce5db1a",
+        "storedCandidateCount": 648
+      },
+      "tauri": {
+        "ranking": "f4acaba53a2fb6ed4530dcc97c52a17f4b5e3259aaf69e5e2fc400a0e6e6813c",
+        "tags": "8b0b9896bbbba9297082ed4d79d82c8f843b772d7c60a491f2a309478178e520",
+        "candidateCount": 45,
+        "seconds": {
+          "wd": 6.08,
+          "semantic": 1.52,
+          "firstTextSearch": 2.41
+        },
+        "rankedImages": 4,
+        "closed_ms": 10835.181,
+        "vectors": "ed5fc0fcbfafbac207424b531c2007f34eaef0fb08980caa220c55c9749492e9",
+        "storedCandidates": "099b751a84cbc8f5e545aa43c50ab75c27efd2808c0711714f03238e0ce5db1a",
+        "storedCandidateCount": 648
+      }
+    },
+    "exitCode": 0
+  },
+  "pixiv": {
+    "harness": "pixiv_flow_check.py",
+    "finalOffline": {
+      "responses": "Synthetic HTTP responses served using CDP Fetch.fulfillRequest on the real WebView2 targets. The private application copy adds a loopback DevTools port to the source browser launcher.",
+      "session": "Synthetic session cookie in a fresh WebView2 profile on a private desktop.",
+      "simulatedCases": [
+        "Login HTML page",
+        "Anonymous and authenticated responses from the current-user endpoint",
+        "Artwork 200 with title, author and tag",
+        "Artwork 429 with Retry-After of 1800 seconds",
+        "Account verification 429",
+        "Account verification 302 redirecting to the official login page"
+      ],
+      "observed": {
+        "loginOpened": true,
+        "verifiedFixture": true,
+        "requestWindowsSharedCookieJar": true,
+        "fixtureCookieSentOnAccountAndArtworkRequests": true,
+        "account429ErrorCode": "http",
+        "artworkMetadataSaved": true,
+        "rateLimitedQueuePaused": true,
+        "retryAfterSeconds": 1800,
+        "loginRedirectRecognized": true,
+        "loginRedirectMs": 76,
+        "loggedOut": true,
+        "closed_ms": 18425.082
+      },
+      "reopened": {
+        "logoutPersisted": true,
+        "artworkPersisted": true,
+        "closed_ms": 1062.661
+      },
+      "exitCode": 0
+    },
+    "earlierPublicRead": {
+      "tauriHostSha256": "404f669f4cbe5bd9b78fd9bcfb7185d7bfb107f3d6d0d1919fde1614855d6102",
+      "transport": "Unmodified v1 candidate on a fresh profile with a system proxy configuration and an anonymous session. The product fetched public artwork metadata once.",
+      "artworkId": "100000000",
+      "jobStatus": "done",
+      "metadataReceived": true,
+      "attempts": 1,
+      "error": null,
+      "closed_ms": 3210.797
+    }
+  }
+}

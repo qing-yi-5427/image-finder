@@ -74,6 +74,7 @@ def scenario(port, mode, desktop, pid, run):
             raise ValueError("Expected the large four-file test fixture")
         js("""window.flipForTiming=async (action,file) => {
           const start=performance.now();
+          window.flipStage='loading';
           let watch, timer;
           const image = new Promise((resolve,reject) => {
             const end=()=>{watch.disconnect();clearTimeout(timer);document.removeEventListener('load',check,true)};
@@ -91,7 +92,9 @@ def scenario(port, mode, desktop, pid, run):
           if(action==='open') document.querySelector('.if-card-image-button').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
           else document.querySelector('.if-viewer button[aria-label="'+action+'"]').click();
           const img=await image;
+          window.flipStage='decoding';
           await img.decode();
+          window.flipStage='decoded';
           return performance.now()-start;
         }; true""")
         roles, cpu = {}, {}
@@ -111,7 +114,12 @@ def scenario(port, mode, desktop, pid, run):
             path = [("open",0),("下一张",1),("下一张",2),("下一张",3),
                     ("上一张",2),("上一张",1),("上一张",0),("下一张",1),("下一张",2),("下一张",3)]
             for action, index in path:
-                elapsed = js(f"window.flipForTiming({json.dumps(action)}, {json.dumps(cards[index])})")
+                try:
+                    elapsed = js(f"window.flipForTiming({json.dumps(action)}, {json.dumps(cards[index])})")
+                except (RuntimeError, TimeoutError) as error:
+                    actual = js("""(()=>{const n=document.querySelector('.if-viewer-image-area img');
+                                 return [window.flipStage,document.visibilityState,n?.src.split('?')[0].split('/').pop(),n?.naturalWidth,n?.naturalHeight]})()""")
+                    raise RuntimeError(f"{mode} {action} step {len(steps)} expected {cards[index]['id']}, saw {actual}") from error
                 steps.append({"index": index, "decode_ms": round(elapsed, 2)})
             js("document.querySelector('.if-viewer-exit').click(); true")
             wait_for(lambda: js("!document.querySelector('.if-viewer')"), bool, "viewer close")
@@ -151,7 +159,7 @@ def main():
         shift=pair%len(hosts)
         for host in hosts[shift:]+hosts[:shift]:
             mode="electron" if host=="electron" else "tauri"
-            result=sample(mode,getattr(args,host),args.seed,args.out/f"{pair}-{host}",scenario=scenario)
+            result=sample(mode,getattr(args,host),args.seed,args.out/f"{pair}-{host}",scenario=scenario,foreground_timing=True)
             result.update(host=host,pair=pair,warmup=pair==0)
             with (args.out/"samples.jsonl").open("a",encoding="utf8") as records:
                 print(json.dumps(result,ensure_ascii=False),file=records)

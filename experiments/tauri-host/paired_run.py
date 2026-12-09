@@ -47,7 +47,7 @@ def clone_seed(seed, run):
 
 
 def sample(mode, executable, seed, run, measure_interactions=False, scenario=None, resume_test_profile=False,
-           managed_ai=False, start_paused=True):
+           managed_ai=False, start_paused=True, foreground_timing=False):
     if not resume_test_profile:
         run.mkdir()
         clone_seed(seed, run)
@@ -70,6 +70,11 @@ def sample(mode, executable, seed, run, measure_interactions=False, scenario=Non
         port = sock.getsockname()[1]
     common_flags = ["--disable-background-networking", "--proxy-server=127.0.0.1:9",
                     "--disable-component-update", "--remote-debugging-address=127.0.0.1", f"--remote-debugging-port={port}"]
+    if foreground_timing:
+        # Private desktops need to render frames even when the physical
+        # desktop is occluding them. Use the same switches for both browsers.
+        common_flags.extend(["--disable-backgrounding-occluded-windows", "--disable-background-timer-throttling",
+                             "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion"])
     env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = " ".join(common_flags)
     env["WEBVIEW2_USER_DATA_FOLDER"] = str(run / "webview")
     args = [str(executable)]
@@ -124,7 +129,8 @@ def main():
     for pair in range(7):
         order = ("electron", "tauri") if pair == 0 or pair % 2 else ("tauri", "electron")
         for mode in order:
-            r = sample(mode, getattr(args, mode), args.seed, args.out / f"{pair}-{mode}", args.measure_interactions)
+            r = sample(mode, getattr(args, mode), args.seed, args.out / f"{pair}-{mode}", args.measure_interactions,
+                       foreground_timing=True)
             r.update(mode=mode, pair=pair, warmup=not pair)
             print(json.dumps({k:v for k,v in r.items() if k.endswith("_ms") or k in ("pair","mode")}), flush=True)
             with (args.out / "samples.jsonl").open("a", encoding="utf8") as out:

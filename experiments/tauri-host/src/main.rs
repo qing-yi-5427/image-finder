@@ -3,7 +3,12 @@ mod backend;
 mod desktop;
 mod dialogs;
 mod image_stream;
+mod instance;
+mod native_files;
+mod pixiv_response;
+mod sauce;
 mod source_session;
+mod storage_import;
 mod tray;
 use backend::Backend;
 use serde_json::{json, Value};
@@ -23,7 +28,29 @@ async fn dispatch(
     }
     let service = Arc::clone(backend.inner());
     use tauri::async_runtime::spawn_blocking;
+    if matches!(
+        method.as_str(),
+        "sauce.configure" | "sauce.status" | "sauce.resume"
+    ) {
+        return spawn_blocking(move || {
+            window
+                .state::<sauce::SauceStore>()
+                .invoke(&service, &method, &payload)
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+    }
     let task = match method.as_str() {
+        "files.open"
+        | "files.reveal"
+        | "files.copy"
+        | "files.copyImage"
+        | "files.trash"
+        | "files.drag"
+        | "files.openSource"
+        | "sauce.openCandidate" => {
+            return native_files::invoke(window, service, method, payload).await;
+        }
         "window.control" => spawn_blocking(move || desktop::control(&window, &payload)),
         "tray.status" => {
             if payload.as_object().is_none_or(|data| !data.is_empty()) {
@@ -51,7 +78,23 @@ pub fn app_context() -> tauri::Context<tauri::Wry> {
     tauri::generate_context!()
 }
 
+fn directory_argument(prefix: &str) -> Option<PathBuf> {
+    std::env::args_os().skip(1).find_map(|arg| {
+        let value = arg.to_str()?.strip_prefix(prefix)?;
+        (!value.is_empty()).then(|| PathBuf::from(value))
+    })
+}
+
 fn main() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--read-electron-ui")) {
+        std::process::exit(storage_import::read_preferences());
+    }
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--sauce-submit")) {
+        if let Err(error) = sauce::submit() {
+            println!("{}", json!({"error":error}));
+        }
+        return;
+    }
     // The UI runs on its own thread. SQLite, thumbnail processing and AI also
     // have separate workers; this executor schedules short RPC continuations.
     let mut scheduler = tokio::runtime::Builder::new_multi_thread();
@@ -71,18 +114,47 @@ fn main() {
     let runtime = std::env::var_os("IMAGE_FINDER_PROBE_RUNTIME")
         .map(PathBuf::from)
         .unwrap_or_else(|| executable.parent().unwrap().join("backend"));
-    let data = std::env::var_os("IMAGE_FINDER_PROBE_DATA")
-        .map(PathBuf::from)
+    let experiment = std::env::var_os("IMAGE_FINDER_PROBE_DATA");
+    let user_data = directory_argument("--user-data-dir=");
+    let data = user_data
+        .clone()
+        .or_else(|| experiment.clone().map(PathBuf::from))
         .unwrap_or_else(|| {
             PathBuf::from(
                 std::env::var_os("LOCALAPPDATA").expect("Missing local application directory"),
             )
             .join("Image Finder Tauri Probe")
         });
-    fs::create_dir_all(&data).expect("Cannot create probe profile");
-    let service = Arc::new(Backend::start(&runtime, &data).expect("Cannot start catalog service"));
+    let data = std::path::absolute(&data).expect("Cannot resolve app data directory");
+    let profile = if user_data.is_some() {
+        data.clone()
+    } else {
+        data.join("profile")
+    };
+    let catalog = directory_argument("--data-dir=")
+        .or_else(|| {
+            if experiment.is_none() {
+                std::env::var_os("IMAGE_FINDER_DATA_DIR").map(PathBuf::from)
+            } else {
+                None
+            }
+        })
+        .unwrap_or_else(|| data.join("catalog"));
+    let catalog = std::path::absolute(catalog).expect("Cannot resolve catalog directory");
+    fs::create_dir_all(&catalog).expect("Cannot create catalog directory");
+    fs::create_dir_all(&profile).expect("Cannot create app profile");
+    let Some(instance) =
+        instance::acquire(&catalog, &profile).expect("Cannot lock catalog and profile")
+    else {
+        return;
+    };
+    let activation = Arc::clone(&instance);
+    let service = Arc::new(
+        Backend::start(&runtime, &data, &profile, &catalog).expect("Cannot start catalog service"),
+    );
     let desktop = Arc::new(desktop::Desktop::default());
     let application = tauri::Builder::default()
+        .manage(sauce::SauceStore::new(catalog))
         .manage(Arc::clone(&service))
         .manage(Arc::clone(&desktop))
         .invoke_handler(tauri::generate_handler![dispatch])
@@ -100,8 +172,12 @@ fn main() {
                         media.restrict_images(request, response)
                     })
                     .initialization_script(media_bootstrap)
+                    .initialization_script(storage_import::bootstrap(&profile))
                     .initialization_script(include_str!("bridge.js"))
                     .build()?;
+            for guard in activation.iter() {
+                guard.bind(&main_window)?;
+            }
             tray::install(app)?;
             app.state::<Arc<desktop::Desktop>>()
                 .poll(main_window, app.state::<Arc<Backend>>().inner().clone());

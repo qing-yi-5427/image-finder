@@ -1,0 +1,73 @@
+{
+  "installerBytes": 28175351,
+  "sha256": "AE5AAD66BF59C371A5FBDF8C0619DFDF9E7608DC52023225BB10E233E0149440",
+  "rounds": [
+    {
+      "round": 1,
+      "fileCount": 442,
+      "programBytes": 100124115,
+      "uninstallerBytes": 84887
+    },
+    {
+      "round": 2,
+      "fileCount": 442,
+      "programBytes": 100124115,
+      "uninstallerBytes": 84887
+    }
+  ],
+  "uninstallerExit": 0,
+  "experimentalNamespaceAbsent": true,
+  "manifestComparison": "Sorted relative paths, lengths and SHA-256 for every program file from the extracted candidate. Excludes the NSIS installer-internal $PLUGINSDIR and generated uninstall.exe.",
+  "includedMigrationLauncher": true,
+  "includedRustyLeveldbLicense": "rusty-leveldb 4.0.2 MIT with matching notice",
+  "installMode": "Silent current-user experimental registration, isolated install directory, no shortcuts.",
+  "migrationUsingExtractedHost": {
+    "sqliteRows": 4,
+    "committedWal": true,
+    "readOnlySource": true,
+    "skipQueued": 4,
+    "skipRebuilt": 4,
+    "first": {
+      "theme": "light",
+      "decoded": 4,
+      "power": true,
+      "favorite": true,
+      "rating": 4
+    },
+    "restart": {
+      "theme": "dark",
+      "decoded": 4,
+      "power": true,
+      "favorite": true,
+      "rating": 4
+    }
+  },
+  "installedPreview1ToPreview2": {
+    "preview1Sha256": "217E5F5377CA70D1C9B0F89F2C45C9290B0B60C8E42F609710679CD672135BA7",
+    "preview2Sha256": "AE5AAD66BF59C371A5FBDF8C0619DFDF9E7608DC52023225BB10E233E0149440",
+    "sameExperimentalRegistration": true,
+    "privateProfileSame": true,
+    "orphanProgramFiles": 0,
+    "rounds": [
+      {
+        "stage": "write",
+        "fileCount": 437,
+        "fileSha256Matched": true,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true
+      },
+      {
+        "stage": "read",
+        "fileCount": 442,
+        "fileSha256Matched": true,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true
+      }
+    ],
+    "uninstallerExit": 0,
+    "experimentalNamespaceAbsent": true,
+    "readback": "Preview1 changed an unstarred file to favorite and enabled task power protection. The installed Preview2 returned true for the same file ID and for power.get using the same private profile."
+  }
+}
