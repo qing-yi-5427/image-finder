@@ -116,9 +116,7 @@ fn menu_action(app: &AppHandle, event: MenuEvent) {
                                 .map(|_| ())
                         })
                 } else {
-                    service
-                        .call(json!({"kind":"desktop","method":"tray.pause"}))
-                        .and_then(|reply| desktop.apply_tick(&window, &reply))
+                    desktop.refresh(&window, &service, "tray.pause")
                 };
                 if let Err(error) = result {
                     report(&window, error);

@@ -1,0 +1,222 @@
+{
+  "driver": "deep_favorite_check.py",
+  "hashes_sha256": {
+    "p9_installer": "fbbeaf66d0019f0b66b6f728f2fb6dbd1d8829c62befe5ce061fc168d78d9d33",
+    "p9_host": "2e369c0634f7b470018f78d84b06ff937417e2d6fa1dc27433a48ab1f01bec4e",
+    "p9_backend_node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+    "p9_sidecar": "f38f645ff5f986331e3f73f1b90e82c36c5dec7ee35a2d46747f90f7793986f1",
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "electron_app": "091574a6aa1690bd513ca13be1245bc29c3bc2f8cb063ff6a11dc47be6765548",
+    "matched_seed": "ad470484c4fa5db4078a103ac6328d6147b296f4ea82df6bce13d55c94ff9cf0",
+    "template": "94c2ccdb98b9b1df853741a822e0c9a98a2319bdd193e236079f0ec9a9cb464c",
+    "deep_favorite_check.py": "595b7a0ae0551197480cbcfcb99dac00d13ac856fef84463d24d54d3c2804f1a",
+    "raw": "0e7f289030a864360d8ca469f251cca3b5e449cff6e4816221ffe06921a2a341",
+    "summary": "6bc197f5b13364893ccbee1ab2a4762c487d212f6d0800403632b89350057903"
+  },
+  "fixture": "30,000 synthetic index records, four shared cached thumbnail assets, four originals and paused background jobs. Separate application, browser and catalog directories on private Windows desktops.",
+  "procedure": "Start in the entire gallery sorted by descending addition time, with stacking off. For depth 12,000, click the real load-more control 99 times, advance to the deep virtual viewport, then return to the same first card. Deliver a trusted browser click to favorite this card and undo through the toast.",
+  "timing": "Renderer clock from the capture-phase click to the changed favorite icon, completion toast and two animation frame callbacks after both. Milliseconds rounded to six decimal places. The per-build median uses six clicks per action and depth across two independent processes.",
+  "metrics_ms": ["icon", "toast", "frames"],
+  "physical_display_timing": false,
+  "sample_order": ["warmup favorite", "warmup undo", "measured favorite 1", "measured undo 1", "measured favorite 2", "measured undo 2", "measured favorite 3", "measured undo 3", "diagnostic favorite", "diagnostic undo"],
+  "median_columns": ["build", "loaded", "action", "icon", "toast", "frames"],
+  "median_ms": [
+    ["electron_0_2_28", 120, "favorite", 7.5, 25.0, 33.15],
+    ["electron_0_2_28", 120, "undo", 7.65, 25.2, 36.35],
+    ["preview9", 12000, "favorite", 241.15, 241.15, 248.65],
+    ["preview9", 12000, "undo", 243.35, 243.35, 252.15],
+    ["preview9", 120, "favorite", 11.05, 33.1, 44.05],
+    ["preview9", 120, "undo", 11.75, 33.25, 43.65],
+    ["electron_0_2_28", 12000, "favorite", 231.5, 231.5, 237.3],
+    ["electron_0_2_28", 12000, "undo", 231.5, 231.5, 239.6]
+  ],
+  "samples": [
+    {
+      "process": 0,
+      "build": "electron_0_2_28",
+      "loaded": 120,
+      "samples_ms": [
+        [17.1, 27.3, 32.7],
+        [5.6, 27.1, 32],
+        [7.8, 32.7, 36.5],
+        [8, 25.4, 37.1],
+        [7.1, 31.1, 42.9],
+        [5.6, 26.9, 39.3],
+        [7.2, 24.8, 29.8],
+        [7.7, 25.2, 27.9],
+        [7.7, 26.2, 29.2],
+        [7.8, 24.6, 36.6]
+      ]
+    },
+    {
+      "process": 0,
+      "build": "preview9",
+      "loaded": 12000,
+      "samples_ms": [
+        [238.7, 238.7, 245.8],
+        [239.5, 239.5, 248.2],
+        [237.5, 237.5, 244.7],
+        [239.3, 239.3, 247.7],
+        [241.7, 241.7, 249.3],
+        [237.7, 237.7, 245.6],
+        [241, 241, 248.3],
+        [248.7, 248.7, 256.6],
+        [238.1, 238.1, 245.9],
+        [237.1, 237.1, 244.9]
+      ]
+    },
+    {
+      "process": 0,
+      "build": "preview9",
+      "loaded": 120,
+      "samples_ms": [
+        [8.3, 31.6, 98.9],
+        [34.4, 35.9, 49.8],
+        [31.3, 32.3, 43.7],
+        [32, 32.9, 43.7],
+        [31.7, 32.8, 43.7],
+        [11.1, 32.4, 44.8],
+        [10.4, 33.4, 42.6],
+        [32.9, 34, 42.5],
+        [10.8, 33.2, 44.3],
+        [11.1, 32.2, 43.4]
+      ]
+    },
+    {
+      "process": 0,
+      "build": "electron_0_2_28",
+      "loaded": 12000,
+      "samples_ms": [
+        [232.5, 232.5, 234.5],
+        [228.1, 228.1, 236.2],
+        [227.9, 227.9, 230.3],
+        [227.9, 227.9, 235.3],
+        [232, 232, 239.8],
+        [230.5, 230.5, 238.6],
+        [233.8, 233.8, 241.4],
+        [232.5, 232.5, 240.6],
+        [237.5, 237.5, 243.6],
+        [235.5, 235.5, 243.1]
+      ]
+    },
+    {
+      "process": 1,
+      "build": "electron_0_2_28",
+      "loaded": 12000,
+      "samples_ms": [
+        [248.1, 248.1, 255.3],
+        [229.9, 229.9, 238.1],
+        [228.2, 228.2, 235.5],
+        [228.7, 228.7, 236.2],
+        [232, 232, 239.1],
+        [235, 235, 242.4],
+        [231, 231, 234],
+        [236.5, 236.5, 243.9],
+        [242.1, 242.1, 249.8],
+        [236.6, 236.6, 244.4]
+      ]
+    },
+    {
+      "process": 1,
+      "build": "preview9",
+      "loaded": 120,
+      "samples_ms": [
+        [11.3, 39.7, 225.4],
+        [11.3, 33.2, 43.8],
+        [10.4, 33.4, 44.7],
+        [11.4, 32.9, 43.4],
+        [10.8, 32.2, 44.4],
+        [11.7, 33.6, 44.4],
+        [11.3, 34.1, 44.5],
+        [11.8, 33.7, 43.6],
+        [10.6, 38.3, 53.3],
+        [39.4, 40.7, 54.8]
+      ]
+    },
+    {
+      "process": 1,
+      "build": "preview9",
+      "loaded": 12000,
+      "samples_ms": [
+        [237.2, 237.2, 244.8],
+        [245.3, 245.3, 253],
+        [243.8, 243.8, 251.3],
+        [239.6, 239.6, 246.8],
+        [241.3, 241.3, 249],
+        [247.1, 247.1, 256.6],
+        [236.3, 236.3, 243.7],
+        [250.2, 250.2, 258.5],
+        [274.6, 274.6, 282.7],
+        [428.8, 428.8, 436.6]
+      ]
+    },
+    {
+      "process": 1,
+      "build": "electron_0_2_28",
+      "loaded": 120,
+      "samples_ms": [
+        [6.3, 27.7, 38.5],
+        [5.8, 26.3, 27.4],
+        [8.3, 25.2, 36.6],
+        [7.6, 25.2, 37.3],
+        [7.9, 24.7, 29.6],
+        [7.9, 24.1, 29.3],
+        [7.2, 24.3, 29.3],
+        [7.6, 24.9, 35.6],
+        [7.7, 24.8, 37.8],
+        [8.6, 24.7, 37.6]
+      ]
+    }
+  ],
+  "query_diagnostics": {
+    "scope": "Independent diagnostic pair after the timed samples in every process. Observed the renderer client preparing actual files.query arguments and receiving page objects. Computed byte lengths afterward using UTF-8 JSON.stringify of complete page results. Electron uses structured clone, so these byte counts describe logical response contents.",
+    "counts": "Both product builds and both rounds had the identical ordered sequence and per-page sizes shown for each operation. Each response contained exactly limit rows. At offset N the first file was probe-(29995-N), and the last was probe-(29995-N-limit+1).",
+    "by_loaded_rows": {
+      "120": {
+        "favorite": {
+          "requests": 1,
+          "offsets": [0],
+          "limit": 120,
+          "rows": 120,
+          "logical_json_bytes": 49950,
+          "bytes_by_page": [49950]
+        },
+        "undo": {
+          "requests": 1,
+          "offsets": [0],
+          "limit": 120,
+          "rows": 120,
+          "logical_json_bytes": 49951,
+          "bytes_by_page": [49951]
+        }
+      },
+      "12000": {
+        "favorite": {
+          "requests": 24,
+          "offsets": [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000, 10500, 11000, 11500],
+          "limit": 500,
+          "rows": 12000,
+          "logical_json_bytes": 4991509,
+          "bytes_by_page": [207976, 207979, 207979, 207980, 207979, 207980, 207980, 207979, 207980, 207979, 207980, 207979, 207980, 207980, 207979, 207980, 207979, 207980, 207979, 207980, 207981, 207980, 207981, 207980]
+        },
+        "undo": {
+          "requests": 24,
+          "offsets": [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000, 10500, 11000, 11500],
+          "limit": 500,
+          "rows": 12000,
+          "logical_json_bytes": 4991510,
+          "bytes_by_page": [207977, 207979, 207979, 207980, 207979, 207980, 207980, 207979, 207980, 207979, 207980, 207979, 207980, 207980, 207979, 207980, 207979, 207980, 207979, 207980, 207981, 207980, 207981, 207980]
+        }
+      }
+    }
+  },
+  "integrity": {
+    "catalog_rows": 30000,
+    "initial_favorites": 4286,
+    "selected_id": "probe-29995",
+    "checks": "Each favorite incremented the SQL favorite count by one and set the target to true. Undo restored both. All eight databases were checked again after normal exit. Every operation preserved 30,000 results, loaded depth, scrollTop 0, no selected files and all nine visible file IDs in order.",
+    "visible_ids": ["probe-29995", "probe-29994", "probe-29993", "probe-29992", "probe-29991", "probe-29990", "probe-29989", "probe-29988", "probe-29987"],
+    "focus_after_favorite": "取消收藏",
+    "focus_after_undo": "BODY"
+  }
+}

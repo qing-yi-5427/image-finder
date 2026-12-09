@@ -1,4 +1,6 @@
 use crate::backend::Backend;
+use serde::Deserialize;
+use serde_json::value::RawValue;
 use serde_json::{json, Value};
 use std::io;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
@@ -59,6 +61,15 @@ struct Power {
 #[derive(Default)]
 pub struct Desktop(Mutex<Power>);
 
+#[derive(Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+struct TaskTick {
+    power: Value,
+    can_pause: Value,
+    progress: Box<RawValue>,
+    failure: Value,
+}
+
 impl Desktop {
     fn sync(&self, snapshot: &Value) -> Result<Value, String> {
         let revision = snapshot["revision"]
@@ -117,27 +128,32 @@ impl Desktop {
             if desktop.0.lock().unwrap().closed {
                 break;
             }
-            let Ok(tick) = backend.call(json!({"kind":"desktop","method":"tick"})) else {
-                continue;
-            };
-            let _ = desktop.apply_tick(&window, &tick);
+            let _ = desktop.refresh(&window, &backend, "tick");
         });
     }
 
-    pub fn apply_tick(&self, window: &WebviewWindow, tick: &Value) -> Result<(), String> {
-        let status = self.sync(&tick["power"])?;
-        crate::tray::update(
-            window,
-            status["enabled"] == true,
-            tick["canPause"].as_bool(),
-        );
+    pub fn refresh(
+        &self,
+        window: &WebviewWindow,
+        backend: &Backend,
+        method: &str,
+    ) -> Result<(), String> {
+        let raw = tauri::async_runtime::block_on(
+            backend.call_raw_async(json!({"kind":"desktop","method":method})),
+        )?;
+        let tick: TaskTick = serde_json::from_str(raw.get()).map_err(|e| e.to_string())?;
+        drop(raw);
+        let status = self.sync(&tick.power)?;
+        crate::tray::update(window, status["enabled"] == true, tick.can_pause.as_bool());
         emit_power(window, &status);
-        let _ = window.emit_to(
+        // Only the WebView consumes progress. Transfer its validated JSON buffer
+        // directly so the host does not rebuild the full root list every second.
+        let _ = window.emit_str_to(
             EventTarget::webview_window("main"),
             "image-finder-progress",
-            &tick["progress"],
+            String::from(Box::<str>::from(tick.progress)),
         );
-        if let Some(error) = tick["failure"].as_str() {
+        if let Some(error) = tick.failure.as_str() {
             return Err(error.to_owned());
         }
         Ok(())

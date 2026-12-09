@@ -1,0 +1,47 @@
+{
+  "identities": {
+    "p9_installer": "fbbeaf66d0019f0b66b6f728f2fb6dbd1d8829c62befe5ce061fc168d78d9d33",
+    "p10_installer": "d024b4ea485afb72616c98758d642fdef80dce13ea87f0703357d9a59b06f780",
+    "p9_exe": "2e369c0634f7b470018f78d84b06ff937417e2d6fa1dc27433a48ab1f01bec4e",
+    "p10_exe": "1f15ffb92f00e4485186f9bd40c46ffb9c96da730b768eedbdbfe36a2c81a1ea",
+    "benchmark_exe": "cdc62920989de41d73e9f28efc4d3e982553c398af69b46476d96e1f16fe99eb",
+    "p9_sidecar": "f38f645ff5f986331e3f73f1b90e82c36c5dec7ee35a2d46747f90f7793986f1",
+    "p9_node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb"
+  },
+  "build": {"base_revision": "15d1a60", "platform": "Windows-11-10.0.26300-SP0", "rust": "1.99.0 b940084d7 / x86_64-pc-windows-msvc, LLVM 23.1.1", "profile": {"opt-level": "s", "lto": "thin", "codegen-units": 1, "panic": "abort", "strip": true}, "frozen_registry_checksums_matched": 11, "cargo_lock_sha256_lf": "7d4ea592fd6c03f5b83c4b67ab10b5690dca549254477ce92efa4cb81c5be32a", "desktop_rs_sha256_lf": "98d061a17dbde1ed8d81a3f640caa83fad46e066eb65b7f6442f085eab9ece2a", "tray_rs_sha256_lf": "f094ef1eca3d7def6b11280663a767e088f037085607f86a98cccf8fadc029eb"},
+  "method": [
+    "Microbenchmark: actual P9 packaged Node sidecar tick responses from fresh, paused synthetic catalogs with 1/100/500 Unicode roots. Identical bytes per pair; rebuilding under a different path changes the response size. Six measured rounds after one warmup, order alternated at each round.",
+    "including_envelope starts with the already-read stdout line and includes parsing the ordinary result envelope. event_preparation starts with its raw result. Both end with the serialized progress string consumed by Tauri 2.12.5 EmitArgs. The common power, tray, IPC pipe, WebView and OS work are outside this microbenchmark.",
+    "Allocation calls include alloc, alloc_zeroed and realloc. Allocation bytes sum requested sizes including each new realloc size. Counts are from a separate iteration per round, disabled during timed batches. These are transient allocation traffic, not RSS or peak private memory.",
+    "check.mjs executes the event invocation syntax from Tauri 2.12.5 in a Node VM and compares JavaScript values against the independent sidecar response. Includes actual running/tray.pause, synthetic absent/null progress, escapes, line separators, numbers, Unicode and punctuation. JSON object member enumeration order is not a contract of these comparisons: P10 preserves sidecar key order, P9 rebuilt objects.",
+    "Live: real packaged P9 and P10 on separate unswitched Windows desktops, independent catalog and browser clones of one generated four-file seed. A new Unicode file was copied into the watched root and detected without a manual scan. Native tray WM_COMMAND 1004 changed the isolated Pixiv source from future batch_rest to user pause without a remote request.",
+    "In each stage the subscribed main WebView received a power event immediately followed by progress. All progress fields matched its own separate system.stats call except the independently produced at timestamp. Cross-package JavaScript values matched after excluding at, root lastScanAt and scan elapsedMs. Stage time arrays list at, root lastScanAt array, and elapsedMs; only at and lastScanAt actually differed between hosts in this run."
+  ],
+  "micro_by_roots": {
+    "1": {"envelope_bytes": 746, "raw_result_bytes": 728, "event_bytes": 628, "iterations": 2000, "including_envelope": {"base": {"allocation_calls": 65, "allocation_bytes": 9402, "round_ns": [5135, 5581, 5315, 5118, 5169, 5380], "median_ns": 5242.0}, "candidate": {"allocation_calls": 10, "allocation_bytes": 2037, "round_ns": [1245, 1234, 1240, 1246, 1249, 1459], "median_ns": 1245.5}}, "event_preparation": {"base": {"allocation_calls": 63, "allocation_bytes": 8666, "round_ns": [4632, 4607, 5121, 4728, 4800, 4633], "median_ns": 4680.5}, "candidate": {"allocation_calls": 8, "allocation_bytes": 1301, "round_ns": [802, 803, 799, 1155, 827, 802], "median_ns": 802.5}}},
+    "100": {"envelope_bytes": 25499, "raw_result_bytes": 25481, "event_bytes": 25381, "iterations": 125, "including_envelope": {"base": {"allocation_calls": 1070, "allocation_bytes": 195985, "round_ns": [127206, 127340, 107783, 102928, 101950, 102388], "median_ns": 105355.5}, "candidate": {"allocation_calls": 10, "allocation_bytes": 51543, "round_ns": [20932, 18416, 17903, 17848, 18009, 17882], "median_ns": 17956.0}}, "event_preparation": {"base": {"allocation_calls": 1068, "allocation_bytes": 170496, "round_ns": [113026, 108065, 100580, 92813, 92701, 89859], "median_ns": 96696.5}, "candidate": {"allocation_calls": 8, "allocation_bytes": 26054, "round_ns": [9100, 9145, 9104, 9100, 9164, 9152], "median_ns": 9124.5}}},
+    "500": {"envelope_bytes": 125499, "raw_result_bytes": 125481, "event_bytes": 125381, "iterations": 25, "including_envelope": {"base": {"allocation_calls": 5076, "allocation_bytes": 874945, "round_ns": [711156, 686592, 682656, 672808, 668400, 665812], "median_ns": 677732.0}, "candidate": {"allocation_calls": 10, "allocation_bytes": 251543, "round_ns": [125932, 112304, 100024, 90828, 94552, 87308], "median_ns": 97288.0}}, "event_preparation": {"base": {"allocation_calls": 5074, "allocation_bytes": 749456, "round_ns": [844044, 619520, 609428, 680476, 614640, 611688], "median_ns": 617080.0}, "candidate": {"allocation_calls": 8, "allocation_bytes": 126054, "round_ns": [48284, 45748, 49584, 42632, 42740, 42852], "median_ns": 44300.0}}}
+  },
+  "javascript_value_checks": {
+    "1": {"source_sha256": "1e0081d0264a7190b2764bab2524867ce5bc1a5bd2ce53e290a2f8db950f4a14", "equivalent": true},
+    "100": {"source_sha256": "7ba7456d83378b473fbe26754166172f30da7ea27d4928521969104de6dfe08a", "equivalent": true},
+    "500": {"source_sha256": "b5771bc64d29c6fb250d3172ed0d7c543a58aea2733fd5309d2dd9fd81ac099a", "equivalent": true},
+    "running": {"source_sha256": "35ab35bff55bf2af44e4a83cb540851df6c3d29d5220760a3cac71330bc8bee3", "equivalent": true},
+    "pause": {"source_sha256": "91e5285fb8630c29864d72b0c64f3151867eeab667bde2595469f5d746b32a31", "equivalent": true},
+    "sparse": {"source_sha256": "dcd863ef9db6eea2a13f09a6bc1c5b621801b280bcce34bf3107b8cb45539d1b", "equivalent": true},
+    "null": {"source_sha256": "7c427fe0cdbcfe821c58ce115da603e9bae484b2e9a8b9a74485ac5c7de4fc7b", "equivalent": true},
+    "escaped": {"source_sha256": "a2e4936d770e43c40cd92b50495208f02ef1adebf7a26383088fb1ce83803d39", "equivalent": true}
+  },
+  "window_events": {
+    "stages": {
+      "four_watched": {"semantic_sha256": "a585e952245695976ebef955752c4f1fdb6a6a1e615f2d1b1b04bf59e9aebe03", "files": 4, "scan_paused": false, "images_paused": true, "jobs": [], "previous_times": [1796837749817, [1796837748664], 5], "candidate_times": [1796837755318, [1796837754172], 5]},
+      "five_watched": {"semantic_sha256": "03ace08ed251154a52563eab6365965f24e494fba841cd2452b3b8913d939cb5", "files": 5, "scan_paused": false, "images_paused": true, "jobs": [], "previous_times": [1796837750819, [1796837750614], 6], "candidate_times": [1796837756319, [1796837756101], 6]},
+      "scan_paused": {"semantic_sha256": "4cae43436caa3d2659b5b3ee9b1e34cd9fe8ae639fddd82cb2a4c8f52a1291d5", "files": 5, "scan_paused": true, "images_paused": true, "jobs": [], "previous_times": [1796837751820, [1796837750614], 6], "candidate_times": [1796837757320, [1796837756101], 6]},
+      "scan_resumed": {"semantic_sha256": "5b8b024d3890583e9c59db18b747065623845381aaa15ae960f7b1213b8c5341", "files": 5, "scan_paused": false, "images_paused": true, "jobs": [], "previous_times": [1796837752821, [1796837751838], 5], "candidate_times": [1796837758321, [1796837757342], 5]},
+      "tray_eligible": {"semantic_sha256": "1e1be23123f6060926acc0dfc59e80d349c18458821d0728481c16addd8d8c60", "files": 5, "scan_paused": false, "images_paused": true, "jobs": [{"count": 1, "status": "waiting"}], "previous_times": [1796837753822, [1796837751838], 5], "candidate_times": [1796837759322, [1796837757342], 5]},
+      "tray_applied": {"semantic_sha256": "ab3bc680671d66ed63df8f7b27590a1fe051950ebee264b972d67820426049ad", "files": 5, "scan_paused": false, "images_paused": true, "jobs": [{"count": 1, "status": "waiting"}], "previous_times": [1796837753842, [1796837751838], 5], "candidate_times": [1796837759335, [1796837757342], 5]}
+    },
+    "previous": {"events": 12, "target": "tauri.localhost/main gallery", "marker": "新增（玫瑰🌹 & '雪'）.png", "tray_pause_ms": 3.78, "five_names": ["囍\\10203040_p0.png", "囍\\10203042_p0.png", "新增（玫瑰🌹 & '雪'）.png", "鱚\\10203041_p0.png", "鱚\\10203043_p0.png"]},
+    "candidate": {"events": 12, "target": "tauri.localhost/main gallery", "marker": "新增（玫瑰🌹 & '雪'）.png", "tray_pause_ms": 3.43, "five_names": ["囍\\10203040_p0.png", "囍\\10203042_p0.png", "新增（玫瑰🌹 & '雪'）.png", "鱚\\10203041_p0.png", "鱚\\10203043_p0.png"]}
+  }
+}
