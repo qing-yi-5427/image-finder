@@ -1,0 +1,216 @@
+{
+  "installerBytes": 28175043,
+  "sha256": "DE0AB99B1BF856581EAA9E838840EC6FC373E8324D9AB7308F890A46F6D159B4",
+  "preview5Sha256": "4CA67361D0E489DDF4150C6D96E7F2B0445EB5442A67BA6396BD36FFBE0340B4",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview6",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100137542,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100222470,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview5ToPreview6AndBack": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview5",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100134862,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100219790,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview6",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100137542,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100222470,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      },
+      {
+        "stage": "rollback",
+        "app": "Preview5",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100134862,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100219790,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Installed Preview5 starred an initially unstarred item, enabled power protection and switched the renderer to light. Preview6 preserved all gallery IDs and settings and changed the rating. Reinstalling Preview5 read the same IDs, settings and new rating.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "initialAttempt": {
+    "failedCheck": "Silent Preview5-to-Preview6 upgrade after normal app close did not satisfy the combined exit-zero and expected-install-registration assertion. Fresh install and prior Preview5 writes succeeded before this check.",
+    "installerExit": null,
+    "actualRegisteredPath": null,
+    "processesAtFailure": null,
+    "expectedPrivateInstallLeaf": "install-upgrade",
+    "cleanup": "Cleanup removed the experiment registration and temporary installation.",
+    "diagnosticLimit": "The first checker did not retain individual exit, registration or timing evidence at failure. The cause remains undetermined."
+  },
+  "threeSubsequentCompleteRuns": [
+    {
+      "run": 1,
+      "steps": [
+        {
+          "stage": "fresh",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-fresh-6d7b109d"
+        },
+        {
+          "stage": "previous",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-f8dffda7"
+        },
+        {
+          "stage": "upgrade",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-f8dffda7"
+        },
+        {
+          "stage": "rollback",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-f8dffda7"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "steps": [
+        {
+          "stage": "fresh",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-fresh-6b7d35ea"
+        },
+        {
+          "stage": "previous",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-f6562920"
+        },
+        {
+          "stage": "upgrade",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-f6562920"
+        },
+        {
+          "stage": "rollback",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-f6562920"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "steps": [
+        {
+          "stage": "fresh",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-fresh-3596f068"
+        },
+        {
+          "stage": "previous",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-28991953"
+        },
+        {
+          "stage": "upgrade",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-28991953"
+        },
+        {
+          "stage": "rollback",
+          "exit": 0,
+          "registeredAsRequested": true,
+          "testInstallLeaf": "install-upgrade-28991953"
+        }
+      ]
+    }
+  ],
+  "rawStageLogSha256": "8efe5d9c1d6816a8bf5ccf46f63a799b94fcaff01c467af495c1fb8a6d54e29d",
+  "distributionChanges": {
+    "comparison": "Independent extraction of the delivered Preview5 installer and frozen Preview6 installer. Compared each program path and SHA-256; the NSIS internal plugin directory is excluded.",
+    "preview5ProgramFiles": 442,
+    "preview6ProgramFiles": 442,
+    "byteIdenticalProgramFiles": 440,
+    "rustHostSha256": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+    "changed": [
+      {
+        "path": "backend/dist/src/core/local-tasks.js",
+        "preview5Sha256": "a26c78b5902e56de625ae82cb675ca696ce73e26beaac2318f8bc1bb8b88dd09",
+        "preview6Sha256": "959b37adab6e981bfff75237325ce28ebea9eb9afd3b538e0eacae423863748a"
+      },
+      {
+        "path": "backend/dist/src/core/local-tasks.js.map",
+        "preview5Sha256": "407f6e646338925293e7334adecbc0c68bd5216b5f89226da987aa31413af7f6",
+        "preview6Sha256": "0b11b0bd6eae5c6f6ba909deaf7856b3b74834687c81c38c3d70d81730f57f32"
+      }
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "scope": "Direct service stage, separate from UI startup. Six alternating measured pairs after one warmup per Windows package. Node and service modules are loaded from the unmodified extracted installers. Synthetic indexed roots, paused local scanning and no directory watchers; counts of 100 and 500 include one deliberately cancelled root. Timer covers local.start(); SQL total_changes() is sampled around it. Durable queue order, paused flags and cancelled-root exclusion are asserted for every run and both calls. The second call uses an already-queued in-memory and persisted state. End-to-end restart covers a new process separately.",
+  "sha256": {
+    "preview5_installer": "4ca67361d0e489ddf4150c6d96e7f2b0445eb5442a67ba6396bd36ffbe0340b4",
+    "preview6_installer": "de0ab99b1bf856581eaa9e838840ec6fc373e8324d9ab7308f890a46f6d159b4"
+  },
+  "cases": [
+    {
+      "roots": 1,
+      "state": "empty",
+      "preview5": {
+        "writes": 1,
+        "median_ms": 0.075,
+        "samples_ms": [
+          0.075,
+          0.075,
+          0.075,
+          0.101,
+          0.078,
+          0.075
+        ]
+      },
+      "preview6": {
+        "writes": 1,
+        "median_ms": 0.093,
+        "samples_ms": [
+          0.091,
+          0.096,
+          0.093,
+          0.096,
+          0.093,
+          0.091
+        ]
+      }
+    },
+    {
+      "roots": 1,
+      "state": "already-queued",
+      "preview5": {
+        "writes": 1,
+        "median_ms": 0.0735,
+        "samples_ms": [
+          0.097,
+          0.074,
+          0.072,
+          0.073,
+          0.075,
+          0.073
+        ]
+      },
+      "preview6": {
+        "writes": 0,
+        "median_ms": 0.069,
+        "samples_ms": [
+          0.067,
+          0.072,
+          0.069,
+          0.069,
+          0.068,
+          0.094
+        ]
+      }
+    },
+    {
+      "roots": 100,
+      "state": "empty",
+      "preview5": {
+        "writes": 99,
+        "median_ms": 2.8895,
+        "samples_ms": [
+          2.893,
+          3.015,
+          2.758,
+          2.886,
+          2.833,
+          2.935
+        ]
+      },
+      "preview6": {
+        "writes": 1,
+        "median_ms": 0.175,
+        "samples_ms": [
+          0.171,
+          0.175,
+          0.172,
+          0.175,
+          0.179,
+          0.178
+        ]
+      }
+    },
+    {
+      "roots": 100,
+      "state": "already-queued",
+      "preview5": {
+        "writes": 99,
+        "median_ms": 1.968,
+        "samples_ms": [
+          1.975,
+          2.032,
+          1.946,
+          1.917,
+          1.961,
+          2.02
+        ]
+      },
+      "preview6": {
+        "writes": 0,
+        "median_ms": 0.142,
+        "samples_ms": [
+          0.14,
+          0.144,
+          0.149,
+          0.142,
+          0.141,
+          0.142
+        ]
+      }
+    },
+    {
+      "roots": 500,
+      "state": "empty",
+      "preview5": {
+        "writes": 499,
+        "median_ms": 36.859,
+        "samples_ms": [
+          36.681,
+          36.528,
+          37.147,
+          36.965,
+          37.547,
+          36.753
+        ]
+      },
+      "preview6": {
+        "writes": 1,
+        "median_ms": 0.611,
+        "samples_ms": [
+          0.648,
+          0.618,
+          0.604,
+          0.604,
+          0.546,
+          0.668
+        ]
+      }
+    },
+    {
+      "roots": 500,
+      "state": "already-queued",
+      "preview5": {
+        "writes": 499,
+        "median_ms": 20.2425,
+        "samples_ms": [
+          21.454,
+          20.472,
+          19.957,
+          21.049,
+          20.013,
+          19.633
+        ]
+      },
+      "preview6": {
+        "writes": 0,
+        "median_ms": 0.5135,
+        "samples_ms": [
+          0.502,
+          0.46,
+          0.563,
+          0.525,
+          0.538,
+          0.487
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "runtime": {
+    "node": "v24.18.0",
+    "modules": "137",
+    "icu": "77.1",
+    "sqlite": "3.53.2",
+    "sharp": "0.35.5",
+    "betterSqlite3": "12.11.1"
+  },
+  "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+  "compiledTestFiles": 45,
+  "totals": {
+    "tests": 287,
+    "pass": 287,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "runnerExit": 0,
+  "inputHashes": {
+    "dist/src": {
+      "files": 118,
+      "treeSha256": "193990289c405d4eba949e224459639396b4f80a36908f77a43a94c3efb3ec0d"
+    },
+    "dist/tests": {
+      "files": 90,
+      "treeSha256": "97c0460af3d3ae4c475076d0b662a95e0a46a2f6cafd0ca3740c5f016b36597a"
+    },
+    "tests": {
+      "files": 45,
+      "treeSha256": "a85aece31aaf82ec044819beaf84a1fb8bb23046ed1f61fb7a511d381e395c1a"
+    },
+    "src": {
+      "files": 59,
+      "treeSha256": "a284bf5e09ea10c34a0ad691535d0affbd1e8b019b6d009030bc6fb9ea12c572"
+    },
+    "node_modules": {
+      "files": 278,
+      "treeSha256": "9dc72daf164b8b684ef4ec9fc74c42950a35b38c2712960381d7d7df9520f70e"
+    }
+  },
+  "compiledMatchesWorkspace": true,
+  "tapSha256": "60400f233ea1d0fdd17a5e4c6c7fc36540addb99468af7a80fed072538426f89",
+  "elapsedSeconds": 24.99,
+  "sha256Installer": "DE0AB99B1BF856581EAA9E838840EC6FC373E8324D9AB7308F890A46F6D159B4",
+  "sourceRebuild": {
+    "tscVersion": "5.9.3",
+    "backendFilesIdenticalIncludingMaps": 118,
+    "testFilesIdenticalIncludingMaps": 90
+  },
+  "previousPassingTestNamesRetained": 286,
+  "additionalPassingTests": [
+    "multi-root reconciliation preserves restored order and retries failed queue writes"
+  ],
+  "distributionChanges": {
+    "comparison": "Independent extraction of the delivered Preview5 installer and frozen Preview6 installer. Compared each program path and SHA-256; the NSIS internal plugin directory is excluded.",
+    "preview5ProgramFiles": 442,
+    "preview6ProgramFiles": 442,
+    "byteIdenticalProgramFiles": 440,
+    "rustHostSha256": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+    "changed": [
+      {
+        "path": "backend/dist/src/core/local-tasks.js",
+        "preview5Sha256": "a26c78b5902e56de625ae82cb675ca696ce73e26beaac2318f8bc1bb8b88dd09",
+        "preview6Sha256": "959b37adab6e981bfff75237325ce28ebea9eb9afd3b538e0eacae423863748a"
+      },
+      {
+        "path": "backend/dist/src/core/local-tasks.js.map",
+        "preview5Sha256": "407f6e646338925293e7334adecbc0c68bd5216b5f89226da987aa31413af7f6",
+        "preview6Sha256": "0b11b0bd6eae5c6f6ba909deaf7856b3b74834687c81c38c3d70d81730f57f32"
+      }
+    ]
+  },
+  "testCommand": "Extracted backend/node.exe --test --test-concurrency=1 --test-reporter=tap <all dist/tests/*.test.js> with copied application scripts and isolated writable temp, profile and catalog.",
+  "treeDigestMethod": "SHA-256 of compact UTF-8 JSON mapping sorted slash-separated relative file names to lowercase content SHA-256."
+}

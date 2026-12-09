@@ -90,15 +90,18 @@ export class LocalTasks {
   get autoDiscoverNewImages(){return !this.state.scanPaused;}
   get canProcessNewImages(){return !this.closed&&!this.held&&(!this.worker||this.autoNewTurn)&&!this.state.imagesPaused;}
   reconcile(rootId:string){if(!this.closed&&!this.state.scanPaused){this.enqueue(rootId);this.kick();}}
-  private save() {
+  private save(state = this.state) {
     this.catalog.db
       .prepare(
         "INSERT INTO local_state(key,value) VALUES('tasks',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
       )
-      .run(JSON.stringify(this.state));
+      .run(JSON.stringify(state));
   }
   private emit() {
     this.save();
+    this.notifyProgress();
+  }
+  private notifyProgress() {
     try {
       this.onProgress?.(this.status());
     } catch {
@@ -128,21 +131,49 @@ export class LocalTasks {
   }
   async start(options: { watch?: boolean } = {}): Promise<void> {
     if (this.closed) throw new Error("Local tasks closed");
-    for (const root of this.catalog.roots()) this.enqueue(root.id);
-    if (options.watch !== false && !this.state.scanPaused) this.refreshWatchers();
+    const roots = this.reconcileLibraryRoots(false);
+    if (options.watch !== false && !this.closed && !this.state.scanPaused) this.refreshWatchers(roots);
     this.kick();
     // Background start is nonblocking; callers can display status during reconciliation.
   }
+  private reconcileLibraryRoots(resume: boolean) {
+    const { roots, next } = this.catalog.db.transaction(() => {
+      const roots = this.catalog.roots();
+      const excluded = new Set(this.state.pendingRoots);
+      if (resume) {
+        this.catalog.db.prepare("DELETE FROM local_cancelled_roots").run();
+      } else {
+        for (const id of this.catalog.db.prepare("SELECT root_id FROM local_cancelled_roots").pluck().iterate())
+          excluded.add(id as string);
+      }
+      const added = roots.map(root => root.id).filter(id => !excluded.has(id));
+      if (!added.length && !(resume && this.state.scanPaused)) return { roots };
+      const next = {
+        ...this.state,
+        scanPaused: resume ? false : this.state.scanPaused,
+        pendingRoots: this.state.pendingRoots.concat(added),
+      };
+      this.save(next);
+      return { roots, next };
+    }).immediate();
+    if (next) {
+      this.state = next;
+      this.notifyProgress();
+    }
+    return roots;
+  }
   private enqueue(rootId: string) {
+    if (this.state.pendingRoots.includes(rootId)) return;
     if(this.catalog.db.prepare("SELECT 1 FROM local_cancelled_roots WHERE root_id=?").get(rootId))return;
-    if (!this.state.pendingRoots.includes(rootId))
-      this.state.pendingRoots.push(rootId);
-    this.emit();
+    const next = { ...this.state, pendingRoots: [...this.state.pendingRoots, rootId] };
+    this.save(next);
+    this.state = next;
+    this.notifyProgress();
   }
   private stopWatchers(){for(const watcher of this.watchers)watcher.close();this.watchers=[];for(const timer of this.debounce.values())clearTimeout(timer);this.debounce.clear();}
-  private refreshWatchers() {
+  private refreshWatchers(roots = this.catalog.roots()) {
     this.stopWatchers();
-    for (const root of this.catalog.roots())
+    for (const root of roots)
       try {
         const watcher = watch(root.path, { recursive: true }, (_event, filename) => {
           // Database/WAL/cache writes must not trigger a reconciliation loop.
@@ -181,9 +212,13 @@ export class LocalTasks {
   }
   resume(kind: LocalTaskKind) {
     if (this.closed) throw new Error("Local tasks closed");
-    if (kind === "scan") {this.state.scanPaused = false;this.catalog.db.prepare("DELETE FROM local_cancelled_roots").run();this.refreshWatchers();for(const root of this.catalog.roots())this.enqueue(root.id);}
-    else this.state.imagesPaused = false;
-    this.emit();
+    if (kind === "scan") {
+      const roots = this.reconcileLibraryRoots(true);
+      if (!this.closed && !this.state.scanPaused) this.refreshWatchers(roots);
+    } else {
+      this.state.imagesPaused = false;
+      this.emit();
+    }
     this.kick();
     return this.status();
   }

@@ -1,0 +1,723 @@
+{
+  "hashes": {
+    "baseline": {
+      "host": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+      "node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "service": "a26c78b5902e56de625ae82cb675ca696ce73e26beaac2318f8bc1bb8b88dd09",
+      "nsis": "4ca67361d0e489ddf4150c6d96e7f2b0445eb5442a67ba6396bd36ffbe0340b4"
+    },
+    "candidate": {
+      "host": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+      "node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "service": "959b37adab6e981bfff75237325ce28ebea9eb9afd3b538e0eacae423863748a",
+      "nsis": "de0ab99b1bf856581eaa9e838840ec6fc373e8324d9ab7308f890a46f6d159b4"
+    }
+  },
+  "pairs": 4,
+  "medians_ms": [
+    {
+      "roots": 1,
+      "phase": "missing",
+      "baseline": {
+        "attach_ms": 396.54,
+        "decoded_ms": 501.05,
+        "two_frames_ms": 624.75,
+        "screenshot_ms": 791.44
+      },
+      "candidate": {
+        "attach_ms": 390.58,
+        "decoded_ms": 510.35,
+        "two_frames_ms": 637.55,
+        "screenshot_ms": 803.77
+      },
+      "paired_decoded_delta_ms": -3.4,
+      "candidate_decoded_faster_pairs": 3
+    },
+    {
+      "roots": 1,
+      "phase": "queued_reopen",
+      "baseline": {
+        "attach_ms": 386.97,
+        "decoded_ms": 506.3,
+        "two_frames_ms": 638.95,
+        "screenshot_ms": 800.7
+      },
+      "candidate": {
+        "attach_ms": 392.15,
+        "decoded_ms": 493.65,
+        "two_frames_ms": 647.3,
+        "screenshot_ms": 787.81
+      },
+      "paired_decoded_delta_ms": -4.8,
+      "candidate_decoded_faster_pairs": 2
+    },
+    {
+      "roots": 100,
+      "phase": "missing",
+      "baseline": {
+        "attach_ms": 384.76,
+        "decoded_ms": 506.15,
+        "two_frames_ms": 626.85,
+        "screenshot_ms": 797.83
+      },
+      "candidate": {
+        "attach_ms": 395.21,
+        "decoded_ms": 510.05,
+        "two_frames_ms": 640.95,
+        "screenshot_ms": 804.97
+      },
+      "paired_decoded_delta_ms": 3.35,
+      "candidate_decoded_faster_pairs": 0
+    },
+    {
+      "roots": 100,
+      "phase": "queued_reopen",
+      "baseline": {
+        "attach_ms": 387.41,
+        "decoded_ms": 521.0,
+        "two_frames_ms": 630.6,
+        "screenshot_ms": 813.01
+      },
+      "candidate": {
+        "attach_ms": 378.59,
+        "decoded_ms": 505.05,
+        "two_frames_ms": 676.7,
+        "screenshot_ms": 805.72
+      },
+      "paired_decoded_delta_ms": -3.2,
+      "candidate_decoded_faster_pairs": 2
+    },
+    {
+      "roots": 100,
+      "phase": "watch",
+      "baseline": {
+        "attach_ms": 455.13,
+        "decoded_ms": 531.4,
+        "two_frames_ms": 704.75,
+        "screenshot_ms": 837.77
+      },
+      "candidate": {
+        "attach_ms": 458.23,
+        "decoded_ms": 549.0,
+        "two_frames_ms": 666.65,
+        "screenshot_ms": 840.04
+      },
+      "paired_decoded_delta_ms": 14.45,
+      "candidate_decoded_faster_pairs": 1
+    },
+    {
+      "roots": 500,
+      "phase": "missing",
+      "baseline": {
+        "attach_ms": 393.04,
+        "decoded_ms": 546.3,
+        "two_frames_ms": 665.8,
+        "screenshot_ms": 836.71
+      },
+      "candidate": {
+        "attach_ms": 400.72,
+        "decoded_ms": 553.25,
+        "two_frames_ms": 680.55,
+        "screenshot_ms": 850.76
+      },
+      "paired_decoded_delta_ms": -2.8,
+      "candidate_decoded_faster_pairs": 2
+    },
+    {
+      "roots": 500,
+      "phase": "queued_reopen",
+      "baseline": {
+        "attach_ms": 406.15,
+        "decoded_ms": 563.55,
+        "two_frames_ms": 686.5,
+        "screenshot_ms": 856.34
+      },
+      "candidate": {
+        "attach_ms": 387.69,
+        "decoded_ms": 546.9,
+        "two_frames_ms": 679.4,
+        "screenshot_ms": 839.64
+      },
+      "paired_decoded_delta_ms": -20.7,
+      "candidate_decoded_faster_pairs": 4
+    }
+  ],
+  "run_columns": [
+    "pair",
+    "roots",
+    "phase",
+    "host",
+    "attach_ms",
+    "decoded_ms",
+    "two_frames_ms",
+    "screenshot_ms"
+  ],
+  "verified_measured_launches": 56,
+  "verified_measured_watcher_discoveries": 8,
+  "already_ready_when_observer_first_checked": 2,
+  "runs": [
+    [
+      1,
+      1,
+      "missing",
+      "candidate",
+      395.28,
+      522.8,
+      649.3,
+      814.68
+    ],
+    [
+      1,
+      1,
+      "queued_reopen",
+      "candidate",
+      405.04,
+      496.8,
+      632.1,
+      784.19
+    ],
+    [
+      1,
+      1,
+      "missing",
+      "baseline",
+      525.86,
+      642.6,
+      666.0,
+      832.64
+    ],
+    [
+      1,
+      1,
+      "queued_reopen",
+      "baseline",
+      362.05,
+      483.5,
+      609.4,
+      761.22
+    ],
+    [
+      1,
+      100,
+      "missing",
+      "baseline",
+      383.36,
+      505.6,
+      626.6,
+      796.64
+    ],
+    [
+      1,
+      100,
+      "queued_reopen",
+      "baseline",
+      387.05,
+      520.1,
+      638.9,
+      807.68
+    ],
+    [
+      1,
+      100,
+      "missing",
+      "candidate",
+      389.84,
+      508.2,
+      643.2,
+      796.67
+    ],
+    [
+      1,
+      100,
+      "queued_reopen",
+      "candidate",
+      374.24,
+      497.9,
+      696.1,
+      793.62
+    ],
+    [
+      1,
+      500,
+      "missing",
+      "candidate",
+      385.48,
+      540.7,
+      667.7,
+      843.31
+    ],
+    [
+      1,
+      500,
+      "queued_reopen",
+      "candidate",
+      386.95,
+      554.6,
+      678.9,
+      846.52
+    ],
+    [
+      1,
+      500,
+      "missing",
+      "baseline",
+      389.89,
+      546.9,
+      664.2,
+      830.8
+    ],
+    [
+      1,
+      500,
+      "queued_reopen",
+      "baseline",
+      505.32,
+      571.5,
+      736.8,
+      890.96
+    ],
+    [
+      1,
+      100,
+      "watch",
+      "baseline",
+      399.82,
+      519.3,
+      639.0,
+      805.54
+    ],
+    [
+      1,
+      100,
+      "watch",
+      "candidate",
+      398.63,
+      549.1,
+      661.2,
+      828.67
+    ],
+    [
+      2,
+      1,
+      "missing",
+      "baseline",
+      407.87,
+      501.5,
+      625.8,
+      789.66
+    ],
+    [
+      2,
+      1,
+      "queued_reopen",
+      "baseline",
+      389.24,
+      513.4,
+      641.5,
+      812.1
+    ],
+    [
+      2,
+      1,
+      "missing",
+      "candidate",
+      380.79,
+      497.9,
+      625.8,
+      792.87
+    ],
+    [
+      2,
+      1,
+      "queued_reopen",
+      "candidate",
+      379.27,
+      490.5,
+      694.2,
+      791.43
+    ],
+    [
+      2,
+      100,
+      "missing",
+      "candidate",
+      386.09,
+      509.3,
+      638.7,
+      807.53
+    ],
+    [
+      2,
+      100,
+      "queued_reopen",
+      "candidate",
+      518.9,
+      690.5,
+      710.1,
+      863.6
+    ],
+    [
+      2,
+      100,
+      "missing",
+      "baseline",
+      386.17,
+      508.9,
+      627.1,
+      788.6
+    ],
+    [
+      2,
+      100,
+      "queued_reopen",
+      "baseline",
+      525.3,
+      607.4,
+      616.0,
+      844.37
+    ],
+    [
+      2,
+      500,
+      "missing",
+      "baseline",
+      396.2,
+      573.2,
+      692.7,
+      860.44
+    ],
+    [
+      2,
+      500,
+      "queued_reopen",
+      "baseline",
+      390.41,
+      556.6,
+      683.1,
+      848.0
+    ],
+    [
+      2,
+      500,
+      "missing",
+      "candidate",
+      540.1,
+      560.2,
+      715.8,
+      884.17
+    ],
+    [
+      2,
+      500,
+      "queued_reopen",
+      "candidate",
+      387.85,
+      528.4,
+      735.8,
+      832.76
+    ],
+    [
+      2,
+      100,
+      "watch",
+      "candidate",
+      505.61,
+      552.0,
+      595.4,
+      924.41
+    ],
+    [
+      2,
+      100,
+      "watch",
+      "baseline",
+      525.72,
+      550.9,
+      708.6,
+      874.25
+    ],
+    [
+      3,
+      1,
+      "missing",
+      "candidate",
+      385.88,
+      497.4,
+      619.2,
+      781.09
+    ],
+    [
+      3,
+      1,
+      "queued_reopen",
+      "candidate",
+      372.44,
+      479.7,
+      611.0,
+      777.53
+    ],
+    [
+      3,
+      1,
+      "missing",
+      "baseline",
+      385.21,
+      500.6,
+      623.7,
+      793.23
+    ],
+    [
+      3,
+      1,
+      "queued_reopen",
+      "baseline",
+      524.14,
+      645.8,
+      669.5,
+      835.0
+    ],
+    [
+      3,
+      100,
+      "missing",
+      "baseline",
+      394.62,
+      506.7,
+      639.3,
+      800.27
+    ],
+    [
+      3,
+      100,
+      "queued_reopen",
+      "baseline",
+      378.31,
+      496.4,
+      622.3,
+      792.6
+    ],
+    [
+      3,
+      100,
+      "missing",
+      "candidate",
+      400.59,
+      510.8,
+      632.0,
+      802.42
+    ],
+    [
+      3,
+      100,
+      "queued_reopen",
+      "candidate",
+      380.36,
+      512.2,
+      657.3,
+      811.32
+    ],
+    [
+      3,
+      500,
+      "missing",
+      "candidate",
+      399.95,
+      574.0,
+      692.9,
+      858.21
+    ],
+    [
+      3,
+      500,
+      "queued_reopen",
+      "candidate",
+      412.16,
+      539.2,
+      658.2,
+      827.31
+    ],
+    [
+      3,
+      500,
+      "missing",
+      "baseline",
+      397.07,
+      545.6,
+      666.1,
+      830.36
+    ],
+    [
+      3,
+      500,
+      "queued_reopen",
+      "baseline",
+      399.91,
+      563.7,
+      649.7,
+      864.67
+    ],
+    [
+      3,
+      100,
+      "watch",
+      "baseline",
+      395.87,
+      521.1,
+      707.1,
+      806.39
+    ],
+    [
+      3,
+      100,
+      "watch",
+      "candidate",
+      410.84,
+      548.9,
+      672.1,
+      840.0
+    ],
+    [
+      4,
+      1,
+      "missing",
+      "baseline",
+      373.53,
+      499.5,
+      621.6,
+      767.31
+    ],
+    [
+      4,
+      1,
+      "queued_reopen",
+      "baseline",
+      384.7,
+      499.2,
+      636.4,
+      789.3
+    ],
+    [
+      4,
+      1,
+      "missing",
+      "candidate",
+      522.19,
+      618.2,
+      676.1,
+      850.33
+    ],
+    [
+      4,
+      1,
+      "queued_reopen",
+      "candidate",
+      508.25,
+      546.8,
+      662.5,
+      877.53
+    ],
+    [
+      4,
+      100,
+      "missing",
+      "candidate",
+      517.34,
+      667.5,
+      678.1,
+      854.86
+    ],
+    [
+      4,
+      100,
+      "queued_reopen",
+      "candidate",
+      376.81,
+      496.3,
+      620.8,
+      800.11
+    ],
+    [
+      4,
+      100,
+      "missing",
+      "baseline",
+      381.83,
+      502.0,
+      625.0,
+      799.02
+    ],
+    [
+      4,
+      100,
+      "queued_reopen",
+      "baseline",
+      387.78,
+      521.9,
+      647.8,
+      818.35
+    ],
+    [
+      4,
+      500,
+      "missing",
+      "baseline",
+      385.5,
+      545.7,
+      665.5,
+      842.62
+    ],
+    [
+      4,
+      500,
+      "queued_reopen",
+      "baseline",
+      412.4,
+      563.4,
+      689.9,
+      840.26
+    ],
+    [
+      4,
+      500,
+      "missing",
+      "candidate",
+      401.48,
+      546.3,
+      668.2,
+      839.31
+    ],
+    [
+      4,
+      500,
+      "queued_reopen",
+      "candidate",
+      387.53,
+      556.5,
+      679.9,
+      847.35
+    ],
+    [
+      4,
+      100,
+      "watch",
+      "candidate",
+      512.64,
+      524.4,
+      672.7,
+      840.08
+    ],
+    [
+      4,
+      100,
+      "watch",
+      "baseline",
+      510.44,
+      541.7,
+      702.4,
+      869.16
+    ]
+  ],
+  "method": "Counterbalanced real Windows hosts, one excluded warmup per cell. Four seeded PNGs in one root, remaining roots empty physical directories. Each arm gets a fresh SQLite catalog, private desktop, AppData and browser profile. All four thumbnail centers are viewport-hit-tested, images decoded, two frames requested, and a captured screenshot checked against four known colors. Timings start at Windows process creation. The screenshot includes CDP capture/encoding/transfer.",
+  "queue_check": "Missing starts with scan paused and zero pending roots. Verify all ordered root IDs in the runtime and on-disk queue after normal exit. Reopen that same catalog/profile, verify identical complete queue again. This is a natural warm restart, not a queue-only comparison against a fresh browser profile.",
+  "watch_check": "Fresh profile, no --start-paused, persisted scanPaused=false/imagesPaused=true. After startup timings, wait for all root scans to finish, then create a new PNG in a separate dedicated root and verify its indexed ID/path without manually scanning."
+}
