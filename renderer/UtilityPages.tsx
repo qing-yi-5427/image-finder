@@ -470,16 +470,28 @@ export function SettingsPage({
   notify: Notify;
 }) {
   const [category, setCategory] = useState("general");
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  useEffect(() => {
+    const update = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", update);
+    update();
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  const visibleCategory = pageVisible ? category : null;
   const settingsTop = useRef<HTMLDivElement>(null);
   const categories = [["general", "常规", "显示与自动处理"], ["storage", "存储与数据", "缓存、备份与维护"], ["ai", "本地 AI", "模型与分析配置"], ["sources", "来源连接", "Pixiv、SauceNAO 与 Danbooru"]] as const;
   const [settings, setSettings] = useState<SettingsDto | null>(null),
     [network, setNetwork] = useState<NetworkStatus | null>(null),
-    [limit, setLimit] = useState("10"),
-    [mode, setMode] = useState<"system" | "direct" | "custom">("system"),
-    [proxy, setProxy] = useState(""),
+    [limitDraft, setLimit] = useState<string | null>(null),
+    [modeDraft, setMode] = useState<NetworkStatus["proxy"]["mode"] | null>(null),
+    [proxyDraft, setProxy] = useState<string | null>(null),
     [confirm, setConfirm] = useState<"restore" | "clearCache" | null>(null);
   const [automationBusy, setAutomationBusy] = useState<"discover" | "process" | null>(null);
   const [automationError, setAutomationError] = useState("");
+  const limit = limitDraft ?? String(settings ? settings.cacheLimitBytes / 1024 ** 3 : 10);
+  const mode = modeDraft ?? network?.proxy.mode ?? "system";
+  const proxy = proxyDraft ?? network?.proxy.proxyRules ?? "";
+  const { busy, run: act } = useAction(notify);
   useEffect(() => api.onProgress(event => setSettings(previous => previous && previous.autoDiscoverNewImages !== !event.local.scanPaused ? { ...previous, autoDiscoverNewImages: !event.local.scanPaused } : previous)), []);
   const saveAutomation = async (kind: "discover" | "process", enabled: boolean) => {
     if (automationBusy || !settings) return;
@@ -497,51 +509,74 @@ export function SettingsPage({
   };
   const [cache, setCache] = useState<{directory:string;requestedDirectory:string|null;error:string|null}|null>(null);
   const [cacheError, setCacheError] = useState("");
+  const [cacheReadError, setCacheReadError] = useState("");
   const [cacheBusy, setCacheBusy] = useState(false);
-  const loadCache = async () => { try { setCache(await api.invoke("cache.status", {})); setCacheError(""); } catch (e) { setCacheError(error(e)); } };
-  useEffect(() => { void loadCache(); }, []);
+  useEffect(() => {
+    if (visibleCategory !== "storage" || cacheBusy) return;
+    let alive = true;
+    void api.invoke("cache.status", {}).then(value => {
+      if (alive) { setCache(value); setCacheReadError(""); }
+    }).catch(e => { if (alive) setCacheReadError(error(e)); });
+    return () => { alive = false; };
+  }, [visibleCategory, cacheBusy]);
   const selectCache = async () => {
     if (cacheBusy) return;
     setCacheBusy(true);
+    setCacheError("");
     try {
       const selected = await api.invoke("cache.select", {});
-      await loadCache();
       if (selected?.error) {
         setCacheError(selected.error);
         notify(selected.directory === selected.requestedDirectory ? "缓存位置已切换，但请查看提示" : `缓存迁移未完成：${selected.error}`, undefined, "error");
       } else if (selected) notify("缩略图缓存位置已更新");
-    } catch (e) { await loadCache(); setCacheError(error(e)); notify(error(e), undefined, "error"); }
+    } catch (e) { setCacheError(error(e)); notify(error(e), undefined, "error"); }
     finally { setCacheBusy(false); }
   };
   const [power,setPower]=useState<{enabled:boolean;active:boolean;error:string|null}|null>(null);
   const [powerBusy,setPowerBusy]=useState(false);
   const [powerError,setPowerError]=useState("");
+  const [powerReadError, setPowerReadError] = useState("");
   const [appVersion,setAppVersion]=useState<{version:string;packaged:boolean}|null>(null);
   const [versionError,setVersionError]=useState(false);
   useEffect(()=>{let alive=true;void api.invoke("app.version",{}).then(value=>{if(alive)setAppVersion(value);}).catch(()=>{if(alive)setVersionError(true);});return()=>{alive=false};},[]);
-  useEffect(()=>{let alive=true;void api.invoke("power.get",{}).then(value=>{if(alive)setPower(value)}).catch(e=>{if(alive)setPowerError(error(e))});return()=>{alive=false}},[]);
-  useEffect(()=>api.onAppEvent?.(event=>{if(event.type==="power"){setPower(event.status);setPowerError(event.status.error??"");}}),[]);
-  const { busy, run } = useAction(notify);
-  const refresh = async () => {
-    const [s, n] = await Promise.all([
-      api.invoke("settings.get", {}),
-      api.invoke("network.status", {}),
-    ]);
-    setSettings(s);
-    setLimit(String(s.cacheLimitBytes / 1024 ** 3));
-    setNetwork(n);
-    setMode(n.proxy.mode);
-    setProxy(n.proxy.proxyRules || "");
-  };
   useEffect(() => {
-    refresh().catch((e) => notify(error(e), undefined, "error"));
-  }, []);
-  useEffect(()=>{let alive=true;const timer=setInterval(()=>{void api.invoke('network.status',{}).then(value=>{if(alive)setNetwork(value);}).catch(()=>{});},1500);return()=>{alive=false;clearInterval(timer);};},[]);
-  const act = (fn: () => Promise<unknown>) =>
-    run(async () => {
-      await fn();
-      await refresh();
+    if (visibleCategory !== "general" || powerBusy) return;
+    let waitingForInitial = true;
+    const update = (value: MethodMap["power.get"]["result"]) => {
+      setPower(old => old?.enabled === value.enabled && old.active === value.active && old.error === value.error ? old : value);
+      setPowerReadError("");
+    };
+    const off = api.onAppEvent?.(event => {
+      if (event.type === "power") { waitingForInitial = false; update(event.status); }
     });
+    void api.invoke("power.get", {}).then(value => { if (waitingForInitial) update(value); })
+      .catch(e => { if (waitingForInitial) setPowerReadError(error(e)); });
+    return () => { waitingForInitial = false; off?.(); };
+  }, [visibleCategory, powerBusy]);
+  useEffect(() => {
+    if ((visibleCategory !== "general" && visibleCategory !== "storage") || busy || automationBusy) return;
+    let alive = true;
+    void api.invoke("settings.get", {}).then(value => { if (alive) setSettings(value); })
+      .catch(e => { if (alive) notify(error(e), undefined, "error"); });
+    return () => { alive = false; };
+  }, [visibleCategory, busy, automationBusy, notify]);
+  useEffect(() => {
+    if (visibleCategory !== "sources" || busy) return;
+    let alive = true, loading = false;
+    const load = async (initial: boolean) => {
+      if (loading) return;
+      loading = true;
+      try {
+        const value = await api.invoke("network.status", {});
+        if (alive) setNetwork(old => JSON.stringify(old) === JSON.stringify(value) ? old : value);
+      } catch (e) {
+        if (alive && initial) notify(error(e), undefined, "error");
+      } finally { loading = false; }
+    };
+    void load(true);
+    const timer = setInterval(() => void load(false), 1500);
+    return () => { alive = false; clearInterval(timer); };
+  }, [visibleCategory, busy, notify]);
   return (
     <div className="if-utilities if-settings-page">
       <header className="if-utility-page-heading">
@@ -624,7 +659,7 @@ export function SettingsPage({
         </div>
         <p className="if-subtitle">默认关闭。开启后仅在后台任务运行或正常批次休息时防止睡眠；无任务或保护暂停时释放。关闭后补全仍会继续，电脑按 Windows 设置睡眠。</p>
         <p className="if-setting-status" role="status">{powerBusy?"正在保存…":power?.enabled?"已开启，按任务状态自动控制":"已关闭，遵循 Windows 睡眠设置"}</p>
-        {(powerError||power?.error)&&<p role="alert">{powerError||power?.error}</p>}
+        {(powerError||powerReadError||power?.error)&&<p role="alert">{powerError||powerReadError||power?.error}</p>}
       </section>
           </div>
           <div id="settings-panel-storage" className="if-settings-panel" role="region" aria-label="存储与数据" hidden={category !== "storage"}>
@@ -647,7 +682,7 @@ export function SettingsPage({
             {cache?.requestedDirectory && cache.requestedDirectory !== cache.directory && <p className="if-setting-description">请求位置：{cache.requestedDirectory}</p>}
             <p className="if-setting-description">默认位于用户目录下的专用隐藏目录 .image-finder-cache。选择父目录后，仅迁移缩略图缓存；图库数据库、标签、AI 环境与原图片均不搬动。</p>
             <p className="if-setting-description">迁移失败时保留原缓存目录，实际使用位置以此处显示为准。</p>
-            {(cacheError || cache?.error) && <p className="if-ai-error" role="alert">{cacheError || cache?.error}</p>}
+            {(cacheError || cacheReadError || cache?.error) && <p className="if-ai-error" role="alert">{cacheError || cacheReadError || cache?.error}</p>}
           </div>
           <Button disabled={busy || cacheBusy || !cache} onClick={() => void selectCache()}>{cacheBusy ? "正在迁移缓存…" : "选择缓存位置"}</Button>
         </div>
@@ -673,9 +708,11 @@ export function SettingsPage({
                   const n = Number(limit);
                   if (!Number.isFinite(n) || n <= 0)
                     throw new Error("请输入有效缓存容量");
-                  await api.invoke("settings.update", {
+                  const saved = await api.invoke("settings.update", {
                     cacheLimitBytes: Math.round(n * 1024 ** 3),
                   });
+                  setSettings(saved);
+                  setLimit(current => current === limitDraft ? null : current);
                   notify("缓存容量已保存");
                 })
               }
@@ -725,7 +762,7 @@ export function SettingsPage({
           </div>
           <div id="settings-panel-ai" className="if-settings-panel" role="region" aria-label="本地 AI" hidden={category !== "ai"}>
             <div className="if-settings-category-heading"><h2>本地 AI</h2><p>查看环境状态，配置标签分析与推理设备。</p></div>
-      <AiEnvironmentSettings notify={notify} />
+      <AiEnvironmentSettings notify={notify} visible={visibleCategory === "ai"} />
           </div>
           <div id="settings-panel-sources" className="if-settings-panel" role="region" aria-label="来源连接" hidden={category !== "sources"}>
             <div className="if-settings-category-heading"><h2>来源连接</h2><p>连接图片来源，配置查源服务与请求规则。</p></div>
@@ -761,10 +798,13 @@ export function SettingsPage({
             disabled={busy}
             onClick={() =>
               act(async () => {
-                await api.invoke(
+                const saved = await api.invoke(
                   "network.configure",
                   mode === "custom" ? { mode, proxyRules: proxy } : { mode },
                 );
+                setNetwork(saved);
+                setMode(current => current === modeDraft ? null : current);
+                setProxy(current => current === proxyDraft ? null : current);
                 notify("代理设置已保存");
               })
             }
@@ -784,7 +824,7 @@ export function SettingsPage({
         >
           连接 Pixiv
         </Button>{" "}
-        <Button disabled={busy} onClick={()=>run(async()=>{const value=await api.invoke('network.verify',{});setNetwork(value);notify(value.authState==='authenticated'?'Pixiv 登录验证通过':value.authState==='unauthenticated'?(value.sessionPresent?'会话已失效，请重新登录':'尚未登录 Pixiv'):(value.error?.message??'尚未完成登录验证'),undefined,value.authState==='network_error'?'error':'success');})}>
+        <Button disabled={busy} onClick={()=>act(async()=>{const value=await api.invoke('network.verify',{});setNetwork(value);notify(value.authState==='authenticated'?'Pixiv 登录验证通过':value.authState==='unauthenticated'?(value.sessionPresent?'会话已失效，请重新登录':'尚未登录 Pixiv'):(value.error?.message??'尚未完成登录验证'),undefined,value.authState==='network_error'?'error':'success');})}>
           刷新状态
         </Button>{" "}
         <Button
@@ -801,15 +841,15 @@ export function SettingsPage({
       </section>
       <section className="if-settings-section">
         <details className="if-settings-disclosure"><summary>请求间隔与批次设置</summary>
-        <PixivQueueSettingsForm notify={notify} />
+        <PixivQueueSettingsForm notify={notify} visible={visibleCategory === "sources"} />
         </details>
       </section>
       <section className="if-settings-section">
         <details className="if-settings-disclosure"><summary>按目录批量补全 Pixiv</summary>
-        <PixivBatchPanel notify={notify}/>
+        <PixivBatchPanel notify={notify} visible={visibleCategory === "sources"}/>
         </details>
       </section>
-      <SauceSettings notify={notify} />
+      <SauceSettings notify={notify} visible={visibleCategory === "sources"} />
       <DanbooruSettings />
           </div>
         </div>

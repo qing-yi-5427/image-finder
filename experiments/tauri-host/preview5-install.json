@@ -1,0 +1,85 @@
+{
+  "installerBytes": 28181679,
+  "sha256": "4CA67361D0E489DDF4150C6D96E7F2B0445EB5442A67BA6396BD36FFBE0340B4",
+  "preview4Sha256": "C22E3E908C717D27AFC9E6545AD86B2B8036365CDE7D50AB947243DD0D7B53F2",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview5",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100134862,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100219790,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light"
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview4ToPreview5": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview4",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100134350,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100219278,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light"
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview5",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100134862,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100219790,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light"
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Preview4 starred an initially unstarred gallery item, enabled task power protection and switched from dark to light using the product theme control. After in-place upgrade, Preview5 read all three values from the same synthetic profile using the same item ID.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "backendComparison": {
+    "preview4BackendFiles": 440,
+    "preview5BackendFiles": 440,
+    "changedRelativePaths": [],
+    "identical": true,
+    "preview5BackendManifestSha256": "34046521c8dc184c2eb6b29bc58b08be2677e67839c3f1f727d0b1f4d8f79da0",
+    "previousRegression": "All 286 previously passing backend tests exercised the same shipped Node, backend code and dependencies."
+  }
+}

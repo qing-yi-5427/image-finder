@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { mkdir, utimes } from "node:fs/promises";
+import { copyFile, mkdir, utimes } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const [target, preset] = process.argv.slice(2);
 if (!target || !path.isAbsolute(target)) throw new Error("Supply a new absolute fixture directory");
-if (preset !== undefined && preset !== "--large") throw new Error("Unknown fixture preset");
+if (preset !== undefined && preset !== "--large" && preset !== "--large-walk") throw new Error("Unknown fixture preset");
+const large = preset !== undefined;
+const fileCount = preset === "--large-walk" ? 12 : 4;
 await mkdir(target); // Refuse to open or alter an existing catalog.
 const program = path.dirname(process.execPath);
 const catalog = path.join(target, "catalog");
@@ -26,12 +28,15 @@ const { default: sharp } = await import(pathToFileURL(path.join(program, "node_m
 const { ImageFinderService } = await import(pathToFileURL(path.join(program, "dist/src/core/service.js")));
 await mkdir(catalog);
 await mkdir(gallery);
-for (let i = 0; i < 4; i++) {
+for (let i = 0; i < fileCount; i++) {
   const dir = path.join(gallery, ["囍", "鱚"][i % 2]);
   await mkdir(dir, { recursive: true });
-  const extension = preset === "--large" && i % 2 === 0 ? "jpg" : "png";
+  const extension = large && i % 2 === 0 ? "jpg" : "png";
   const file = path.join(dir, `${10203040 + i}_p0.${extension}`);
-  if (preset === "--large") {
+  if (i >= 4) {
+    // Independent catalog IDs/files with equal input costs over a longer walk.
+    await copyFile(path.join(dir, `${10203040 + i % 4}_p0.${extension}`), file);
+  } else if (large) {
     const [width, height] = [[6048, 4032], [4096, 3072], [5760, 3840], [4096, 4096]][i];
     const pixels = Buffer.allocUnsafe(width * height * 3);
     // Deterministic high-entropy input keeps both compressed I/O and decode costs measurable.
@@ -62,10 +67,10 @@ try {
   assert.equal(path.resolve(cache.directory).toLowerCase(), directory.toLowerCase());
   const root = await service.invoke("library.add", {directory: gallery});
   await service.invoke("library.scan", {rootId: root.id});
-  await service.invoke("images.processPending", {limit: 8});
+  await service.invoke("images.processPending", {limit: fileCount * 2});
   const rows = await service.invoke("files.query", {});
-  assert.equal(rows.total, 4);
-  assert.equal((await service.invoke("system.stats", {})).local.images.ready, 4);
+  assert.equal(rows.total, fileCount);
+  assert.equal((await service.invoke("system.stats", {})).local.images.ready, fileCount);
   const directories = await service.invoke("library.directories", {rootId: root.id, relativePath: ""});
   assert.deepEqual(directories.items.map(item => item.name), ["囍", "鱚"]);
   for (const name of ["\uA7F1", "s"]) await service.invoke("tags.create", {name, category: "content"});

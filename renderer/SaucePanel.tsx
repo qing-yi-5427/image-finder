@@ -38,7 +38,7 @@ function pauseReason(reason: string | null) {
   return reason;
 }
 
-function useSauce(includeResults: boolean) {
+function useSauce(includeResults: boolean, visible = true) {
   const [status, setStatus] = useState<SauceStatus | null>(null);
   const [results, setResults] = useState<SauceResult[]>([]);
   const [error, setError] = useState("");
@@ -47,7 +47,7 @@ function useSauce(includeResults: boolean) {
   const loading = useRef(false);
   const refresh = useCallback(
     async (force = false) => {
-      if (loading.current && !force) return;
+      if (!alive.current || (loading.current && !force)) return;
       const token = ++request.current;
       loading.current = true;
       try {
@@ -71,6 +71,7 @@ function useSauce(includeResults: boolean) {
     [includeResults],
   );
   useEffect(() => {
+    if (!visible) return;
     alive.current = true;
     void refresh(true);
     const timer = setInterval(() => void refresh(), 4000);
@@ -80,12 +81,12 @@ function useSauce(includeResults: boolean) {
       loading.current = false;
       clearInterval(timer);
     };
-  }, [refresh]);
+  }, [refresh, visible]);
   return { status, results, error, refresh };
 }
 
-export function SauceSettings({ notify }: { notify: Notify }) {
-  const { status, error, refresh } = useSauce(false);
+export function SauceSettings({ notify, visible }: { notify: Notify; visible: boolean }) {
+  const { status, error, refresh } = useSauce(false, visible);
   const keyInput = useRef<HTMLInputElement>(null);
   const [hasKey, setHasKey] = useState(false);
   const [busy, setBusy] = useState(false);

@@ -54,24 +54,26 @@ def memory(root, roles, cpu):
             "cpu_ms": round(1000*sum(cpu.values()), 2), "processes": sorted(names)}
 
 
-def scenario(port, mode, desktop, pid, run):
+def scenario(port, mode, desktop, pid, run, long_walk=False):
     process = psutil.Process(pid)
     with page_session(port, mode) as (js, cdp):
         cdp("Emulation.setDeviceMetricsOverride",
             {"width": 1184, "height": 761, "deviceScaleFactor": 1, "mobile": False})
+        file_count = 12 if long_walk else 4
         wait_for(lambda: js("""(() => { const grid=document.querySelector('.if-virtual-canvas');
             const imgs=grid?.querySelectorAll('.if-art img');
-            return grid?.dataset.total==='4' && imgs.length===4 && [...imgs].every(i=>i.naturalWidth>0) })()"""),
+            return Number(grid?.dataset.total)===TOTAL && imgs.length>=4 && [...imgs].every(i=>i.naturalWidth>0) })()""".replace("TOTAL", str(file_count))),
                  bool, "decoded gallery")
         cards = js("""(async () => {
             const files=(await window.imageFinder.invoke("files.query",{})).items;
-            return [...document.querySelectorAll('.if-gallery-card')].map(card => {
-              const f=files.find(f=>f.id===card.dataset.fileId);
+            const visible=[...document.querySelectorAll('.if-gallery-card')];
+            const order=LONG_WALK ? files : visible.map(card=>files.find(f=>f.id===card.dataset.fileId));
+            return order.map(f => {
               return {id:f.id, name:f.relativePath, bytes:f.bytes, width:f.width,height:f.height};
             });
-        })()""")
-        if len(cards) != 4 or not all(x["bytes"] >= 10_000_000 for x in cards):
-            raise ValueError("Expected the large four-file test fixture")
+        })()""".replace("LONG_WALK", json.dumps(long_walk)))
+        if len(cards) != file_count or not all(x["bytes"] >= 10_000_000 for x in cards):
+            raise ValueError(f"Expected the large {file_count}-file test fixture")
         js("""window.flipForTiming=async (action,file) => {
           const start=performance.now();
           window.flipStage='loading';
@@ -113,6 +115,10 @@ def scenario(port, mode, desktop, pid, run):
         try:
             path = [("open",0),("下一张",1),("下一张",2),("下一张",3),
                     ("上一张",2),("上一张",1),("上一张",0),("下一张",1),("下一张",2),("下一张",3)]
+            if long_walk:
+                path = [("open", 0)]
+                path.extend(("下一张", n) for n in range(1, file_count))
+                path.extend(("上一张", n) for n in reversed(range(file_count - 1)))
             for action, index in path:
                 try:
                     elapsed = js(f"window.flipForTiming({json.dumps(action)}, {json.dumps(cards[index])})")

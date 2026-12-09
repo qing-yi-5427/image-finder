@@ -1,0 +1,687 @@
+{
+  "final_preview5_exe_sha256": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+  "artwork_query_verification": {
+    "baseline_exe_sha256": "42d125eb759e0ffcea155b0394998c63d82eb6d04dac9d47d3fa2514502381cd",
+    "candidate_exe_sha256": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+    "method": "Actual embedded gallery JavaScript from both unpacked NSIS hosts. Each gets a private clone of the same four images: two belonging to the same artwork, a separate single-file artwork and one unbound file. Catalogue response sort:name is the independent expected order. Navigate 0,1,2,3,2,1,0 via normal gallery controls, verify full image ID, artwork strip IDs/order/selection, capture the strip or visible original. Count only application files.query with artworkIds after each action; setup queries excluded. The delayed IPC race is separate from these seven counts.",
+    "cases": {
+      "artworks": {
+        "0e2dde33-b170-4045-aa45-499cb5ff703e": "10203041",
+        "d677c6f1-89f2-4131-8c4e-1d5427274101": null,
+        "d05e6bea-8adc-45f3-b669-c8241e5eb2d5": "10203040",
+        "f9713e32-c1ad-4a7b-8f60-0ef15120ea27": "10203040"
+      },
+      "expected_sorted_ids": {
+        "10203041": [
+          "0e2dde33-b170-4045-aa45-499cb5ff703e"
+        ],
+        "10203040": [
+          "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+          "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+        ]
+      }
+    },
+    "baseline": {
+      "seven_step_total": 11,
+      "requests_per_step": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "states": [
+        {
+          "id": "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5"
+          ],
+          "title": "10203040_p0.png\n1 / 已加载 4",
+          "pixel_sha256": "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+          "queries": [
+            "10203040"
+          ]
+        },
+        {
+          "id": "f9713e32-c1ad-4a7b-8f60-0ef15120ea27",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "title": "10203042_p0.png\n2 / 已加载 4",
+          "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+          "queries": [
+            "10203040",
+            "10203040"
+          ]
+        },
+        {
+          "id": "0e2dde33-b170-4045-aa45-499cb5ff703e",
+          "strip": [],
+          "active": [],
+          "title": "10203041_p0.png\n3 / 已加载 4",
+          "pixel_sha256": "e4f4b1fc2d658ce7e2ecf2edf27c6bfc7b00881302a6f29ee601b0c02439a8f0",
+          "queries": [
+            "10203040",
+            "10203041"
+          ]
+        },
+        {
+          "id": "d677c6f1-89f2-4131-8c4e-1d5427274101",
+          "strip": [],
+          "active": [],
+          "title": "10203043_p0.png\n4 / 已加载 4",
+          "pixel_sha256": "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+          "queries": [
+            "10203041"
+          ]
+        },
+        {
+          "id": "0e2dde33-b170-4045-aa45-499cb5ff703e",
+          "strip": [],
+          "active": [],
+          "title": "10203041_p0.png\n3 / 已加载 4",
+          "pixel_sha256": "e4f4b1fc2d658ce7e2ecf2edf27c6bfc7b00881302a6f29ee601b0c02439a8f0",
+          "queries": [
+            "10203041"
+          ]
+        },
+        {
+          "id": "f9713e32-c1ad-4a7b-8f60-0ef15120ea27",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "title": "10203042_p0.png\n2 / 已加载 4",
+          "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+          "queries": [
+            "10203041",
+            "10203040"
+          ]
+        },
+        {
+          "id": "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5"
+          ],
+          "title": "10203040_p0.png\n1 / 已加载 4",
+          "pixel_sha256": "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+          "queries": [
+            "10203040",
+            "10203040"
+          ]
+        }
+      ],
+      "late_reply": {
+        "id": "d677c6f1-89f2-4131-8c4e-1d5427274101",
+        "strip": [],
+        "active": [],
+        "title": "10203043_p0.png\n4 / 已加载 4"
+      }
+    },
+    "candidate": {
+      "seven_step_total": 6,
+      "requests_per_step": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "states": [
+        {
+          "id": "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5"
+          ],
+          "title": "10203040_p0.png\n1 / 已加载 4",
+          "pixel_sha256": "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+          "queries": [
+            "10203040"
+          ]
+        },
+        {
+          "id": "f9713e32-c1ad-4a7b-8f60-0ef15120ea27",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "title": "10203042_p0.png\n2 / 已加载 4",
+          "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+          "queries": [
+            "10203040"
+          ]
+        },
+        {
+          "id": "0e2dde33-b170-4045-aa45-499cb5ff703e",
+          "strip": [],
+          "active": [],
+          "title": "10203041_p0.png\n3 / 已加载 4",
+          "pixel_sha256": "e4f4b1fc2d658ce7e2ecf2edf27c6bfc7b00881302a6f29ee601b0c02439a8f0",
+          "queries": [
+            "10203041"
+          ]
+        },
+        {
+          "id": "d677c6f1-89f2-4131-8c4e-1d5427274101",
+          "strip": [],
+          "active": [],
+          "title": "10203043_p0.png\n4 / 已加载 4",
+          "pixel_sha256": "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+          "queries": []
+        },
+        {
+          "id": "0e2dde33-b170-4045-aa45-499cb5ff703e",
+          "strip": [],
+          "active": [],
+          "title": "10203041_p0.png\n3 / 已加载 4",
+          "pixel_sha256": "e4f4b1fc2d658ce7e2ecf2edf27c6bfc7b00881302a6f29ee601b0c02439a8f0",
+          "queries": [
+            "10203041"
+          ]
+        },
+        {
+          "id": "f9713e32-c1ad-4a7b-8f60-0ef15120ea27",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "title": "10203042_p0.png\n2 / 已加载 4",
+          "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+          "queries": [
+            "10203040"
+          ]
+        },
+        {
+          "id": "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+          "strip": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5",
+            "f9713e32-c1ad-4a7b-8f60-0ef15120ea27"
+          ],
+          "active": [
+            "d05e6bea-8adc-45f3-b669-c8241e5eb2d5"
+          ],
+          "title": "10203040_p0.png\n1 / 已加载 4",
+          "pixel_sha256": "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+          "queries": [
+            "10203040"
+          ]
+        }
+      ],
+      "late_reply": {
+        "id": "d677c6f1-89f2-4131-8c4e-1d5427274101",
+        "strip": [],
+        "active": [],
+        "title": "10203043_p0.png\n4 / 已加载 4"
+      }
+    },
+    "screenshot_rgb_differences": [
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      }
+    ],
+    "race": "Delay the delivery of a real artwork-list reply in the test page after its service response is ready. Rapidly navigate to the unbound file before releasing the old reply. After two animation frames the unbound original remains selected and its artwork strip is empty on both builds.",
+    "reproduction": "python gallery_artwork_check.py --baseline P4_EXE --candidate P5_EXE --seed ORIGINAL_PRIVATE_FOUR_FILE_SEED --out NEW_DIRECTORY",
+    "second_independent_run": {
+      "seven_step_counts": [
+        11,
+        6
+      ],
+      "screenshot_rgb_differences": [
+        {
+          "changed_pixels": 3,
+          "max_channel_delta": 1
+        },
+        {
+          "changed_pixels": 0,
+          "max_channel_delta": 0
+        },
+        {
+          "changed_pixels": 0,
+          "max_channel_delta": 0
+        },
+        {
+          "changed_pixels": 0,
+          "max_channel_delta": 0
+        },
+        {
+          "changed_pixels": 0,
+          "max_channel_delta": 0
+        },
+        {
+          "changed_pixels": 0,
+          "max_channel_delta": 0
+        },
+        {
+          "changed_pixels": 0,
+          "max_channel_delta": 0
+        }
+      ],
+      "note": "The primary run had seven byte-identical RGB crops. On repeating with fresh profiles, only the first 1184 x 80 strip crop had three pixel values differing by one channel level (out of 255). All IDs, labels and ordered strip selections matched on both runs."
+    }
+  },
+  "media_cache_experiment_on_preview4": {
+    "decision": "Retain private,no-cache for originals and thumbnails. No media-server runtime change. Reject no-store on the slow-source result; reject the experimental double-buffer stream on the two launch pilot.",
+    "runtime": {
+      "preview4_setup_sha256": "c22e3e908c717d27afc9e6545ad86b2b8036365cde7d50ab947243dd0d7b53f2",
+      "preview4_exe_sha256": "42d125eb759e0ffcea155b0394998c63d82eb6d04dac9d47d3fa2514502381cd",
+      "node_sha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "preview4_media_sha256": "9e37e477aab110c8dc757834c7bdcea5ae169d36572bb0d83c74cadba292c06d",
+      "candidate_media_sha256": "28bb072b9aade5fcc60250ca64acdabae58c2a38ae5f41ff605cbc200eb3315c",
+      "electron_exe_sha256": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459"
+    },
+    "method": "Actual Windows private desktops with isolated app, catalog and WebView profiles. Start from decoded thumbnails; flip via real gallery UI, match original ID/dimensions, await img.decode(), close viewer, wait 500 ms. CPU is user+kernel for every observed descendant from before first original until after close, including transient descendants. Renderer/GPU are process CPU (not GPU hardware). Role medians need not sum. Large synthetic JPEG/PNG originals 12.6-24.4 MP and 18-53 MB. File cache warmness shared by interleaved runs, fresh browser profile per launch.",
+    "fast_local": {
+      "method": "One warmup then six three-way rotations. Four distinct originals, ten open/flip actions. Stock and candidate are byte-identical program trees except the candidate original response header. Times completed in a separate window from other scheduled benchmarks.",
+      "run_columns": [
+        "round",
+        "cpu_ms",
+        "host",
+        "node",
+        "renderer",
+        "gpu",
+        "other",
+        "first_ms",
+        "repeat_ms",
+        "peak_private_bytes"
+      ],
+      "data": {
+        "electron": {
+          "runs": [
+            [
+              1,
+              3921.88,
+              406.25,
+              0,
+              2718.75,
+              781.25,
+              15.62,
+              277.25,
+              252.85,
+              1509486592
+            ],
+            [
+              2,
+              3921.87,
+              609.38,
+              0,
+              2796.88,
+              421.88,
+              93.75,
+              267.75,
+              256.65,
+              1483800576
+            ],
+            [
+              3,
+              3859.38,
+              546.88,
+              0,
+              2781.25,
+              531.25,
+              0.0,
+              327.45,
+              218.2,
+              1518141440
+            ],
+            [
+              4,
+              2750.0,
+              328.12,
+              0,
+              2046.88,
+              343.75,
+              31.25,
+              269.65,
+              104.5,
+              1634189312
+            ],
+            [
+              5,
+              3421.88,
+              500.0,
+              0,
+              2500.0,
+              390.62,
+              31.25,
+              283.4,
+              214.65,
+              1489346560
+            ],
+            [
+              6,
+              2921.88,
+              281.25,
+              0,
+              2125.0,
+              437.5,
+              78.12,
+              275.8,
+              127.75,
+              1538215936
+            ]
+          ],
+          "median_cpu_ms": 3640.63,
+          "pooled_first_ms": 295.15,
+          "pooled_repeat_ms": 193.4,
+          "median_cpu_by_role_ms": [
+            453.125,
+            0.0,
+            2609.375,
+            429.69,
+            31.25
+          ]
+        },
+        "stock": {
+          "runs": [
+            [
+              1,
+              3500.0,
+              234.38,
+              218.75,
+              1906.25,
+              671.88,
+              468.75,
+              195.7,
+              72.4,
+              1520005120
+            ],
+            [
+              2,
+              3234.37,
+              203.12,
+              78.12,
+              1687.5,
+              796.88,
+              468.75,
+              183.1,
+              75.75,
+              1369149440
+            ],
+            [
+              3,
+              2796.88,
+              296.88,
+              93.75,
+              1406.25,
+              609.38,
+              390.62,
+              189.45,
+              36.9,
+              1354936320
+            ],
+            [
+              4,
+              3453.13,
+              312.5,
+              156.25,
+              2031.25,
+              625.0,
+              328.12,
+              223.25,
+              67.8,
+              1618051072
+            ],
+            [
+              5,
+              2921.87,
+              265.62,
+              218.75,
+              1625.0,
+              578.12,
+              234.38,
+              190.0,
+              49.8,
+              1330733056
+            ],
+            [
+              6,
+              3156.24,
+              250.0,
+              359.38,
+              1625.0,
+              578.12,
+              343.75,
+              187.75,
+              40.3,
+              1372106752
+            ]
+          ],
+          "median_cpu_ms": 3195.305,
+          "pooled_first_ms": 190.5,
+          "pooled_repeat_ms": 43.3,
+          "median_cpu_by_role_ms": [
+            257.81,
+            187.5,
+            1656.25,
+            617.19,
+            367.185
+          ]
+        },
+        "candidate": {
+          "runs": [
+            [
+              1,
+              2765.62,
+              140.62,
+              218.75,
+              1390.62,
+              687.5,
+              328.12,
+              188.0,
+              42.35,
+              1341677568
+            ],
+            [
+              2,
+              2734.38,
+              187.5,
+              265.62,
+              1406.25,
+              671.88,
+              203.12,
+              195.15,
+              32.6,
+              1352843264
+            ],
+            [
+              3,
+              2781.24,
+              218.75,
+              312.5,
+              1515.62,
+              578.12,
+              156.25,
+              179.85,
+              36.95,
+              1351155712
+            ],
+            [
+              4,
+              3765.63,
+              218.75,
+              140.62,
+              2093.75,
+              953.12,
+              359.38,
+              202.0,
+              109.9,
+              1690791936
+            ],
+            [
+              5,
+              3093.75,
+              171.88,
+              265.62,
+              1765.62,
+              718.75,
+              171.88,
+              156.75,
+              76.5,
+              1409855488
+            ],
+            [
+              6,
+              2593.75,
+              171.88,
+              125.0,
+              1421.88,
+              656.25,
+              218.75,
+              174.2,
+              29.45,
+              1342488576
+            ]
+          ],
+          "median_cpu_ms": 2773.43,
+          "pooled_first_ms": 183.55,
+          "pooled_repeat_ms": 36.0,
+          "median_cpu_by_role_ms": [
+            179.69,
+            242.185,
+            1468.75,
+            679.69,
+            210.935
+          ]
+        }
+      },
+      "profile_disk_cache": "Observed private WebView Cache_Data contained original-sized 18224477, 20093543, 39874484 byte files, totaling 78192504. The tested no-store profiles no longer contained these entries. Per-start random media token gives a new cache URL on the next launch."
+    },
+    "slow_source": {
+      "method": "Two crossovers of stock and candidate (all launches shown), independently indexed 12-file fixture generated as three sets of four equal-sized files. Simulated original reads only: the same 1 MiB backpressured file stream with one timed Transform step per chunk at 40 MiB/s. Headers, 304, origin/ID checks, thumbnails and image resolution unchanged. Twelve forward originals then eleven backwards, fresh WebView profile each time. Simulated source bandwidth, not a physical NAS measurement. Content-Length summed on completed original responses.",
+      "data": [
+        {
+          "round": 0,
+          "host": "slow-stock",
+          "first_p50_ms": 1116.1,
+          "repeat_p50_ms": 161.9,
+          "sum_of_11_repeat_ms": 4957.7,
+          "cpu_ms": 9984.37,
+          "private_peak_bytes": 1326157824,
+          "original_body_bytes": 500408992,
+          "original_304": 9
+        },
+        {
+          "round": 0,
+          "host": "slow-candidate",
+          "first_p50_ms": 1098.95,
+          "repeat_p50_ms": 908.4,
+          "sum_of_11_repeat_ms": 12531.8,
+          "cpu_ms": 10187.5,
+          "private_peak_bytes": 1186570240,
+          "original_body_bytes": 734986504,
+          "original_304": 0
+        },
+        {
+          "round": 1,
+          "host": "slow-candidate",
+          "first_p50_ms": 1092.4,
+          "repeat_p50_ms": 887.2,
+          "sum_of_11_repeat_ms": 12454.6,
+          "cpu_ms": 11000.0,
+          "private_peak_bytes": 1091624960,
+          "original_body_bytes": 734986504,
+          "original_304": 0
+        },
+        {
+          "round": 1,
+          "host": "slow-stock",
+          "first_p50_ms": 1095.95,
+          "repeat_p50_ms": 156.4,
+          "sum_of_11_repeat_ms": 4881.9,
+          "cpu_ms": 10906.24,
+          "private_peak_bytes": 1312219136,
+          "original_body_bytes": 500408992,
+          "original_304": 9
+        }
+      ]
+    },
+    "two_launch_pilot": {
+      "observe": [
+        2765.63,
+        3250.0
+      ],
+      "reuse": [
+        2953.12,
+        3640.63
+      ]
+    },
+    "pilot_note": "reuse replaced the native 1 MiB createReadStream/pipeline for large originals with two 1 MiB read buffers, alternating file reads and completed socket writes. Both observation arms retained the same validation and cache policy. No improvement across two exploratory runs. The production stream is unchanged.",
+    "reproduction": [
+      "Use the extracted Preview4 backend/node.exe to run ../windows-shared-runtime/seed.mjs ABSOLUTE_NEW_SEED --large or --large-walk. Keep the seed until both arms have completed.",
+      "Fast: python media_cache_check.py --program EXTRACTED_PREVIEW4 --electron UNPACKED_ELECTRON_EXE --seed FOUR --out NEW_FAST --pairs 6.",
+      "Slow: python media_cache_check.py --program EXTRACTED_PREVIEW4 --seed TWELVE --out NEW_SLOW --long-walk --source-mib 40 --pairs 2. This recheck additionally runs one warmup per arm. Each child uses an isolated app profile; output JSONL contains all source transfers, CPU groups, peaks and every flip."
+    ],
+    "standalone_reproduction": {
+      "command": "media_cache_check.py --long-walk --source-mib 40 --pairs 1 with a fresh seed.mjs --large-walk fixture",
+      "warmup_launches_excluded": 2,
+      "measured": [
+        {
+          "host": "candidate",
+          "cpu_ms": 9468.75,
+          "repeat_p50_ms": 879.7,
+          "original_body_bytes": 748278316
+        },
+        {
+          "host": "stock",
+          "cpu_ms": 9671.88,
+          "repeat_p50_ms": 174.4,
+          "original_body_bytes": 553575288
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "method": "Unmodified extracted installers on local disk, rotating three builds, one warmup excluded per build, six measured rounds each. Four distinct synthetic photographs (12.6-24.4 MP). In each fresh private profile, navigate 0,1,2,3,2,1,0,1,2,3. Confirm full file ID and original dimensions and await image.decode(). First view is the median of the first four steps across six rounds; revisit is the median of the remaining six. CPU and memory cover the process tree and up to 500 ms after closing the viewer.",
+  "dimensions": [
+    {
+      "id": "64a444e2-c3e4-4840-83f9-33fb16172add",
+      "bytes": 18224477,
+      "width": 5760,
+      "height": 3840
+    },
+    {
+      "id": "8e233306-97e4-4de2-8098-b34958c37a2d",
+      "bytes": 20093543,
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "id": "1d822c61-940e-4a85-9a8e-55fea206415f",
+      "bytes": 53166296,
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": "4f1ca777-5226-4d01-8abf-11e743977d26",
+      "bytes": 39874484,
+      "width": 4096,
+      "height": 3072
+    }
+  ],
+  "medians": {
+    "Electron 0.2.28": {
+      "first_view_ms": 261.75,
+      "revisit_ms": 146.95,
+      "ten_view_tree_cpu_ms": 3093.75,
+      "peak_private_bytes": 1529253888.0
+    },
+    "Preview4": {
+      "first_view_ms": 182.7,
+      "revisit_ms": 28.0,
+      "ten_view_tree_cpu_ms": 2898.44,
+      "peak_private_bytes": 1359730688.0
+    },
+    "Preview5": {
+      "first_view_ms": 177.05,
+      "revisit_ms": 28.4,
+      "ten_view_tree_cpu_ms": 2695.315,
+      "peak_private_bytes": 1344624640.0
+    }
+  },
+  "samples": [
+    {
+      "build": "Electron 0.2.28",
+      "round": 0,
+      "warmup": true,
+      "step_ms": [
+        172,
+        316.8,
+        362.7,
+        251.1,
+        81.4,
+        153.1,
+        281.5,
+        132.4,
+        5.4,
+        68.6
+      ],
+      "tree_cpu_ms": 2984.37,
+      "peak_private_bytes": 1603543040
+    },
+    {
+      "build": "Preview4",
+      "round": 0,
+      "warmup": true,
+      "step_ms": [
+        175.6,
+        208.3,
+        243.3,
+        182.9,
+        19.8,
+        187.1,
+        156.3,
+        19.2,
+        28,
+        28.3
+      ],
+      "tree_cpu_ms": 3062.5,
+      "peak_private_bytes": 1293709312
+    },
+    {
+      "build": "Preview5",
+      "round": 0,
+      "warmup": true,
+      "step_ms": [
+        308.2,
+        179,
+        196.3,
+        149.5,
+        19.1,
+        27.5,
+        176.7,
+        19.1,
+        25.2,
+        23.2
+      ],
+      "tree_cpu_ms": 2890.62,
+      "peak_private_bytes": 1443909632
+    },
+    {
+      "build": "Preview4",
+      "round": 1,
+      "warmup": false,
+      "step_ms": [
+        157,
+        221,
+        222.7,
+        169.2,
+        19.5,
+        26.8,
+        175.7,
+        20,
+        38.8,
+        28.9
+      ],
+      "tree_cpu_ms": 2750.0,
+      "peak_private_bytes": 1371111424
+    },
+    {
+      "build": "Preview5",
+      "round": 1,
+      "warmup": false,
+      "step_ms": [
+        166.1,
+        176.7,
+        243.4,
+        166.3,
+        28.9,
+        210.2,
+        179.1,
+        19.7,
+        141.9,
+        19.7
+      ],
+      "tree_cpu_ms": 3343.75,
+      "peak_private_bytes": 1482588160
+    },
+    {
+      "build": "Electron 0.2.28",
+      "round": 1,
+      "warmup": false,
+      "step_ms": [
+        180,
+        311.1,
+        336,
+        238.5,
+        5.7,
+        168.1,
+        305.2,
+        113.2,
+        4.4,
+        129.4
+      ],
+      "tree_cpu_ms": 2828.12,
+      "peak_private_bytes": 1490984960
+    },
+    {
+      "build": "Preview5",
+      "round": 2,
+      "warmup": false,
+      "step_ms": [
+        152.7,
+        194.4,
+        222.4,
+        152.2,
+        18.9,
+        27.1,
+        178.3,
+        19.1,
+        28,
+        26.3
+      ],
+      "tree_cpu_ms": 2703.13,
+      "peak_private_bytes": 1431961600
+    },
+    {
+      "build": "Electron 0.2.28",
+      "round": 2,
+      "warmup": false,
+      "step_ms": [
+        170.5,
+        309.8,
+        332,
+        228.9,
+        5.8,
+        226.9,
+        275,
+        127.3,
+        198,
+        237.5
+      ],
+      "tree_cpu_ms": 3234.37,
+      "peak_private_bytes": 1566527488
+    },
+    {
+      "build": "Preview4",
+      "round": 2,
+      "warmup": false,
+      "step_ms": [
+        192.3,
+        171.4,
+        351.6,
+        152.6,
+        20.5,
+        167.5,
+        142.1,
+        17.9,
+        28.5,
+        27.2
+      ],
+      "tree_cpu_ms": 2906.25,
+      "peak_private_bytes": 1094610944
+    },
+    {
+      "build": "Electron 0.2.28",
+      "round": 3,
+      "warmup": false,
+      "step_ms": [
+        171.2,
+        287,
+        294.8,
+        235.9,
+        74.4,
+        183.2,
+        314.1,
+        5.2,
+        125.1,
+        127
+      ],
+      "tree_cpu_ms": 3031.25,
+      "peak_private_bytes": 1418117120
+    },
+    {
+      "build": "Preview4",
+      "round": 3,
+      "warmup": false,
+      "step_ms": [
+        179.3,
+        173.5,
+        319.9,
+        149.8,
+        18.6,
+        23.3,
+        171.4,
+        20.3,
+        29.9,
+        28
+      ],
+      "tree_cpu_ms": 3203.13,
+      "peak_private_bytes": 1400872960
+    },
+    {
+      "build": "Preview5",
+      "round": 3,
+      "warmup": false,
+      "step_ms": [
+        164.5,
+        194.9,
+        209.5,
+        166.4,
+        28.6,
+        46.1,
+        200.9,
+        23.9,
+        28.5,
+        32.6
+      ],
+      "tree_cpu_ms": 2687.5,
+      "peak_private_bytes": 1348521984
+    },
+    {
+      "build": "Preview4",
+      "round": 4,
+      "warmup": false,
+      "step_ms": [
+        184.2,
+        188.9,
+        181.2,
+        219.5,
+        19.6,
+        28,
+        178.3,
+        20.7,
+        27.1,
+        28.2
+      ],
+      "tree_cpu_ms": 2875.0,
+      "peak_private_bytes": 1396740096
+    },
+    {
+      "build": "Preview5",
+      "round": 4,
+      "warmup": false,
+      "step_ms": [
+        177.5,
+        177.4,
+        205.3,
+        176.5,
+        19.1,
+        29.4,
+        180.1,
+        19.5,
+        28.3,
+        26.3
+      ],
+      "tree_cpu_ms": 2687.5,
+      "peak_private_bytes": 1298079744
+    },
+    {
+      "build": "Electron 0.2.28",
+      "round": 4,
+      "warmup": false,
+      "step_ms": [
+        172.1,
+        285,
+        299.5,
+        233,
+        5.3,
+        259.6,
+        343,
+        140.4,
+        215.6,
+        234.4
+      ],
+      "tree_cpu_ms": 3343.75,
+      "peak_private_bytes": 1491980288
+    },
+    {
+      "build": "Preview5",
+      "round": 5,
+      "warmup": false,
+      "step_ms": [
+        184.9,
+        181.6,
+        211.6,
+        166.5,
+        27.5,
+        47.3,
+        197.2,
+        18.9,
+        28.7,
+        27.7
+      ],
+      "tree_cpu_ms": 2640.62,
+      "peak_private_bytes": 1340727296
+    },
+    {
+      "build": "Electron 0.2.28",
+      "round": 5,
+      "warmup": false,
+      "step_ms": [
+        175.6,
+        305.1,
+        336.8,
+        233.9,
+        239.3,
+        228.5,
+        274.4,
+        130.8,
+        6.4,
+        170.2
+      ],
+      "tree_cpu_ms": 3156.25,
+      "peak_private_bytes": 1661865984
+    },
+    {
+      "build": "Preview4",
+      "round": 5,
+      "warmup": false,
+      "step_ms": [
+        189.8,
+        197.4,
+        236.6,
+        171.7,
+        21.3,
+        315.8,
+        156.1,
+        19.1,
+        27.9,
+        28.4
+      ],
+      "tree_cpu_ms": 2890.63,
+      "peak_private_bytes": 1348349952
+    },
+    {
+      "build": "Electron 0.2.28",
+      "round": 6,
+      "warmup": false,
+      "step_ms": [
+        176.5,
+        312.9,
+        338.5,
+        233.5,
+        78.7,
+        153.5,
+        272.9,
+        130.3,
+        6.1,
+        126.7
+      ],
+      "tree_cpu_ms": 2734.37,
+      "peak_private_bytes": 1572237312
+    },
+    {
+      "build": "Preview4",
+      "round": 6,
+      "warmup": false,
+      "step_ms": [
+        158.3,
+        179,
+        249.8,
+        154.9,
+        19,
+        166,
+        142.2,
+        20.5,
+        29.9,
+        29.5
+      ],
+      "tree_cpu_ms": 3171.88,
+      "peak_private_bytes": 1193029632
+    },
+    {
+      "build": "Preview5",
+      "round": 6,
+      "warmup": false,
+      "step_ms": [
+        157.4,
+        172.7,
+        202.5,
+        154.2,
+        19.5,
+        163.8,
+        143.4,
+        21,
+        28.1,
+        28.5
+      ],
+      "tree_cpu_ms": 2968.75,
+      "peak_private_bytes": 1142800384
+    }
+  ]
+}

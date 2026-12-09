@@ -343,15 +343,16 @@ export default function App() {
       detailRequest.current++;
     };
   }, [refreshDetail, notify]);
+  const viewerArtworkId = viewer && detail?.id === viewer.id ? detail.artworkId : undefined;
   useEffect(() => {
     let active = true;
-    if (!viewer || !detail?.artworkId) {
+    if (!viewerArtworkId) {
       setPostItems([]);
       return;
     }
     void api
       .invoke("files.query", {
-        filter: { artworkIds: [detail.artworkId] },
+        filter: { artworkIds: [viewerArtworkId] },
         limit: 500,
         sort: "name",
       })
@@ -362,7 +363,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [viewer?.id, detail?.artworkId, notify]);
+  }, [viewerArtworkId, notify]);
   const totalRef = useRef(total);
   totalRef.current = total;
   const refreshVisible = useCallback(async () => {

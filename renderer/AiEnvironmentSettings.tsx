@@ -6,44 +6,81 @@ type Notify = (text: string, undo?: () => void, kind?: "success" | "error") => v
 type Status = MethodMap["ai.status"]["result"];
 type Environment = MethodMap["ai.environment"]["result"];
 const size = (bytes: number | null) => bytes === null ? "暂时无法统计" : `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
-export function AiEnvironmentSettings({ notify }: { notify: Notify }) {
+export function AiEnvironmentSettings({ notify, visible = true }: { notify: Notify; visible?: boolean }) {
   const [status, setStatus] = useState<Status | null>(null);
   const [environment, setEnvironment] = useState<Environment | null>(null);
   const [failure, setFailure] = useState("");
+  const [readError, setReadError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(true);
   const [moving, setMoving] = useState(false);
   const [locationHint, setLocationHint] = useState("");
-  const wasInstalling = useRef(false);
   const [confirm, setConfirm] = useState(false);
-  const [general, setGeneral] = useState("0.55"), [character, setCharacter] = useState("0.85");
-  const load = async () => {
-    const [next, env] = await Promise.all([api.invoke("ai.status", {}), api.invoke("ai.environment", {})]);
-    setStatus(next); setEnvironment(env); setFailure(""); return next;
-  };
+  const [generalDraft, setGeneral] = useState<string | null>(null), [characterDraft, setCharacter] = useState<string | null>(null);
+  const general = generalDraft ?? String(status?.config.generalThreshold ?? 0.55);
+  const character = characterDraft ?? String(status?.config.characterThreshold ?? 0.85);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const saving = useRef(false);
   useEffect(() => {
+    if (!visible || busy) return;
+    setRefreshing(true);
     let alive = true;
-    void Promise.all([api.invoke("ai.status", {}), api.invoke("ai.environment", {})]).then(([next, env]) => { if (alive) { setStatus(next); setEnvironment(env); setGeneral(String(next.config.generalThreshold)); setCharacter(String(next.config.characterThreshold)); } }).catch(e => { if (alive) setFailure(String(e)); });
     let loading = false;
-    const timer = setInterval(() => { if (loading) return; loading = true; void api.invoke("ai.status", {}).then(next => { if (alive) setStatus(next); }).catch(e => { if (alive) setFailure(String(e)); }).finally(() => { loading = false; }); }, 3000);
+    let needEnvironment = true;
+    let installing = false;
+    const load = async () => {
+      if (loading) return;
+      loading = true;
+      try {
+        const next = await api.invoke("ai.status", {});
+        if (!alive || saving.current) return;
+        needEnvironment ||= installing && !next.install.running;
+        installing = next.install.running;
+        setStatus(next);
+        if (needEnvironment) {
+          const env = await api.invoke("ai.environment", {});
+          if (!alive || saving.current) return;
+          setEnvironment(env);
+          needEnvironment = false;
+        }
+        setReadError("");
+      } catch (e) {
+        if (alive && !saving.current) setReadError(String(e));
+      } finally { loading = false; if (alive) setRefreshing(false); }
+    };
+    void load();
+    const timer = setInterval(() => void load(), 3000);
     return () => { alive = false; clearInterval(timer); };
-  }, []);
-  useEffect(() => {
-    if (wasInstalling.current && !status?.install.running) void api.invoke("ai.environment", {}).then(setEnvironment).catch(e => setFailure(String(e)));
-    wasInstalling.current = !!status?.install.running;
-  }, [status?.install.running]);
-  const act = async (action: () => Promise<unknown>) => { if (busy) return; setBusy(true); try { await action(); await load(); } catch (e) { const text = e instanceof Error ? e.message : String(e); setFailure(text); notify(text, undefined, "error"); } finally { setBusy(false); } };
+  }, [visible, busy, refreshKey]);
+  const act = async (action: () => Promise<unknown>) => {
+    if (saving.current) return;
+    saving.current = true;
+    setBusy(true);
+    setFailure("");
+    try { await action(); }
+    catch (e) { const text = e instanceof Error ? e.message : String(e); setFailure(text); notify(text, undefined, "error"); }
+    finally { saving.current = false; setRefreshing(true); setBusy(false); setRefreshKey(key => key + 1); }
+  };
   const active = !!status && (status.install.running || status.queues.some(queue => !!queue.counts.running || (!queue.paused && !!queue.counts.waiting)));
-  const locked = busy || active || !!status?.maintenance;
+  const locked = busy || refreshing || active || !!status?.maintenance;
   return <section className="if-settings-section if-ai-environment" aria-label="本地 AI 环境与配置">
-    <div className="if-ai-heading"><h2>本地 AI 环境与配置</h2><Button disabled={busy} onClick={() => void act(load)}>刷新 AI 环境</Button></div>
-    {failure && <p className="if-ai-error" role="alert">{failure}</p>}
+    <div className="if-ai-heading"><h2>本地 AI 环境与配置</h2><Button disabled={busy} onClick={() => { setFailure(""); setRefreshKey(key => key + 1); }}>刷新 AI 环境</Button></div>
+    {(failure || readError) && <p className="if-ai-error" role="alert">{failure || readError}</p>}
     {!status || !environment ? <p role="status">正在读取 AI 环境…</p> : <>
       <p className="if-ai-hint" role="status">{status.install.running ? `正在安装：${status.install.stage}` : active ? "AI 任务正在运行" : status.maintenance ? "正在维护 AI 环境" : status.models.every(model => model.ready) ? "模型与环境已就绪" : "模型或环境尚未就绪"}</p>
       {environment.error && <p className="if-ai-error" role="alert">{environment.error}</p>}
       {status.install.error && <p className="if-ai-error" role="alert">{status.install.error}</p>}
       <div className="if-ai-model-summary">{status.models.map(model => <span key={model.kind}>{model.kind === "wd" ? "WD 标签" : "中文语义"} · {model.ready ? "已就绪" : "未就绪"}</span>)}</div>
 <div className="if-ai-provider"><Button disabled={locked} onClick={() => void act(() => api.invoke("ai.install", {}))}>{status.install.running ? "正在安装…" : "安装或修复 AI 环境"}</Button></div>
-      <form className="if-ai-config" onSubmit={e => { e.preventDefault(); void act(() => api.invoke("ai.configure", { generalThreshold: Number(general), characterThreshold: Number(character) })); }}>
+      <form className="if-ai-config" onSubmit={e => {
+        e.preventDefault();
+        void act(async () => {
+          const saved = await api.invoke("ai.configure", { generalThreshold: Number(general), characterThreshold: Number(character) });
+          setStatus(saved);
+          setGeneral(current => current === generalDraft ? null : current);
+          setCharacter(current => current === characterDraft ? null : current);
+        });
+      }}>
         <label>一般标签分析阈值<input className="if-input" aria-label="一般标签分析阈值" type="number" min="0" max="1" step="0.01" value={general} onChange={e => setGeneral(e.target.value)} required /></label><label>角色分析阈值<input className="if-input" aria-label="角色分析阈值" type="number" min="0" max="1" step="0.01" value={character} onChange={e => setCharacter(e.target.value)} required /></label><Button type="submit" disabled={locked}>保存分析阈值</Button>
       </form>
       <div className="if-ai-provider"><span>推理设备：{status.config.provider === "cpu" ? "CPU" : "DirectML GPU"}</span><Button disabled={locked || status.config.provider === "cpu"} onClick={() => void act(() => api.invoke("ai.configure", { provider: "cpu" }))}>使用 CPU</Button><Button disabled={locked || status.config.provider === "directml"} onClick={() => void act(() => api.invoke("ai.configure", { provider: "directml" }))}>使用 DirectML GPU</Button></div>

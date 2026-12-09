@@ -15,9 +15,11 @@ type Notify = (
 export function PixivBatchPanel({
   notify,
   onQueued,
+  visible = true,
 }: {
   notify: Notify;
   onQueued?: () => Promise<unknown>;
+  visible?: boolean;
 }) {
   const [roots, setRoots] = useState<LibraryRoot[]>([]),
     [selected, setSelected] = useState<{
@@ -37,22 +39,29 @@ export function PixivBatchPanel({
   current.current = JSON.stringify(scope);
   useEffect(() => {
     alive.current = true;
-    api
-      .invoke("library.list", {})
-      .then((value) => {
-        if (alive.current) setRoots(value);
-      })
-      .catch((failure) => {
-        if (alive.current)
-          setError(
-            failure instanceof Error ? failure.message : String(failure),
-          );
-      });
     return () => {
       alive.current = false;
       version.current++;
     };
   }, []);
+  useEffect(() => {
+    if (!visible) return;
+    let current = true;
+    api
+      .invoke("library.list", {})
+      .then((value) => {
+        if (current) setRoots(value);
+      })
+      .catch((failure) => {
+        if (current)
+          setError(
+            failure instanceof Error ? failure.message : String(failure),
+          );
+      });
+    return () => {
+      current = false;
+    };
+  }, [visible]);
   useEffect(() => {
     version.current++;
     setPreview(null);

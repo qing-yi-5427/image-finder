@@ -2,7 +2,11 @@
 
 Tauri 使用系统 WebView2 显示 0.2.28 的 React 前端。SQLite、sharp 和任务服务使用原版业务代码；独立的 Node 24.18.0 进程使用与原 Electron 相同的 ICU 77.1 数据。图片以图库 ID 访问，服务在本机回环地址按块传输文件。样机使用自己的 Windows 应用标识和配置目录。
 
-## 当前交付 · Preview 4
+## 当前交付 · Preview 5
+
+Windows x64 安装包为 28,181,679 字节。打开常规设置后的 10 秒内，前端发起的业务请求从 21 次降到 3 次。首次进入来源、AI 或存储分类多等约 5–9 ms。浏览同一组图片时，作品成员查询从 11 次降至 6 次。[对照数据与升级验收](./PREVIEW5.md)
+
+## Preview 4
 
 Windows x64 安装包为 28,182,614 字节，实装含卸载器为 100,219,278 字节。第四版加快中文关键词检索，新增安装前 WebView2 检查，支持从第三版原位升级。3 万条索引中首次输入中文到显示正确结果的中位数从 73.35 ms 降至 25.95 ms。[安装、性能和验收范围](./PREVIEW4.md)
 
@@ -53,7 +57,7 @@ Push-Location ../..
 npm ci --ignore-scripts
 npm run build
 Pop-Location
-python prepare-ui.py C:\test\native-node-layout
+python prepare-ui.py
 python prepare-bundle.py C:\test\native-node-layout
 cargo build --release --locked
 tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci

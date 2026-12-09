@@ -1,0 +1,368 @@
+{
+  "packages": {
+    "baseline": "Preview4",
+    "candidate": "Preview5",
+    "candidate_installer_sha256": "4ca67361d0e489ddf4150c6d96e7f2b0445eb5442a67ba6396bd36ffbe0340b4",
+    "baseline_host_sha256": "42d125eb759e0ffcea155b0394998c63d82eb6d04dac9d47d3fa2514502381cd",
+    "candidate_host_sha256": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71"
+  },
+  "method": "Four pairs alternating AB/BA on the same Windows x64 machine with WebView2. Every sample launches an extracted, unmodified installer payload in a new synthetic four-image catalog, profile and private desktop. Egress is directed to an unused loopback port. No models are installed in these temporary profiles.",
+  "metrics": {
+    "general_10s": "Window starts at the settings click and includes initial reads. CPU sums user and kernel time of the application process tree. This measures process time, not system utilization. Renderer task time uses Chromium Performance.TaskDuration.",
+    "readiness": "Time from renderer click until the general scan toggle is enabled, or the selected category displays its configured proxy, unlocked AI form, or correct cache path. Excludes time to the next physical display frame.",
+    "first_visits": "Separate fresh launches. After general is ready, spend 700ms there then visit Sources, AI, Storage in order. Baseline can preload their data during this time.",
+    "counts": "Names and counts only, from fetch to the local Tauri dispatch endpoint in the main renderer."
+  },
+  "medians": {
+    "settings_activity": {
+      "baseline": {
+        "general_ready_ms": 35.2,
+        "general_10s_tree_cpu_ms": 875.005,
+        "general_10s_renderer_task_ms": 54.83,
+        "general_dispatch_count": 21.0
+      },
+      "candidate": {
+        "general_ready_ms": 30.9,
+        "general_10s_tree_cpu_ms": 625.0,
+        "general_10s_renderer_task_ms": 36.645,
+        "general_dispatch_count": 3.0
+      }
+    },
+    "first_category_visit": {
+      "baseline": {
+        "sources_first_visit_ms": 0.8,
+        "ai_first_visit_ms": 0.45,
+        "storage_first_visit_ms": 0.45
+      },
+      "candidate": {
+        "sources_first_visit_ms": 9.6,
+        "ai_first_visit_ms": 6.8,
+        "storage_first_visit_ms": 5.8
+      }
+    }
+  },
+  "settings_activity": [
+    {
+      "pair": 0,
+      "build": "baseline",
+      "general_ready_ms": 36.8,
+      "general_10s_tree_cpu_ms": 968.76,
+      "general_10s_renderer_task_ms": 56.83,
+      "general": {
+        "ai.status": 4,
+        "ai.environment": 1,
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 3,
+        "cache.status": 1,
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1,
+        "network.status": 7
+      },
+      "sources": {
+        "network.status": 3,
+        "ai.status": 1,
+        "sauce.status": 1
+      },
+      "ai": {
+        "ai.status": 2,
+        "network.status": 3,
+        "sauce.status": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 20586.924,
+      "general_dispatch_count": 21
+    },
+    {
+      "pair": 0,
+      "build": "candidate",
+      "general_ready_ms": 24.8,
+      "general_10s_tree_cpu_ms": 531.25,
+      "general_10s_renderer_task_ms": 31.54,
+      "general": {
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1
+      },
+      "sources": {
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 2,
+        "network.status": 3
+      },
+      "ai": {
+        "ai.status": 2,
+        "ai.environment": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 19998.094,
+      "general_dispatch_count": 3
+    },
+    {
+      "pair": 1,
+      "build": "candidate",
+      "general_ready_ms": 31.8,
+      "general_10s_tree_cpu_ms": 593.74,
+      "general_10s_renderer_task_ms": 37.84,
+      "general": {
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1
+      },
+      "sources": {
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 2,
+        "network.status": 3
+      },
+      "ai": {
+        "ai.status": 2,
+        "ai.environment": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 19996.489,
+      "general_dispatch_count": 3
+    },
+    {
+      "pair": 1,
+      "build": "baseline",
+      "general_ready_ms": 37.7,
+      "general_10s_tree_cpu_ms": 906.26,
+      "general_10s_renderer_task_ms": 57.43,
+      "general": {
+        "ai.status": 4,
+        "ai.environment": 1,
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 3,
+        "cache.status": 1,
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1,
+        "network.status": 7
+      },
+      "sources": {
+        "network.status": 3,
+        "ai.status": 1,
+        "sauce.status": 1
+      },
+      "ai": {
+        "ai.status": 2,
+        "network.status": 3,
+        "sauce.status": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 20524.662,
+      "general_dispatch_count": 21
+    },
+    {
+      "pair": 2,
+      "build": "baseline",
+      "general_ready_ms": 30.3,
+      "general_10s_tree_cpu_ms": 531.26,
+      "general_10s_renderer_task_ms": 50.7,
+      "general": {
+        "ai.status": 4,
+        "ai.environment": 1,
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 3,
+        "cache.status": 1,
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1,
+        "network.status": 7
+      },
+      "sources": {
+        "network.status": 3,
+        "ai.status": 1,
+        "sauce.status": 1
+      },
+      "ai": {
+        "ai.status": 2,
+        "network.status": 3,
+        "sauce.status": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 20579.31,
+      "general_dispatch_count": 21
+    },
+    {
+      "pair": 2,
+      "build": "candidate",
+      "general_ready_ms": 31.2,
+      "general_10s_tree_cpu_ms": 796.87,
+      "general_10s_renderer_task_ms": 37.06,
+      "general": {
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1
+      },
+      "sources": {
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 2,
+        "network.status": 3
+      },
+      "ai": {
+        "ai.status": 2,
+        "ai.environment": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 19972.248,
+      "general_dispatch_count": 3
+    },
+    {
+      "pair": 3,
+      "build": "candidate",
+      "general_ready_ms": 30.6,
+      "general_10s_tree_cpu_ms": 656.26,
+      "general_10s_renderer_task_ms": 36.23,
+      "general": {
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1
+      },
+      "sources": {
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 2,
+        "network.status": 3
+      },
+      "ai": {
+        "ai.status": 2,
+        "ai.environment": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 19980.919,
+      "general_dispatch_count": 3
+    },
+    {
+      "pair": 3,
+      "build": "baseline",
+      "general_ready_ms": 33.6,
+      "general_10s_tree_cpu_ms": 843.75,
+      "general_10s_renderer_task_ms": 52.83,
+      "general": {
+        "ai.status": 4,
+        "ai.environment": 1,
+        "jobs.settings": 1,
+        "library.list": 1,
+        "sauce.status": 3,
+        "cache.status": 1,
+        "app.version": 1,
+        "power.get": 1,
+        "settings.get": 1,
+        "network.status": 7
+      },
+      "sources": {
+        "network.status": 3,
+        "ai.status": 1,
+        "sauce.status": 1
+      },
+      "ai": {
+        "ai.status": 2,
+        "network.status": 3,
+        "sauce.status": 1
+      },
+      "draft_preserved": true,
+      "closed_ms": 20549.495,
+      "general_dispatch_count": 21
+    }
+  ],
+  "first_category_visit": [
+    {
+      "pair": 0,
+      "build": "baseline",
+      "sources_first_visit_ms": 0.9,
+      "ai_first_visit_ms": 0.5,
+      "storage_first_visit_ms": 0.3,
+      "closed_ms": 1289.405
+    },
+    {
+      "pair": 0,
+      "build": "candidate",
+      "sources_first_visit_ms": 9.6,
+      "ai_first_visit_ms": 7.5,
+      "storage_first_visit_ms": 5.4,
+      "closed_ms": 1332.489
+    },
+    {
+      "pair": 1,
+      "build": "candidate",
+      "sources_first_visit_ms": 9.6,
+      "ai_first_visit_ms": 6.9,
+      "storage_first_visit_ms": 5.6,
+      "closed_ms": 1296.827
+    },
+    {
+      "pair": 1,
+      "build": "baseline",
+      "sources_first_visit_ms": 0.7,
+      "ai_first_visit_ms": 0.4,
+      "storage_first_visit_ms": 0.4,
+      "closed_ms": 1329.924
+    },
+    {
+      "pair": 2,
+      "build": "baseline",
+      "sources_first_visit_ms": 0.9,
+      "ai_first_visit_ms": 0.4,
+      "storage_first_visit_ms": 0.6,
+      "closed_ms": 1340.849
+    },
+    {
+      "pair": 2,
+      "build": "candidate",
+      "sources_first_visit_ms": 9.7,
+      "ai_first_visit_ms": 6.7,
+      "storage_first_visit_ms": 16.3,
+      "closed_ms": 1348.384
+    },
+    {
+      "pair": 3,
+      "build": "candidate",
+      "sources_first_visit_ms": 9,
+      "ai_first_visit_ms": 6.5,
+      "storage_first_visit_ms": 6,
+      "closed_ms": 1312.652
+    },
+    {
+      "pair": 3,
+      "build": "baseline",
+      "sources_first_visit_ms": 0.7,
+      "ai_first_visit_ms": 0.5,
+      "storage_first_visit_ms": 0.5,
+      "closed_ms": 1337.118
+    }
+  ],
+  "other_checks": {
+    "desktop_check": [
+      "maximize/restore/minimize",
+      "progress event",
+      "power acquired/released",
+      "power preference persisted",
+      "failed write recovered"
+    ],
+    "storage_check": [
+      "all four thumbnails after cache move",
+      "AI environment relocation",
+      "paths after restart",
+      "unrelated file preserved during cleanup"
+    ],
+    "browser_smoke": {
+      "type": "real renderer with mock services",
+      "hidden_panel_requests_in_4_2s": 0,
+      "hidden_document_requests_in_4_2s": 0,
+      "stale_network_reply_ignored": true,
+      "drafts": [
+        "cache size",
+        "proxy",
+        "Pixiv request interval",
+        "SauceNAO key",
+        "AI threshold"
+      ]
+    }
+  }
+}

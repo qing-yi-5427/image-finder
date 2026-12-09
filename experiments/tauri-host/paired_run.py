@@ -24,7 +24,7 @@ import win32service
 from paired_page import exercise
 
 
-def clone_seed(seed, run):
+def clone_seed(seed, run, expected_files=4):
     catalog = run / "catalog"
     catalog.mkdir()
     profile = run / "profile"
@@ -36,8 +36,8 @@ def clone_seed(seed, run):
         roots = read.execute("SELECT path FROM roots").fetchall()
         if [Path(r[0]).resolve() for r in roots] != [(seed / "images").resolve()]:
             raise ValueError("Expected private seed/images as the only root")
-        if read.execute("SELECT count(*) FROM files").fetchone() != (4,):
-            raise ValueError("Expected four synthetic files")
+        if read.execute("SELECT count(*) FROM files").fetchone() != (expected_files,):
+            raise ValueError(f"Expected {expected_files} synthetic files")
         read.backup(copy)
     finally:
         copy.close()
@@ -47,10 +47,10 @@ def clone_seed(seed, run):
 
 
 def sample(mode, executable, seed, run, measure_interactions=False, scenario=None, resume_test_profile=False,
-           managed_ai=False, start_paused=True, foreground_timing=False):
+           managed_ai=False, start_paused=True, foreground_timing=False, expected_files=4):
     if not resume_test_profile:
         run.mkdir()
-        clone_seed(seed, run)
+        clone_seed(seed, run, expected_files)
     elif not (run / "catalog" / "catalog.sqlite").is_file():
         raise ValueError("Expected the previous scenario's private catalog")
     env = {k: v for k, v in os.environ.items()

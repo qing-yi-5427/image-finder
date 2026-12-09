@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api } from "./client";
 import { Button } from "./ui";
 import {
@@ -9,8 +9,10 @@ import {
 export function PixivQueueSettingsForm({
   onSaved,
   notify,
+  visible = true,
 }: {
   onSaved?: () => void;
+  visible?: boolean;
   notify: (text: string, undo?: () => void, kind?: "success" | "error") => void;
 }) {
   const [value, setValue] = useState<PixivQueueSettings | null>(null);
@@ -22,12 +24,14 @@ export function PixivQueueSettingsForm({
   });
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
+  const edited = useRef(false);
   useEffect(() => {
+    if (!visible || busy) return;
     let alive = true;
     void api
       .invoke("jobs.settings", {})
       .then((settings) => {
-        if (!alive) return;
+        if (!alive || edited.current) return;
         setValue(settings);
         setFields({
           minimum: String(settings.intervalMinSeconds),
@@ -42,7 +46,7 @@ export function PixivQueueSettingsForm({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [visible, busy]);
   const save = async () => {
     if (!value || busy) return;
     setFailure("");
@@ -57,6 +61,7 @@ export function PixivQueueSettingsForm({
       };
       validatePixivQueueSettings(settings);
       await api.invoke("jobs.configure", settings);
+      edited.current = false;
       notify("Pixiv 请求设置已保存；已暂停的任务需手动继续");
       onSaved?.();
     } catch (error) {
@@ -86,9 +91,10 @@ export function PixivQueueSettingsForm({
               step="1"
               disabled={!value || busy}
               value={fields[key]}
-              onChange={(event) =>
-                setFields((old) => ({ ...old, [key]: event.target.value }))
-              }
+              onChange={(event) => {
+                edited.current = true;
+                setFields((old) => ({ ...old, [key]: event.target.value }));
+              }}
             />
           </label>
         ))}
@@ -98,11 +104,12 @@ export function PixivQueueSettingsForm({
           type="checkbox"
           disabled={!value || busy}
           checked={value?.autoRest ?? false}
-          onChange={(event) =>
+          onChange={(event) => {
+            edited.current = true;
             setValue((old) =>
               old ? { ...old, autoRest: event.target.checked } : old,
-            )
-          }
+            );
+          }}
         />
         每批用完后自动休息，到时继续下一批
       </label>

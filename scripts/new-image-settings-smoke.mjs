@@ -14,7 +14,10 @@ const stats=()=>({at:Date.now(),files:0,features:0,jobs:[],roots:[],local:{scanP
  window.calls.push({method,payload});
  if(method==='settings.get')return settings();
  if(method==='settings.setAutoProcessNewImages'||method==='settings.setAutoDiscoverNewImages'){await new Promise(resolve=>setTimeout(resolve,200));if(window.failNext){window.failNext=false;throw Error('fixture save failure');}localStorage.setItem(method==='settings.setAutoDiscoverNewImages'?'fixture.discover':'fixture.auto',JSON.stringify(payload.enabled));return settings();}
- if(method==='network.status')return{proxy:{mode:'system'},sessionPresent:false,authState:'unauthenticated'};
+ if(method==='network.status'){
+   if(window.holdNextNetwork){window.holdNextNetwork=false;await new Promise(resolve=>window.releaseNetwork=resolve);return{proxy:{mode:'direct'},sessionPresent:false,authState:'network_error',error:{message:'stale fixture reply'}};}
+   return{proxy:{mode:'system'},sessionPresent:false,authState:'unauthenticated'};
+ }
  if(method==='cache.status')return{directory:'isolated-fixture/.image-finder-cache',requestedDirectory:null,error:null};
  if(method==='power.get')return{enabled:false,active:false,error:null};
  if(method==='app.version')return{version:'fixture',packaged:false};
@@ -55,6 +58,26 @@ try{
  // All navigation and maintenance checks operate solely against the synthetic API above.
  const nav=page.getByRole('navigation',{name:'设置分类'});
  const select=async label=>{await nav.getByRole('button',{name:label,exact:false}).click();};
+ const lazyMethods=['network.status','cache.status','jobs.settings','ai.status','ai.environment','sauce.status'];
+ const panelCalls=()=>page.evaluate(methods=>window.calls.map(c=>c.method).filter(method=>methods.includes(method)),lazyMethods);
+ if((await panelCalls()).length)throw Error('Hidden settings made requests before first visit');
+ await page.evaluate(()=>window.holdNextNetwork=true);
+ await select('来源连接');await page.waitForFunction(()=>typeof window.releaseNetwork==='function');
+ await select('本地 AI');await page.getByLabel('一般标签分析阈值').waitFor();
+ await select('常规');const hiddenCount=(await panelCalls()).length;
+ await page.waitForTimeout(4200);
+ if((await panelCalls()).length!==hiddenCount)throw Error('Hidden settings continued polling');
+ await select('来源连接');await page.waitForFunction(()=>window.calls.filter(c=>c.method==='network.status').length>=2);
+ await page.evaluate(()=>window.releaseNetwork());await page.waitForTimeout(30);
+ if(await page.getByText('stale fixture reply').count())throw Error('Older source request replaced the current result');
+ const initialSourceCalls=await panelCalls();
+ await page.waitForFunction(count=>window.calls.filter(c=>c.method==='network.status').length>count,initialSourceCalls.filter(method=>method==='network.status').length);
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+ const backgroundCount=(await panelCalls()).length;await page.waitForTimeout(4200);
+ if((await panelCalls()).length!==backgroundCount)throw Error('Background window continued polling sources');
+ await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+ await page.waitForFunction(count=>window.calls.filter(c=>c.method==='network.status').length>count,initialSourceCalls.filter(method=>method==='network.status').length+1);
+ await select('常规');
  await select('存储与数据');const cacheInput=page.getByRole('spinbutton',{name:'缓存容量 GiB'});await cacheInput.fill('12.5');
  await page.getByRole('button',{name:'清理缓存',exact:true}).click();await page.getByRole('button',{name:'取消',exact:true}).click();
  await page.getByRole('button',{name:'从备份恢复',exact:true}).click();await page.getByRole('button',{name:'取消',exact:true}).click();
@@ -89,6 +112,6 @@ try{
  const calls=await page.evaluate(()=>window.calls);const writes=calls.filter(call=>!['system.stats','tags.list','collections.list','files.query','settings.get','network.status','cache.status','power.get','app.version','library.list','jobs.settings','ai.status','ai.environment','sauce.status'].includes(call.method));
  if(writes.some(call=>!['settings.setAutoProcessNewImages','settings.setAutoDiscoverNewImages'].includes(call.method)||typeof call.payload.enabled!=='boolean'))throw Error('Unexpected side effects '+JSON.stringify(writes));
  if(errors.length)throw Error('Renderer errors '+errors.join(';'));
- await fs.writeFile('artifacts/new-image-settings/report.json',JSON.stringify({passed:true,writes,rendererErrors:errors},null,2));
+ await fs.writeFile('artifacts/new-image-settings/report.json',JSON.stringify({passed:true,hiddenPanelRequests:0,staleNetworkReplyIgnored:true,writes,rendererErrors:errors},null,2));
  console.log('PASS: '+(fullApp?'actual App component and flex shell at 2400/1600/1440/900/640/390':'standalone SettingsPage at 1440/900/390')+' dark/light; no collapsed widths or overflow; automation save/reload/errors; drafts/disclosures preserved; keyboard navigation; maintenance confirmations cancelled; no queue/model/cache mutation calls.');
 }finally{await browser?.close();await server?.close();await fs.rm(fixture,{force:true});await fs.rm(html,{force:true});}
