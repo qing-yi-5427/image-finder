@@ -1,0 +1,214 @@
+{
+  "installerBytes": 28182062,
+  "sha256": "FBBEAF66D0019F0B66B6F728F2FB6DBD1D8829C62BEFE5CE061FC168D78D9D33",
+  "preview8Sha256": "AF92E770A0AEB0C832455DA5AA4BDE9B028F082A0951BCCE6D02CC0F3524A006",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview9",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100140075,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100225003,
+        "fileAllocationBytes": 101069816,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview8ToPreview9AndBack": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview8",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100146811,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100231739,
+        "fileAllocationBytes": 101073912,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview9",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100140075,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100225003,
+        "fileAllocationBytes": 101069816,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      },
+      {
+        "stage": "rollback",
+        "app": "Preview8",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100146811,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100231739,
+        "fileAllocationBytes": 101073912,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Installed Preview8 starred an initially unstarred item, enabled power protection and switched the renderer to light. Preview9 preserved the gallery IDs and preferences and changed the rating. Reinstating Preview8 read the same IDs and new rating.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "distributionComparison": {
+    "matchedAllPaths": true,
+    "filesPerRelease": 442,
+    "identicalProgramFiles": 439,
+    "identicalFilesDigest": "1d39a37a2ce83b47da87bf76f58d2d6cce953b9c2d5731ed7af74c9bb0b95330",
+    "rawHostSha256": "38ca1c34eb1e7881f55b541cecb724b5559175b85bb0451a61ab66d516326ba7",
+    "onlyRawToNsisChange": "BUNDLE_TYPE_VAR_UNK -> BUNDLE_TYPE_VAR_NSS",
+    "changed": [
+      {
+        "path": "backend/managed-ai.mjs",
+        "preview8Sha256": "cf2b5f246d00a60bcf01112ff16f38a4f863057a741b70f6842678c8275ad998",
+        "preview9Sha256": "205a4a3205e51221fce034e92405650826023b7e82c10448773da100acf92ea6"
+      },
+      {
+        "path": "backend/sidecar.mjs",
+        "preview8Sha256": "3407e47b10b2ab3f70b4324a101d4239b69cfac6b3a2ee7563243432749cb751",
+        "preview9Sha256": "f38f645ff5f986331e3f73f1b90e82c36c5dec7ee35a2d46747f90f7793986f1"
+      },
+      {
+        "path": "image-finder-tauri-probe.exe",
+        "preview8Sha256": "ec5b9877e5b735ca42d675e72ab9a347298f5674682018bde12c1203c0fd5e19",
+        "preview9Sha256": "2e369c0634f7b470018f78d84b06ff937417e2d6fa1dc27433a48ab1f01bec4e"
+      }
+    ]
+  },
+  "sourceCommitBeforeFourChanges": "0d650d5b1fa83b06196c663044f20123dca4480f",
+  "changedInputSha256": {
+    "experiments/tauri-host/src/native_files.rs": "eb8d575c2aeceb8d190e8e20fc9e08dd93427d66a6b09fde68382afc5a1e640b",
+    "experiments/windows-shared-runtime/sidecar.mjs": "f38f645ff5f986331e3f73f1b90e82c36c5dec7ee35a2d46747f90f7793986f1",
+    "experiments/windows-shared-runtime/managed-ai.mjs": "205a4a3205e51221fce034e92405650826023b7e82c10448773da100acf92ea6",
+    "experiments/tauri-host/src/dialogs.rs": "1b314827c8bb673b2451dc995f16d22196987642d837364079ade9950b76e92a"
+  },
+  "changedRustGitBlobs": {
+    "dialogs.rs": "4531ea8048236a74123acb59694e551b1e39d3b4",
+    "native_files.rs": "74409d65d1007c2a657272528a98b4361c672831"
+  },
+  "build": {
+    "target": "x86_64-pc-windows-msvc",
+    "rustc": "1.99.0 (b940084d7)",
+    "cargo": "1.99.0 (5f94df478)",
+    "tauri": "2.12.5",
+    "tauriBuild": "2.7.4",
+    "tauriCli": "2.13.0",
+    "visualCpp": "14.44.35207",
+    "windowsSdk": "10.0.26100.0",
+    "cargoLockSha256": "7d4ea592fd6c03f5b83c4b67ab10b5690dca549254477ce92efa4cb81c5be32a",
+    "npmLockSha256": "82dd2a9d0b2d54685465879bf9b78ef0b4edfbc091c2715279decfb113952ab2",
+    "commands": [
+      "npm ci --offline --ignore-scripts --no-audit --no-fund",
+      "npm run build",
+      "python prepare-ui.py",
+      "cargo build --release --locked --offline",
+      "python prepare-bundle.py <independently extracted Preview8 backend>",
+      "tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci"
+    ]
+  },
+  "embeddedUiFromPreview8": {
+    ".html": {
+      "path": "index.html",
+      "sourceSha256": "d3e892cd6c1504105886a16309c1aaad28fc82d57a09a64688346e18c3277218",
+      "sourceBytes": 676,
+      "storedBytes": 314,
+      "storedSha256": "df433081e16fe2de54452a9bfbc100ecf0eb13b59f3d0a353a96a06df0b785a8",
+      "occurrencesInShippedExecutionImage": 1,
+      "occurrencesInPreview9": 1
+    },
+    ".png": {
+      "path": "assets/image-finder-titlebar-CzqZr6mZ.png",
+      "sourceSha256": "40158589b867d17c6eff32bb593e9c7cd330adcee0fb1fbc360cc9e8d077dc6b",
+      "sourceBytes": 38965,
+      "storedBytes": 38969,
+      "storedSha256": "4f5606759b52fa28baba1c03c0e6177e4312761736e4048352d2998cb3033959",
+      "occurrencesInShippedExecutionImage": 1,
+      "occurrencesInPreview9": 1
+    },
+    ".js": {
+      "path": "assets/index-CbT6vZmw.js",
+      "sourceSha256": "f5049ca65437b2c9e8b852a47213dda3d26fcc0f7e803fe897662f4ef4db4dca",
+      "sourceBytes": 453567,
+      "storedBytes": 121601,
+      "storedSha256": "5f1ff935705709b7e2b622dc2d9c4157a8a4fbb3433d90dc2b36f191e1462819",
+      "occurrencesInShippedExecutionImage": 1,
+      "occurrencesInPreview9": 1
+    },
+    ".css": {
+      "path": "assets/index-DB_GFU92.css",
+      "sourceSha256": "9b26a06c4389236743cd6b417a4682ea6baa158665b3e00583b5707c33def0e8",
+      "sourceBytes": 138015,
+      "storedBytes": 20567,
+      "storedSha256": "17902b6e380dc24b10f1c0f0a824a6dc4cbac43f5bfb83075c0e25d2152f9081",
+      "occurrencesInShippedExecutionImage": 1,
+      "occurrencesInPreview9": 1
+    }
+  },
+  "stages": [
+    {
+      "stage": "fresh",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "previous",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "upgrade",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "rollback",
+      "exit": 0,
+      "registrationCorrect": true
+    }
+  ]
+}

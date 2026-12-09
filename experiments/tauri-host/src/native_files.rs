@@ -165,9 +165,9 @@ fn paths(argument: &Value) -> Result<Vec<&str>, String> {
         .collect()
 }
 
-struct Apartment;
+pub(super) struct Apartment;
 impl Apartment {
-    fn enter() -> WinResult<Self> {
+    pub(super) fn enter() -> WinResult<Self> {
         unsafe { OleInitialize(None)? };
         Ok(Self)
     }

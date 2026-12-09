@@ -1,6 +1,6 @@
 use crate::backend::Backend;
+use crate::native_files::Apartment;
 use serde_json::{json, Value};
-use std::sync::mpsc;
 use tauri::WebviewWindow;
 use windows::{
     core::{w, Result as WinResult, HRESULT},
@@ -40,9 +40,10 @@ impl Picker {
         }
     }
 
-    fn choose(self, owner: HWND) -> WinResult<Option<String>> {
-        // Tauri's main window thread owns an initialized STA. All its COM objects
-        // are created and released there, while Windows runs the modal dialog.
+    fn choose(self, owner: Option<HWND>) -> WinResult<Option<String>> {
+        // dispatch gives each pending picker its own blocking worker. Keeping
+        // the Shell's modal loop off the WebView thread lets other requests finish.
+        let _apartment = Apartment::enter()?;
         unsafe {
             let saving = matches!(self, Self::Backup | Self::Export);
             let class = if saving {
@@ -87,7 +88,7 @@ impl Picker {
                 dialog.SetFileTypes(&[filter])?;
             }
             dialog.SetOptions(flags)?;
-            if let Err(error) = dialog.Show(Some(owner)) {
+            if let Err(error) = dialog.Show(owner) {
                 if error.code() == HRESULT::from_win32(ERROR_CANCELLED.0) {
                     return Ok(None);
                 }
@@ -101,6 +102,14 @@ impl Picker {
         }
     }
 
+    fn pick(self, window: &WebviewWindow) -> Result<Option<String>, String> {
+        let owner = match self {
+            Self::CacheFolder | Self::AiFolder => Some(window.hwnd().map_err(|e| e.to_string())?),
+            _ => None,
+        };
+        self.choose(owner).map_err(|e| e.to_string())
+    }
+
     pub fn invoke(
         self,
         window: &WebviewWindow,
@@ -108,21 +117,24 @@ impl Picker {
         method: &str,
         payload: &Value,
     ) -> Result<Value, String> {
-        service.call(json!({"kind":"dialog","method":method,"payload":payload}))?;
-        let (send, receive) = mpsc::sync_channel(1);
-        let parent = window.clone();
-        window
-            .run_on_main_thread(move || {
-                let result = parent
-                    .hwnd()
-                    .map_err(|e| e.to_string())
-                    .and_then(|owner| self.choose(owner).map_err(|e| e.to_string()));
-                let _ = send.send(result);
-            })
-            .map_err(|e| e.to_string())?;
-        let Some(path) = receive.recv().map_err(|e| e.to_string())?? else {
-            return Ok(Value::Null);
-        };
-        service.call(json!({"kind":"dialog","method":method,"payload":payload,"selected":path}))
+        let mut request = json!({"kind":"dialog","method":method,"payload":payload});
+        let token = service.call(request.clone())?;
+        let ai_folder = matches!(self, Self::AiFolder);
+        if ai_folder {
+            request["selectionToken"] = token;
+        }
+        match self.pick(window) {
+            Ok(Some(path)) => request["selected"] = Value::String(path),
+            Ok(None) if !ai_folder => return Ok(Value::Null),
+            Ok(None) => request["selected"] = Value::Null,
+            Err(error) => {
+                if ai_folder {
+                    request["selected"] = Value::Null;
+                    service.call(request)?;
+                }
+                return Err(error);
+            }
+        }
+        service.call(request)
     }
 }

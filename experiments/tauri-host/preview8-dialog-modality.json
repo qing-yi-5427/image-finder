@@ -1,0 +1,42 @@
+{
+  "method": [
+    "One unswitched private Win32 desktop, fresh app/catalog/WebView profiles and one cloned four-file synthetic catalog per executable. All five picker requests started at visible product controls.",
+    "The private picker was moved aside to expose the main client area. Windows WindowFromPoint on that desktop selected the real HWND. Normal trials post WM_LBUTTONDOWN/UP only when that HWND and its root are enabled. CDP recorded trusted mouse events. Bound controls were also tested before opening and after cancelling each picker.",
+    "For add and backup, a second uninhibited native click targeted the product's 常用标签 sidebar button. A changed aria-expanded state verifies that React handled the click. The test then restored the original state.",
+    "The separate direct_to_disabled column deliberately posted to the hit HWND even when Windows marked its root disabled. PostMessage bypasses ordinary disabled-window input gating. Physical mouse delivery was not tested.",
+    "Cancellation used BM_CLICK on the visible enabled native IDCANCEL button. Backup had an absent private destination typed into its name field; restore had a valid private SQLite backup with a different root typed. After each cancel the roots, file IDs/paths, settings, cache and AI locations, four original hashes and absence of the proposed backup file were checked."
+  ],
+  "installers_sha256": {"electron": "d4a2bb79f3448fccae8b4b2d1f7b67d6a5dbe7def3575b88ab6aa3a4db8704fd", "tauri": "af92e770a0aeb0c832455da5aa4bde9b028f082a0951bcce6d02cc0f3524a006"},
+  "modes": {
+    "electron": {
+      "exe_sha256": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+      "catalog_roots": 1,
+      "files": 4,
+      "original_sha256": ["2ba95f9985c56a8517180fa2b8edcaf3a1410ea955dc98dc2b369fba0825a84a", "867b2a71b9885ea9500ca1620f317006534d8a8de430d76f3276bd5cadce4f51", "bf8a5fd47687484bda173382a5a3fcd136d6f0369d16f2c3d1c2374eee5cd312", "fe1580120e58126103bbd1eba33f96a5a3949ca1933048128e0005ddf97fd0ff"],
+      "cancelled_backup_absent": true,
+      "restore_target_would_replace_root": true,
+      "dialogs": {
+        "library.add": {"entry": "管理原目录 / 添加目录", "dialog_title": "选择文件夹", "owner_main": false, "owner_class": null, "main_enabled": true, "windows_hit": "Chrome_RenderWidgetHostHWND", "normal_trusted_click": true, "direct_to_disabled": null, "actual_sidebar_toggled": true, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "system.backup": {"entry": "设置 / 存储与数据 / 备份索引", "dialog_title": "另存为", "owner_main": false, "owner_class": null, "main_enabled": true, "windows_hit": "Chrome_RenderWidgetHostHWND", "normal_trusted_click": true, "direct_to_disabled": null, "actual_sidebar_toggled": true, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "system.restore": {"entry": "设置 / 存储与数据 / 从备份恢复 / 确认并继续", "dialog_title": "打开", "owner_main": false, "owner_class": null, "main_enabled": true, "windows_hit": "Chrome_RenderWidgetHostHWND", "normal_trusted_click": true, "direct_to_disabled": null, "actual_sidebar_toggled": null, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "cache.select": {"entry": "设置 / 存储与数据 / 选择缓存位置", "dialog_title": "选择缓存存放位置（将在所选目录下创建独立隐藏缓存文件夹）", "owner_main": true, "owner_class": "Chrome_WidgetWin_1", "main_enabled": false, "windows_hit": "Chrome_WidgetWin_1", "normal_trusted_click": false, "direct_to_disabled": true, "actual_sidebar_toggled": null, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "ai.environmentSelect": {"entry": "设置 / 本地 AI / 选择 AI 环境位置", "dialog_title": "选择 AI 环境存放位置（将在所选目录下创建独立隐藏文件夹）", "owner_main": true, "owner_class": "Chrome_WidgetWin_1", "main_enabled": false, "windows_hit": "Chrome_WidgetWin_1", "normal_trusted_click": false, "direct_to_disabled": true, "actual_sidebar_toggled": null, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true}
+      }
+    },
+    "tauri": {
+      "exe_sha256": "ec5b9877e5b735ca42d675e72ab9a347298f5674682018bde12c1203c0fd5e19",
+      "catalog_roots": 1,
+      "files": 4,
+      "original_sha256": ["2ba95f9985c56a8517180fa2b8edcaf3a1410ea955dc98dc2b369fba0825a84a", "867b2a71b9885ea9500ca1620f317006534d8a8de430d76f3276bd5cadce4f51", "bf8a5fd47687484bda173382a5a3fcd136d6f0369d16f2c3d1c2374eee5cd312", "fe1580120e58126103bbd1eba33f96a5a3949ca1933048128e0005ddf97fd0ff"],
+      "cancelled_backup_absent": true,
+      "restore_target_would_replace_root": true,
+      "dialogs": {
+        "library.add": {"entry": "管理原目录 / 添加目录", "dialog_title": "选择文件夹", "owner_main": true, "owner_class": "Tauri Window", "main_enabled": false, "windows_hit": "Tauri Window", "normal_trusted_click": false, "direct_to_disabled": false, "actual_sidebar_toggled": false, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "system.backup": {"entry": "设置 / 存储与数据 / 备份索引", "dialog_title": "另存为", "owner_main": true, "owner_class": "Tauri Window", "main_enabled": false, "windows_hit": "Tauri Window", "normal_trusted_click": false, "direct_to_disabled": false, "actual_sidebar_toggled": false, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "system.restore": {"entry": "设置 / 存储与数据 / 从备份恢复 / 确认并继续", "dialog_title": "打开", "owner_main": true, "owner_class": "Tauri Window", "main_enabled": false, "windows_hit": "Tauri Window", "normal_trusted_click": false, "direct_to_disabled": false, "actual_sidebar_toggled": null, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "cache.select": {"entry": "设置 / 存储与数据 / 选择缓存位置", "dialog_title": "选择缓存存放位置（将在所选目录下创建独立隐藏缓存文件夹）", "owner_main": true, "owner_class": "Tauri Window", "main_enabled": false, "windows_hit": "Tauri Window", "normal_trusted_click": false, "direct_to_disabled": false, "actual_sidebar_toggled": null, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true},
+        "ai.environmentSelect": {"entry": "设置 / 本地 AI / 选择 AI 环境位置", "dialog_title": "选择 AI 环境存放位置（将在所选目录下创建独立隐藏文件夹）", "owner_main": true, "owner_class": "Tauri Window", "main_enabled": false, "windows_hit": "Tauri Window", "normal_trusted_click": false, "direct_to_disabled": false, "actual_sidebar_toggled": null, "cancel_button": [2, "取消"], "trusted_click_before_after": [true, true], "state_preserved": true}
+      }
+    }
+  }
+}

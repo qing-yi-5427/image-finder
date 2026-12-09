@@ -1,5 +1,6 @@
 import path from "node:path";
 import { existsSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 
 // Profile selection and storage protection match the Electron host. The catalog
 // service supplies the existing environment inspector, migrator and cleanup gate.
@@ -36,25 +37,35 @@ export async function openAiStorage(program, profile, catalog, preferenceFile, m
       }
     }
   }
-  let busy = false;
+  const maintaining = Symbol("AI environment maintenance");
+  let maintenance = null;
   return {
     check(method) {
-      if (!busy) return;
+      if (maintenance === null) return;
       if (method.startsWith("ai.") && !["ai.status", "ai.progress", "ai.environment"].includes(method))
         throw new Error("AI 环境正在维护，请稍后重试");
       if (method === "library.add" || method === "library.relocate") throw new Error("AI 环境正在维护，请稍后调整图库目录");
     },
-    async select(service, folder) {
-      busy = true;
+    beginSelection() {
+      this.check("ai.environmentSelect");
+      maintenance = randomUUID();
+      return maintenance;
+    },
+    async finishSelection(service, token, selectedFolder) {
+      if (typeof token !== "string" || token !== maintenance) throw new Error("AI 环境选择请求已失效");
+      // Consume the token before awaiting validation, disk access or migration.
+      maintenance = maintaining;
       try {
+        const folder = await selectedFolder();
+        if (folder === null) return null;
         const selected = await service.invoke("ai.configureHome", {directory: path.join(folder, ".image-finder-ai")});
         managed = process.env.IMAGE_FINDER_AI_HOME = selected.directory;
         warning = selected.warning;
         return selected;
-      } finally { busy = false; }
+      } finally { maintenance = null; }
     },
     async environment(service, clear) {
-      if (clear) busy = true;
+      if (clear) maintenance = maintaining;
       let prepared = false;
       try {
         const state = await service.invoke("ai.status", {});
@@ -68,7 +79,7 @@ export async function openAiStorage(program, profile, catalog, preferenceFile, m
         return await environment.clear(paths);
       } finally {
         try { if (prepared) await service.invoke("ai.finishCleanup", {}); }
-        finally { if (clear) busy = false; }
+        finally { if (clear) maintenance = null; }
       }
     },
   };

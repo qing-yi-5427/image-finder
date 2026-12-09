@@ -1,0 +1,114 @@
+{
+  "driver": "ai_picker_check.py",
+  "fixture": "Default managed AI home on a private Windows desktop, paused queues and a synthetic four-image catalog. The protocol check uses an independent empty catalog.",
+  "electron_0_2_28_window": {
+    "app_asar_sha256": "091574a6aa1690bd513ca13be1245bc29c3bc2f8cb063ff6a11dc47be6765548",
+    "result": {
+      "initialThreshold": 0.55,
+      "requestedThreshold": 0.49,
+      "thresholdAfterCancellation": 0.55,
+      "readCompletedWhileOpen": true,
+      "blockedWriteWhileOpen": true,
+      "secondPickerDeferred": false,
+      "cancelReturnedNull": true,
+      "configurationRestored": true
+    },
+    "host_sha256": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459"
+  },
+  "preview8_window": {
+    "host_sha256": "ec5b9877e5b735ca42d675e72ab9a347298f5674682018bde12c1203c0fd5e19",
+    "result": {
+      "initialThreshold": 0.55,
+      "requestedThreshold": 0.49,
+      "thresholdAfterCancellation": 0.49,
+      "readCompletedWhileOpen": false,
+      "blockedWriteWhileOpen": false,
+      "secondPickerDeferred": true,
+      "cancelReturnedNull": true,
+      "configurationRestored": true
+    },
+    "version": "0.2.28",
+    "installer_sha256": "af92e770a0aeb0c832455da5aa4bde9b028f082a0951bcce6d02cc0f3524a006",
+    "sidecar_sha256": "3407e47b10b2ab3f70b4324a101d4239b69cfac6b3a2ee7563243432749cb751",
+    "managed_ai_sha256": "cf2b5f246d00a60bcf01112ff16f38a4f863057a741b70f6842678c8275ad998"
+  },
+  "source_protocol": {
+    "runtime": "Extracted Preview 8 backend with the two candidate JavaScript files.",
+    "sidecar_sha256": "f38f645ff5f986331e3f73f1b90e82c36c5dec7ee35a2d46747f90f7793986f1",
+    "managed_ai_sha256": "205a4a3205e51221fce034e92405650826023b7e82c10448773da100acf92ea6",
+    "result": {
+      "concurrentReservationRejected": true,
+      "statusReadable": true,
+      "blockedWritePreservedThreshold": true,
+      "cachePreflightPreservedToken": true,
+      "staleCancelPreservedNewReservation": true,
+      "recoveries": [
+        "cancel",
+        "relative path",
+        "missing directory",
+        "migration failure"
+      ],
+      "duplicateCompletionRejected": true,
+      "migrationPersisted": true,
+      "foreignFilePreserved": true
+    }
+  },
+  "preview9_frozen_package": {
+    "version": "0.2.28",
+    "installer_sha256": "fbbeaf66d0019f0b66b6f728f2fb6dbd1d8829c62befe5ce061fc168d78d9d33",
+    "host_sha256": "2e369c0634f7b470018f78d84b06ff937417e2d6fa1dc27433a48ab1f01bec4e",
+    "node_sha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+    "sidecar_sha256": "f38f645ff5f986331e3f73f1b90e82c36c5dec7ee35a2d46747f90f7793986f1",
+    "managed_ai_sha256": "205a4a3205e51221fce034e92405650826023b7e82c10448773da100acf92ea6",
+    "window": {
+      "initialThreshold": 0.55,
+      "requestedThreshold": 0.49,
+      "thresholdAfterCancellation": 0.55,
+      "readCompletedWhileOpen": true,
+      "blockedWriteWhileOpen": true,
+      "secondPickerDeferred": false,
+      "cancelReturnedNull": true,
+      "configurationRestored": true
+    },
+    "protocol": {
+      "concurrentReservationRejected": true,
+      "statusReadable": true,
+      "blockedWritePreservedThreshold": true,
+      "cachePreflightPreservedToken": true,
+      "staleCancelPreservedNewReservation": true,
+      "recoveries": [
+        "cancel",
+        "relative path",
+        "missing directory",
+        "migration failure"
+      ],
+      "duplicateCompletionRejected": true,
+      "migrationPersisted": true,
+      "foreignFilePreserved": true
+    },
+    "storage": {
+      "select_and_migrate": {
+        "verifiedThumbnails": 4,
+        "managedAiMigrated": true
+      },
+      "reopen_and_clear": {
+        "preferencesReopened": true,
+        "unrelatedFilePreserved": true
+      }
+    }
+  },
+  "input_sha256": {
+    "ai_picker_check.py": "13a81b258ce0fbfa86c16f6eef9c6bb7beb400c78755d4105d931239545a535b",
+    "storage_check.py": "8e9b84af9378a19149b3287d5c87909b642592936673144c51663fbd6687b5c8",
+    "paired_run.py": "f842064f2f36525d7489a68db28873d5f351547d2ddef26471ef6b975743a5b0",
+    "paired_page.py": "6008c41664876547753da039ca60ccc033df369e030444a086975e4ea45f52f7",
+    "dialog_check.py": "8bcbb48f4091cd88963d9cc6402063c7e1c28ce749bff3aa4cd1b9b13821aebc",
+    "synthetic_seed_catalog": "ad470484c4fa5db4078a103ac6328d6147b296f4ea82df6bce13d55c94ff9cf0"
+  },
+  "coverage": {
+    "native_window": "The real folder picker was open when CDP invoked ai.status, ai.configure and a second ai.environmentSelect. Windows delivered the cancel command to the first picker. No physical input or active profile was used.",
+    "maintenance_release": "A matching cancel, invalid path, missing directory and failed migration release the reservation. An invalid or superseded token and a duplicate completion leave other work alone.",
+    "storage": "Normal native confirmation migrated the cache and a synthetic AI model to separate directories. A fresh child process reopened those selections. Clearing the new managed AI home preserved a user file and the original model.",
+    "native_error_scope": "Shell cancellation was exercised. Protocol errors and migration failure were injected independently. A Windows COM failure was not injected."
+  }
+}

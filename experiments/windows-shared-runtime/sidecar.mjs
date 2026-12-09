@@ -149,6 +149,11 @@ async function desktopRequest(method, payload) {
   return { power: powerSnapshot() };
 }
 
+function selectedDirectory(value) {
+  if (typeof value !== "string" || !path.isAbsolute(value)) throw new Error("Select a filesystem directory");
+  return realpath(value);
+}
+
 async function invoke(message) {
   if (message.kind === "fileAction" || message.kind === "fileReply") {
     fileBridge ??= import("./native-files.mjs").then(m => m.nativeFiles(service, moduleUrl));
@@ -163,16 +168,21 @@ async function invoke(message) {
     return service.invoke(method, payload);
   }
   if (message.kind === "dialog") {
+    if (message.method === "ai.environmentSelect") {
+      if (message.selected === undefined && message.selectionToken === undefined) {
+        validateInvocation(message.method, message.payload);
+        return aiStorage.beginSelection();
+      }
+      return aiStorage.finishSelection(service, message.selectionToken, () => {
+        validateInvocation(message.method, message.payload);
+        return message.selected === null ? null : selectedDirectory(message.selected);
+      });
+    }
     aiStorage.check(message.method);
-    if (message.method === "cache.select" || message.method === "ai.environmentSelect") {
+    if (message.method === "cache.select") {
       validateInvocation(message.method, message.payload);
       if (message.selected === undefined) return null;
-      if (typeof message.selected !== "string" || !path.isAbsolute(message.selected)) throw new Error("Select a filesystem directory");
-      const parent = await realpath(message.selected);
-      if (message.method === "ai.environmentSelect") {
-        aiStorage.check(message.method);
-        return aiStorage.select(service, parent);
-      }
+      const parent = await selectedDirectory(message.selected);
       return cacheGate.change(() => service.invoke("cache.configure", {directory: path.join(parent, ".image-finder-cache")}));
     }
     const fields = {
