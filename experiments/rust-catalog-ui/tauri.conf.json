@@ -1,0 +1,32 @@
+{
+  "productName": "Image Finder Native Slice",
+  "version": "0.2.28",
+  "identifier": "local.imagefinder.native-slice-probe",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Image Finder | Rust gallery probe",
+        "width": 900,
+        "height": 620
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' blob:; script-src 'self'; style-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["../../resources/branding/image-finder.ico"],
+    "useLocalToolsDir": true,
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}

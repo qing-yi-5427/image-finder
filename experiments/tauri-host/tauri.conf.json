@@ -1,0 +1,30 @@
+{
+  "productName": "Image Finder Tauri Probe",
+  "version": "0.2.28",
+  "identifier": "local.imagefinder.tauri-gallery-probe",
+  "build": {
+    "frontendDist": "artifacts/frontend"
+  },
+  "app": {
+    "windows": []
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "../../resources/branding/image-finder.ico"
+    ],
+    "useLocalToolsDir": true,
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "compression": "lzma"
+      }
+    }
+  }
+}

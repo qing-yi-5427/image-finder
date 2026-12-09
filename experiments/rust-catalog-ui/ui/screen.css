@@ -1,0 +1,28 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: #17191d;
+  color: #eee;
+  margin: 28px;
+}
+section {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+figure {
+  margin: 0;
+}
+img {
+  display: block;
+  width: 150px;
+  height: 110px;
+  object-fit: contain;
+  background: #272a30;
+}
+figcaption {
+  font-size: 12px;
+  margin-top: 8px;
+}
+h1 {
+  font-size: 21px;
+}

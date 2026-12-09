@@ -1,0 +1,18 @@
+[package]
+name = "image-finder-tauri-probe"
+version = "0.2.28"
+edition = "2021"
+
+[dependencies]
+tauri = { version = "=2.12.5", features = ["custom-protocol"] }
+serde_json = "1"
+mime_guess = "2"
+percent-encoding = "2"
+[build-dependencies]
+tauri-build = { version = "=2.7.4", features = [] }
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
