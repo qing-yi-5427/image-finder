@@ -1,6 +1,9 @@
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { createReadStream } from "node:fs";
+import {
+  closeSync, constants, copyFileSync, createReadStream, fstatSync, lstatSync,
+  mkdirSync, openSync, readSync, renameSync, unlinkSync, type Stats,
+} from "node:fs";
 import {
   copyFile,
   lstat,
@@ -193,5 +196,66 @@ export async function migrateAiHome(
         if (!(await readdir(dir)).length) await rmdir(dir);
       } catch {}
     throw error;
+  }
+}
+
+export const aiHelpers = [
+  "ai-install.mjs", "ai-download.mjs", "ai-manifest.json", "ai-worker.py",
+  "ai-export.py", "ai-verify.py", "ai-translation.py",
+] as const;
+
+function isSameEntry(fd: number, entry: Stats) {
+  const opened = fstatSync(fd);
+  return opened.isFile() && opened.dev === entry.dev && opened.ino === entry.ino && opened.size === entry.size;
+}
+
+function sameContents(source: string, target: string, input: Stats, output: Stats) {
+  if (input.size !== output.size) return false;
+  const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
+  const left = openSync(source, flags);
+  try {
+    if (!isSameEntry(left, input)) throw new Error(`捆绑的 AI 资源在同步期间发生变化：${source}`);
+    const right = openSync(target, flags);
+    try {
+      // A second profile may have already replaced the target. Never read a different entry.
+      if (!isSameEntry(right, output)) return false;
+      const expected = Buffer.allocUnsafe(Math.min(input.size, 64 * 1024));
+      const actual = Buffer.allocUnsafe(expected.length);
+      for (let offset = 0; offset < input.size;) {
+        const length = Math.min(expected.length, input.size - offset);
+        const n = readSync(left, expected, 0, length, offset);
+        if (!n || readSync(right, actual, 0, n, offset) !== n ||
+            expected.compare(actual, 0, n, 0, n) !== 0) return false;
+        offset += n;
+      }
+      return true;
+    } finally { closeSync(right); }
+  } finally { closeSync(left); }
+}
+
+// Also used by the synchronous LocalAi constructor when running from development scripts.
+export function syncAiHelpers(source: string, home: string, requireAll: boolean) {
+  if (!lstatSync(source).isDirectory()) throw new Error("AI 资源目录不能是文件或链接");
+  mkdirSync(home, { recursive: true });
+  if (!lstatSync(home).isDirectory()) throw new Error("AI 环境目录不能是文件或链接");
+  if (path.resolve(source) === path.resolve(home)) return;
+  for (const name of aiHelpers) {
+    const from = path.join(source, name), to = path.join(home, name);
+    const input = lstatSync(from, { throwIfNoEntry: false });
+    if (!input && !requireAll) continue;
+    if (!input?.isFile()) throw new Error(`捆绑的 AI 辅助文件不可用：${name}`);
+    const output = lstatSync(to, { throwIfNoEntry: false });
+    if (output && !output.isFile()) throw new Error(`AI 辅助文件不能是目录或链接：${name}`);
+    if (output && sameContents(from, to, input, output)) continue;
+    // Publish complete helpers, including when another profile starts with the same home.
+    const temp = path.join(home, `.${name}.${randomUUID()}.tmp`);
+    copyFileSync(from, temp, constants.COPYFILE_EXCL);
+    try { renameSync(temp, to); }
+    catch (error) {
+      unlinkSync(temp);
+      // Windows can reject a colliding rename even when the other profile just published our bytes.
+      const current = lstatSync(to, { throwIfNoEntry: false });
+      if (!current?.isFile() || !sameContents(from, to, input, current)) throw error;
+    }
   }
 }

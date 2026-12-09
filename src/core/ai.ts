@@ -1,5 +1,5 @@
 import { DatabaseReadCache } from "./database-read-cache.js";
-import {migrateAiHome} from "./ai-home.js";
+import { migrateAiHome, syncAiHelpers } from "./ai-home.js";
 import {
   WD_AUTO_MODEL_ID,
   WD_AUTO_MODEL_VERSION,
@@ -261,22 +261,7 @@ export class LocalAi {
       process.env.IMAGE_FINDER_AI_SCRIPTS ?? path.join(repository, "scripts");
     try {
       if (!this.homeUnavailable&&existsSync(scripts)) {
-        mkdirSync(this.home, { recursive: true });
-        for (const name of [
-          "ai-worker.py",
-          "ai-export.py",
-          "ai-verify.py",
-          "ai-translation.py",
-          "ai-install.mjs",
-          "ai-download.mjs",
-          "ai-manifest.json",
-        ])
-          if (
-            existsSync(path.join(scripts, name)) &&
-            path.resolve(path.join(scripts, name)) !==
-              path.resolve(path.join(this.home, name))
-          )
-            copyFileSync(path.join(scripts, name), path.join(this.home, name));
+        syncAiHelpers(scripts, this.home, false);
       }
     } catch {
       /* Optional model runtime must not block catalog startup. */

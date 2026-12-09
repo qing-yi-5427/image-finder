@@ -1,0 +1,74 @@
+{
+  "runs": {
+    "Preview6": {
+      "ranking": "f4acaba53a2fb6ed4530dcc97c52a17f4b5e3259aaf69e5e2fc400a0e6e6813c",
+      "tags": "8b0b9896bbbba9297082ed4d79d82c8f843b772d7c60a491f2a309478178e520",
+      "candidateCount": 45,
+      "seconds": {
+        "wd": 7.1,
+        "semantic": 1.78,
+        "firstTextSearch": 4.49
+      },
+      "rankedImages": 4,
+      "closed_ms": 14187.057,
+      "vectors": "ed5fc0fcbfafbac207424b531c2007f34eaef0fb08980caa220c55c9749492e9",
+      "storedCandidates": "099b751a84cbc8f5e545aa43c50ab75c27efd2808c0711714f03238e0ce5db1a",
+      "storedCandidateCount": 648
+    },
+    "candidate": {
+      "ranking": "f4acaba53a2fb6ed4530dcc97c52a17f4b5e3259aaf69e5e2fc400a0e6e6813c",
+      "tags": "8b0b9896bbbba9297082ed4d79d82c8f843b772d7c60a491f2a309478178e520",
+      "candidateCount": 45,
+      "seconds": {
+        "wd": 6.33,
+        "semantic": 1.52,
+        "firstTextSearch": 2.54
+      },
+      "rankedImages": 4,
+      "closed_ms": 11208.429,
+      "vectors": "ed5fc0fcbfafbac207424b531c2007f34eaef0fb08980caa220c55c9749492e9",
+      "storedCandidates": "099b751a84cbc8f5e545aa43c50ab75c27efd2808c0711714f03238e0ce5db1a",
+      "storedCandidateCount": 648
+    }
+  },
+  "sameForAllSevenResults": true,
+  "matchesHistoricalOfflineResult": {
+    "ranking": true,
+    "tags": true,
+    "candidateCount": true,
+    "rankedImages": true,
+    "vectors": true,
+    "storedCandidates": true,
+    "storedCandidateCount": true
+  },
+  "privateModelSha256": {
+    "wd": "9e768793060c7939b277ccb382783e8670e8a042d29d77aa736be0c8cc898bfc",
+    "semanticImage": "d91ad6b6dbb227f5b8f704c063b959460b1fafe22de5c7e89a1074886a7b3936",
+    "semanticText": "499ee8b06a88672197bc22a761b099a84072a7807ff015b41ba48979f700375c"
+  },
+  "privateModelsUnchangedAfterBothRuns": true,
+  "executionProvidersVerified": [
+    "CPUExecutionProvider"
+  ],
+  "fixture": "Copy of three ONNX models and Python from repository AI build resources, four synthetic PNGs, separate private Tauri profiles and catalogs, no external downloads.",
+  "candidateSha256": "EA34FED933C9FBD029A25E0FAA63E93007F78504993C237DA206C3E8582DF816",
+  "preview6Sha256": "DE0AB99B1BF856581EAA9E838840EC6FC373E8324D9AB7308F890A46F6D159B4",
+  "harness": "experiments/tauri-host/ai_inference_check.py (exercise_models, verify_saved, copy_runtime); both windows used Tauri mode and private WebView2 profiles.",
+  "modelOutputs": "Four WD tagging jobs and four semantic image jobs per release, a Chinese semantic text query, ranking and paging; all candidate score rows and all 512-dimensional image vectors compared.",
+  "timingScope": "Single sequential functional run per version, concurrent with other acceptance checks. Durations are not a performance benchmark.",
+  "storageMigration": {
+    "harness": "experiments/tauri-host/storage_check.py",
+    "steps": [
+      {
+        "verifiedThumbnails": 4,
+        "managedAiMigrated": true,
+        "closed_ms": 1412.058
+      },
+      {
+        "preferencesReopened": true,
+        "unrelatedFilePreserved": true,
+        "closed_ms": 510.322
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "runtime": {
+    "node": "v24.18.0",
+    "modules": "137",
+    "icu": "77.1",
+    "sqlite": "3.53.2",
+    "sharp": "0.35.5",
+    "betterSqlite3": "12.11.1"
+  },
+  "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+  "compiledTestFiles": 45,
+  "totals": {
+    "tests": 290,
+    "pass": 290,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "runnerExit": 0,
+  "inputHashes": {
+    "dist/src": {
+      "files": 118,
+      "treeSha256": "5193022bbfa5e7ca7dd89cf995e7c6ae5576d0c7dc60d961a7273abb94ece9dd"
+    },
+    "dist/tests": {
+      "files": 90,
+      "treeSha256": "645abed088abdfd136a3cb15aa35a5aa16247cdb08eda8fe2c7424dd33c3ee20"
+    },
+    "tests": {
+      "files": 45,
+      "treeSha256": "1a1dbd450ccbd8b76c96d2890d15b07a46c4b25c920a471f0570dd398f18e0f5"
+    },
+    "src": {
+      "files": 59,
+      "treeSha256": "ed6502ac8ce87f92128582901b76596c1548503d9c92aeb38d68360d6a83e115"
+    },
+    "node_modules": {
+      "files": 278,
+      "treeSha256": "9dc72daf164b8b684ef4ec9fc74c42950a35b38c2712960381d7d7df9520f70e"
+    }
+  },
+  "compiledMatchesWorkspace": true,
+  "tapSha256": "097ca15c560bfae15002a04f1d7a4bacf04c83de4b819395d0f1a474a37dc7c5",
+  "elapsedSeconds": 27.7,
+  "sha256Installer": "EA34FED933C9FBD029A25E0FAA63E93007F78504993C237DA206C3E8582DF816",
+  "sourceRebuild": {
+    "tscVersion": "5.9.3",
+    "backendFilesIdenticalIncludingMaps": 118,
+    "testFilesIdenticalIncludingMaps": 90
+  },
+  "previousPassingTestNamesRetained": 287,
+  "additionalPassingTests": [
+    "host bootstrap copies missing assets, reuses healthy files and repairs same-size helper corruption",
+    "two profiles populate one AI home concurrently without changing user files or leaving temporary helpers",
+    "service construction reuses and repairs development helpers while respecting absent scripts and disabled bootstrap"
+  ],
+  "testCommand": "Extracted backend/node.exe --test --test-concurrency=1 --test-reporter=tap <all dist/tests/*.test.js> using copied application scripts and isolated app, profile and catalog directories.",
+  "treeDigestMethod": "SHA-256 of compact UTF-8 JSON mapping sorted slash-separated relative file names to lowercase content SHA-256.",
+  "frozenTestFileSha256": "b9d852a10ab0b74b968f91478806298c27a5850f31867a0ee9173155670263f1"
+}

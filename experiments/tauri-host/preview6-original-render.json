@@ -1,0 +1,22 @@
+{
+  "method": "One private Windows desktop and fresh profile per host. Real gallery cards and viewer. CDP compositor PNG crops at 1184x761 CSS px, scale 1. Sampled at quarter positions in TL, TR, BL, BR order. Animation samples use center 16x16 PNGs for 7.2 seconds. OS-level presentation and monitor refresh were not measured.",
+  "executable_sha256": {"electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459", "tauri": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71"},
+  "installer_sha256": {"electron": "d4a2bb79f3448fccae8b4b2d1f7b67d6a5dbe7def3575b88ab6aa3a4db8704fd", "tauri": "de0ab99b1bf856581eaa9e838840ec6fc373e8324d9ab7308f890a46f6d159b4"},
+  "input_sha256": {"exif-6.jpg": "7901cf123e50bb7e738218580381daf7aa4849b2def1394b865e88ff67faebd5", "exif-8.jpg": "464771a9695311b3cdbf6d5118d2623d073479728327993e19dff224b28a8223", "two-pages.tiff": "db77dbcf6458084efa081c52bfadae773a5715631fd662ed3ba4cc301de11a22", "unequal.gif": "031e4205039aef0a82cd3272ea3cb0c704afe7b1d2e687e362f64c93ef703de5"},
+  "raw_size": [192, 120],
+  "gif_input_frame_ms": {"red": 500, "blue": 1200},
+  "orientation": {
+    "exif-6.jpg": {"expected": ["blue", "red", "gold", "green"], "electron": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[45, 85, 219], [231, 35, 55], [240, 200, 40], [36, 190, 76]], "thumbnail_size": [119, 193], "thumbnail_rgb": [[45, 85, 220], [231, 34, 55], [240, 199, 40], [36, 191, 77]]}, "tauri": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[45, 85, 219], [231, 35, 55], [240, 200, 40], [36, 190, 76]], "thumbnail_size": [120, 195], "thumbnail_rgb": [[45, 85, 220], [231, 34, 55], [240, 199, 40], [36, 191, 77]]}, "original_pixel_difference": {"same_size": true, "pixels": 23040, "equal_pixels": 22656, "changed_x": [0, 60], "max_flat_interior_channel_difference": 0, "max_channel_difference": 69}},
+    "exif-8.jpg": {"expected": ["green", "gold", "red", "blue"], "electron": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[36, 190, 76], [240, 200, 40], [231, 35, 55], [45, 85, 219]], "thumbnail_size": [119, 193], "thumbnail_rgb": [[36, 191, 77], [240, 199, 40], [231, 34, 55], [45, 85, 220]]}, "tauri": {"original_status": "rendered", "original_size": [120, 192], "original_rgb": [[36, 190, 76], [240, 200, 40], [231, 35, 55], [45, 85, 219]], "thumbnail_size": [120, 194], "thumbnail_rgb": [[36, 191, 77], [240, 199, 40], [231, 34, 55], [45, 85, 220]]}, "original_pixel_difference": {"same_size": true, "pixels": 23040, "equal_pixels": 22656, "changed_x": [0, 60], "max_flat_interior_channel_difference": 0, "max_channel_difference": 68}}
+  },
+  "animation": {
+    "electron": {"status": "rendered", "thumbnail_quadrants": ["red", "red", "red", "red"], "samples": 143, "colors_in_sequence": ["red", "blue", "red", "blue", "red", "blue", "red", "blue", "red"], "fully_bracketed_dwell_ms": [["blue", 1148, 1298], ["red", 440, 582], ["blue", 1119, 1259], ["red", 434, 589], ["blue", 1113, 1259], ["red", 428, 558], ["blue", 1150, 1287]], "median_midpoint_ms": {"red": 511, "blue": 1204}, "largest_capture_ms": 30, "pixel_examples": {"blue": [45, 85, 220], "red": [230, 35, 55]}},
+    "tauri": {"status": "rendered", "thumbnail_quadrants": ["red", "red", "red", "red"], "samples": 146, "colors_in_sequence": ["red", "blue", "red", "blue", "red", "blue", "red", "blue", "red"], "fully_bracketed_dwell_ms": [["blue", 1136, 1292], ["red", 412, 567], ["blue", 1169, 1321], ["red", 400, 543], ["blue", 1124, 1268], ["red", 425, 570], ["blue", 1128, 1278]], "median_midpoint_ms": {"red": 489, "blue": 1208}, "largest_capture_ms": 35, "pixel_examples": {"blue": [45, 85, 220], "red": [230, 35, 55]}}
+  },
+  "multipage_tiff": {
+    "electron": {"original_status": "placeholder", "thumbnail_quadrants": ["red", "green", "blue", "gold"], "message": "预览暂时不可用\n点击重试预览", "retry_title": "点击重试预览", "retry_status": "placeholder", "retry_message": "预览暂时不可用\n点击重试预览", "retry_identical_pixels": true},
+    "tauri": {"original_status": "placeholder", "thumbnail_quadrants": ["red", "green", "blue", "gold"], "message": "预览暂时不可用\n点击重试预览", "retry_title": "点击重试预览", "retry_status": "placeholder", "retry_message": "预览暂时不可用\n点击重试预览", "retry_identical_pixels": true}
+  },
+  "issues": [],
+  "webview2_version": "158.0.4370.61"
+}

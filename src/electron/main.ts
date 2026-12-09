@@ -1,7 +1,7 @@
 import { copyImageToClipboard } from "./image-clipboard.js";
 import { AppTray, trayIconPath } from "./tray.js";
 import { NativeFileDrag } from "./file-drag.js";
-import { AiEnvironment, markManagedAiHome, isOwnedAiHome } from "./ai-environment.js";
+import { AiEnvironment, markManagedAiHome, isOwnedAiHome, syncBundledAiResources } from "./ai-environment.js";
 import { readAiHomePreferences } from "./ai-preferences.js";
 import { readCachePreferences } from "./cache-preferences.js";
 import { CacheOperationGate } from "./cache-gate.js";
@@ -24,7 +24,6 @@ import {
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, resolve } from "node:path";
 import { existsSync } from "node:fs";
-import { cp } from "node:fs/promises";
 import { mkdtemp, writeFile, realpath, mkdir, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { validateInvocation, boundSourceUrl } from "../bridge.js";
@@ -120,11 +119,7 @@ void app.whenReady().then(async () => {
     const aiHome = aiHomePreference.directory ?? (offline ? bundled : defaultManagedAiHome);
     if (aiHome !== bundled && process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED !== "1") {
       try {
-        await mkdir(aiHome, { recursive: true });
-        await cp(bundled, aiHome, { recursive: true, force: false });
-        // Refresh bundled helpers on application upgrades; preserve downloaded models.
-        for (const name of ["ai-install.mjs", "ai-download.mjs", "ai-manifest.json", "ai-worker.py", "ai-export.py", "ai-verify.py", "ai-translation.py"])
-          await cp(join(bundled, name), join(aiHome, name), { force: true });
+        await syncBundledAiResources(bundled, aiHome);
         if (!aiHomePreference.directory) await markManagedAiHome(aiHome, defaultManagedAiHome);
       } catch {
         process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED = "1";

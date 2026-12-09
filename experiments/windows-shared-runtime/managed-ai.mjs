@@ -1,11 +1,10 @@
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { cp, mkdir } from "node:fs/promises";
 
 // Profile selection and storage protection match the Electron host. The catalog
 // service supplies the existing environment inspector, migrator and cleanup gate.
 export async function openAiStorage(program, profile, catalog, preferenceFile, moduleUrl) {
-  const { AiEnvironment, isOwnedAiHome, markManagedAiHome } = await import(moduleUrl("electron/ai-environment.js"));
+  const { AiEnvironment, isOwnedAiHome, markManagedAiHome, syncBundledAiResources } = await import(moduleUrl("electron/ai-environment.js"));
   const { readAiHomePreferences } = await import(moduleUrl("electron/ai-preferences.js"));
   const preferences = await readAiHomePreferences(preferenceFile);
   const defaultHome = path.join(profile, "ai-runtime");
@@ -29,12 +28,7 @@ export async function openAiStorage(program, profile, catalog, preferenceFile, m
     }
     if (home !== bundled && process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED !== "1") {
       try {
-        await mkdir(home, {recursive: true});
-        await cp(bundled, home, {recursive: true, force: false});
-        for (const name of ["ai-install.mjs", "ai-download.mjs", "ai-manifest.json", "ai-worker.py",
-          "ai-export.py", "ai-verify.py", "ai-translation.py"]) {
-          await cp(path.join(bundled, name), path.join(home, name));
-        }
+        await syncBundledAiResources(bundled, home);
         if (!preferences.directory) await markManagedAiHome(home, defaultHome);
       } catch {
         process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED = "1";

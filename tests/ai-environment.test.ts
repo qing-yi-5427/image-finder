@@ -2,8 +2,123 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { mkdtemp, mkdir, readFile, writeFile, symlink, access } from "node:fs/promises";
-import { AiEnvironment, markManagedAiHome, isOwnedAiHome } from "../src/electron/ai-environment.js";
+import { access, link, mkdtemp, mkdir, readdir, readFile, rm, stat, symlink, unlink, utimes, writeFile } from "node:fs/promises";
+import { once } from "node:events";
+import { Worker } from "node:worker_threads";
+import { AiEnvironment, markManagedAiHome, isOwnedAiHome, syncBundledAiResources } from "../src/electron/ai-environment.js";
+import { aiHelpers } from "../src/core/ai-home.js";
+
+test("host bootstrap copies missing assets, reuses healthy files and repairs same-size helper corruption", async t => {
+  const base = await mkdtemp(path.join(tmpdir(), "finder-ai-assets-"));
+  t.after(() => rm(base, { recursive: true, force: true }));
+  const bundled = path.join(base, "bundle"), home = path.join(base, "profile");
+  await mkdir(path.join(bundled, "models", "example"), { recursive: true });
+  const model = path.join("models", "example", "custom.onnx");
+  await writeFile(path.join(bundled, model), "bundled model");
+  for (const name of aiHelpers) await writeFile(path.join(bundled, name), name);
+  await syncBundledAiResources(bundled, home);
+  assert.equal(await readFile(path.join(home, model), "utf8"), "bundled model");
+  const old = new Date("2005-01-02T03:04:05Z");
+  for (const name of aiHelpers) {
+    assert.equal(await readFile(path.join(home, name), "utf8"), name);
+    await utimes(path.join(home, name), old, old);
+  }
+  await writeFile(path.join(home, model), "user model");
+  await utimes(path.join(home, model), old, old);
+  await writeFile(path.join(bundled, "models", "example", "added.txt"), "new model notes");
+  await syncBundledAiResources(bundled, home);
+  for (const name of aiHelpers) assert.equal((await stat(path.join(home, name))).mtimeMs, +old);
+  assert.equal(await readFile(path.join(home, model), "utf8"), "user model");
+  assert.equal((await stat(path.join(home, model))).mtimeMs, +old);
+  assert.equal(await readFile(path.join(home, "models", "example", "added.txt"), "utf8"), "new model notes");
+
+  const name = aiHelpers[0], helper = path.join(home, name), outside = path.join(base, "outside");
+  await unlink(helper);
+  await mkdir(outside);
+  await symlink(outside, helper, process.platform === "win32" ? "junction" : "dir");
+  await assert.rejects(syncBundledAiResources(bundled, home), /目录或链接/);
+  await unlink(helper);
+  const linked = path.join(outside, "original");
+  const corrupt = "?".repeat(name.length);
+  await writeFile(linked, corrupt);
+  await link(linked, helper);
+  for (const file of [path.join(bundled, name), helper]) await utimes(file, old, old);
+  await syncBundledAiResources(bundled, home);
+  assert.equal(await readFile(helper, "utf8"), name);
+  assert.equal(await readFile(linked, "utf8"), corrupt);
+});
+
+test("two profiles populate one AI home concurrently without changing user files or leaving temporary helpers", async t => {
+  const base = await mkdtemp(path.join(tmpdir(), "finder-ai-shared-"));
+  t.after(() => rm(base, { recursive: true, force: true }));
+  const bundled = path.join(base, "bundled"), home = path.join(base, "home");
+  await mkdir(path.join(bundled, "licenses"), { recursive: true });
+  await mkdir(home);
+  for (const name of aiHelpers) await writeFile(path.join(bundled, name), name);
+  await writeFile(path.join(home, aiHelpers[0]), "outdated");
+  await writeFile(path.join(bundled, "dictionary"), "bundled");
+  await writeFile(path.join(home, "dictionary"), "custom");
+  for (const name of aiHelpers) await writeFile(path.join(bundled, "licenses", name), "notice");
+  const module = new URL("../src/electron/ai-environment.js", import.meta.url).href;
+  const code = `const { parentPort, workerData } = require("node:worker_threads");
+    import(workerData.module).then(({ syncBundledAiResources }) => {
+      parentPort.once("message", async () => {
+        await syncBundledAiResources(workerData.bundled, workerData.home);
+        parentPort.close();
+      });
+      parentPort.postMessage("ready");
+    });`;
+  const workers = [1, 2].map(() => new Worker(code, { eval: true, workerData: { bundled, home, module } }));
+  try {
+    await Promise.all(workers.map(worker => once(worker, "message")));
+    const exits = workers.map(worker => once(worker, "exit"));
+    for (const worker of workers) worker.postMessage("start");
+    assert.deepEqual(await Promise.all(exits), [[0], [0]]);
+  } finally {
+    await Promise.all(workers.map(worker => worker.terminate()));
+  }
+  assert.equal(await readFile(path.join(home, "dictionary"), "utf8"), "custom");
+  for (const name of aiHelpers) {
+    assert.equal(await readFile(path.join(home, name), "utf8"), name);
+    assert.equal(await readFile(path.join(home, "licenses", name), "utf8"), "notice");
+  }
+  assert.ok(!(await readdir(home, { recursive: true })).some(name => name.endsWith(".tmp")));
+});
+
+test("service construction reuses and repairs development helpers while respecting absent scripts and disabled bootstrap", async t => {
+  const { Catalog } = await import("../src/core/catalog.js");
+  const { LocalAi } = await import("../src/core/ai.js");
+  const base = await mkdtemp(path.join(tmpdir(), "finder-ai-scripts-"));
+  const scripts = path.join(base, "scripts"), home = path.join(base, "home");
+  const catalog = new Catalog(path.join(base, "catalog"));
+  t.after(async () => { catalog.close(); await rm(base, { recursive: true, force: true }); });
+  for (const key of ["IMAGE_FINDER_AI_SCRIPTS", "IMAGE_FINDER_AI_BOOTSTRAP_DISABLED"]) {
+    const previous = process.env[key];
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+  }
+  process.env.IMAGE_FINDER_AI_SCRIPTS = scripts;
+  delete process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED;
+  await mkdir(scripts);
+  const name = "ai-worker.py", helper = path.join(home, name), input = path.join(scripts, name);
+  await writeFile(input, "good");
+  const start = async () => { const ai = new LocalAi(catalog, { home }); await ai.close(); };
+  await start();
+  assert.equal(await readFile(helper, "utf8"), "good");
+  const old = new Date("2005-01-02T03:04:05Z");
+  await utimes(helper, old, old);
+  await writeFile(path.join(home, "ai-verify.py"), "external");
+  await start();
+  assert.equal((await stat(helper)).mtimeMs, +old);
+  assert.equal(await readFile(path.join(home, "ai-verify.py"), "utf8"), "external");
+  await writeFile(helper, "oops");
+  for (const file of [helper, input]) await utimes(file, old, old);
+  process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED = "1";
+  await start();
+  assert.equal(await readFile(helper, "utf8"), "oops");
+  delete process.env.IMAGE_FINDER_AI_BOOTSTRAP_DISABLED;
+  await start();
+  assert.equal(await readFile(helper, "utf8"), "good");
+});
 
 async function fixture() {
   const base = await mkdtemp(path.join(tmpdir(), "image-finder-environment-"));

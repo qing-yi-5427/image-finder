@@ -1,5 +1,7 @@
 import path from "node:path";
-import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { copyFile, lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { aiHelpers, syncAiHelpers } from "../core/ai-home.js";
 
 const ownership = '{"appId":"local.imagefinder.app","schema":1}\n';
 const marker = ".image-finder-managed.json";
@@ -25,6 +27,37 @@ async function size(file: string): Promise<number> {
   if (!entry.isDirectory()) return entry.size;
   const sizes = await Promise.all((await readdir(file)).map((name) => size(path.join(file, name))));
   return sizes.reduce((sum, bytes) => sum + bytes, 0);
+}
+
+export async function syncBundledAiResources(bundled: string, home: string) {
+  syncAiHelpers(bundled, home, true);
+  const helpers = new Set<string>(aiHelpers);
+  const key = (name: string) => process.platform === "win32" ? name.toLowerCase() : name;
+  async function fillMissing(source: string, target: string) {
+    for (const entry of await readdir(source, { withFileTypes: true })) {
+      if (source === bundled && helpers.has(key(entry.name))) continue;
+      const from = path.join(source, entry.name), to = path.join(target, entry.name);
+      let output = await info(to);
+      if (entry.isDirectory()) {
+        if (!output) {
+          await mkdir(to, { recursive: true });
+          output = await lstat(to);
+        }
+        if (!output.isDirectory()) throw new Error(`AI 资源含链接或类型冲突：${entry.name}`);
+        await fillMissing(from, to);
+      } else if (entry.isFile()) {
+        if (!output) {
+          try { await copyFile(from, to, constants.COPYFILE_EXCL); continue; }
+          catch (error: any) { if (error.code !== "EEXIST") throw error; }
+          output = await lstat(to);
+        }
+        if (!output.isFile()) throw new Error(`AI 资源含链接或类型冲突：${entry.name}`);
+      } else {
+        throw new Error(`AI 资源含链接或类型冲突：${entry.name}`);
+      }
+    }
+  }
+  await fillMissing(bundled, home);
 }
 
 /** Only the dedicated application profile directory can be marked as managed. */

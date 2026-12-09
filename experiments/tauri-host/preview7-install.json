@@ -1,0 +1,216 @@
+{
+  "installerBytes": 28181778,
+  "sha256": "EA34FED933C9FBD029A25E0FAA63E93007F78504993C237DA206C3E8582DF816",
+  "preview6Sha256": "DE0AB99B1BF856581EAA9E838840EC6FC373E8324D9AB7308F890A46F6D159B4",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview7",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100145787,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100230715,
+        "fileAllocationBytes": 101069816,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview6ToPreview7AndBack": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview6",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100137542,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100222470,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview7",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100145787,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100230715,
+        "fileAllocationBytes": 101069816,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      },
+      {
+        "stage": "rollback",
+        "app": "Preview6",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100137542,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100222470,
+        "fileAllocationBytes": 101065720,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Installed Preview6 starred an initially unstarred item, enabled power protection and switched the renderer to light. Preview7 preserved all gallery IDs and settings and changed the rating. Reinstalling Preview6 read the same IDs, settings and new rating.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "distributionChanges": {
+    "comparison": "SHA-256 of all program files in independent extractions of delivered Preview6 and frozen candidate (installer plugins excluded).",
+    "preview6ProgramFiles": 442,
+    "preview7ProgramFiles": 442,
+    "byteIdenticalProgramFiles": 433,
+    "rustHostSha256": "b33c088ad05fdaf7857207f9d06ef0f988f0f6a2ba4c1a83538f91a912259b71",
+    "addedFiles": [],
+    "changed": [
+      {
+        "path": "backend/dist/src/core/ai-home.js",
+        "preview6Sha256": "1d6c035b0a3952543b595d937054db2ae747eb66685f24e58d3fcc46a02a806a",
+        "preview7Sha256": "03558e59b424233e1c0d5caa93120eef4eb456b7cd04119a949f5f22b5d65b39"
+      },
+      {
+        "path": "backend/dist/src/core/ai-home.js.map",
+        "preview6Sha256": "b50d300c40cb74c572e22f033f7c3df47a6e81617ff4047de1e35839bcd6cf4f",
+        "preview7Sha256": "7bbe1266c93a8b101d30c2a80e46756d97e1f2248aa597aafc3725d550535c6d"
+      },
+      {
+        "path": "backend/dist/src/core/ai.js",
+        "preview6Sha256": "dfee8d76b78ca63b37fb4ca863b460bc30be74c7af100dc0e5b1cff00c303be7",
+        "preview7Sha256": "e5943e455f05c8d2435db556456feab46c4a4849f87323ca59a983d5ad4128f2"
+      },
+      {
+        "path": "backend/dist/src/core/ai.js.map",
+        "preview6Sha256": "31f182b67b69faf4fa4110de795fffa03ac108eab6097745017a9c7ae3cd9e06",
+        "preview7Sha256": "63f7ae4f949fb8e79a04b8d52c6db6bf3499ee5de0a6bf531b3cff15ae1d6941"
+      },
+      {
+        "path": "backend/dist/src/electron/ai-environment.js",
+        "preview6Sha256": "24aeaebb37b00d1242781bd80e92b3c79fdb17368e6379abc8ed1edc094f8ff4",
+        "preview7Sha256": "97c8f1a605ebac2ef313b7f72bb5cf0e319b378e064bdc0e7d2cae855934a3d4"
+      },
+      {
+        "path": "backend/dist/src/electron/ai-environment.js.map",
+        "preview6Sha256": "6149c46c07bec3c06a275faa302b0001ab2327f2e5d6dd7881a09bc365d7d920",
+        "preview7Sha256": "5f9e3efc6a41dd531040ca0e5277039f2e80846f4133dc2f7c100766a8ea3532"
+      },
+      {
+        "path": "backend/dist/src/electron/main.js",
+        "preview6Sha256": "5949d28c175a9230e081fba90575a2382c86d84eca2f0f6d61daf451efae22d9",
+        "preview7Sha256": "90589d3287bd18c12170dcd19540f9e240b89d8591da43a49dacb2339f337cb6"
+      },
+      {
+        "path": "backend/dist/src/electron/main.js.map",
+        "preview6Sha256": "0d71c1c0936dd5c40c000da46db89048fb06a388fec9af2d9b8e8b57618605ae",
+        "preview7Sha256": "2cb55acad804ada6c1118e4c3ae216666fd40e5f96c01ac6c2fab1ff442dfe95"
+      },
+      {
+        "path": "backend/managed-ai.mjs",
+        "preview6Sha256": "7280e6149fd952136b6fb2b6e34b4a19f36fab1d9fe0deedf8d73b742083649b",
+        "preview7Sha256": "cf2b5f246d00a60bcf01112ff16f38a4f863057a741b70f6842678c8275ad998"
+      }
+    ]
+  },
+  "rejectedIntermediate": {
+    "rejectedInstallerSha256": "4240C4F83533B0F30868E89C37586C5F547D736A8B5C9622C0C196E5E658D380",
+    "stages": [
+      {
+        "stage": "fresh",
+        "exit": 0,
+        "registrationCorrect": true
+      },
+      {
+        "stage": "previous",
+        "exit": 0,
+        "registrationCorrect": true
+      },
+      {
+        "stage": "upgrade",
+        "exit": 0,
+        "registrationCorrect": true
+      },
+      {
+        "stage": "rollback",
+        "exit": 0,
+        "registrationCorrect": true
+      }
+    ],
+    "failedAssertion": "P6 rollback installed manifest had both additional P7 files. They remained after the P6 uninstaller completed.",
+    "uninstallRegistrationAbsent": true,
+    "filesAfterUninstall": [
+      {
+        "path": "backend\\dist\\src\\core\\ai-resources.js",
+        "bytes": 3639,
+        "sha256": "8E3C131D56B5AF27021E46C712E227BC348CF7B7D93640D8E8B44799BC6C5030"
+      },
+      {
+        "path": "backend\\dist\\src\\core\\ai-resources.js.map",
+        "bytes": 3597,
+        "sha256": "8E102CE14ECA2CF98D7F512B71AE9898F4812CD94DD14CAC3B53059413DD487A"
+      }
+    ],
+    "backendTestsPassed": 290,
+    "privateResidueRecycled": true
+  },
+  "stages": [
+    {
+      "stage": "fresh",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "previous",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "upgrade",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "rollback",
+      "exit": 0,
+      "registrationCorrect": true
+    }
+  ]
+}
