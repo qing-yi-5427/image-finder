@@ -187,10 +187,10 @@ for (const m of [
   "jobs.list",
   "jobs.pause",
   "jobs.resume",
-  "system.stats",
   "system.clearCache",
 ])
   route(m);
+route("system.stats", { favoriteSnapshot: bool }, []);
 route(
   "tags.list",
   {
@@ -222,6 +222,7 @@ route(
 route(
   "files.query",
   {
+    favoriteSnapshot: bool,
     semantic: shape({ query: str }, ["query"]),
     filter,
     offset: integer,
@@ -263,6 +264,7 @@ const organizationTag = shape(
 route(
   "organization.apply",
   {
+    favoriteSnapshot: bool,
     fileIds: (v) => ids(v) && v.length > 0,
     collection: shape({ collectionId: str, mode: one(["add", "remove"]) }, [
       "collectionId",
@@ -282,7 +284,7 @@ route(
   },
   ["fileIds"],
 );
-route("organization.undo", { undoId: str });
+route("organization.undo", { undoId: str, favoriteSnapshot: bool }, ["undoId"]);
 route("files.favorite", { fileIds: ids, favorite: bool });
 route("files.rate", { fileIds: ids, rating: (v) => integer(v) && v <= 5 });
 route("files.confirmCandidate", {

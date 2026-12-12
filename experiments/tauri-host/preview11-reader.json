@@ -1,0 +1,879 @@
+{
+  "method": [
+    "Capture from a paused private catalog with 30,000 records. Extra uses 500 long Unicode paths. Mixed replays detail, 120, detail, 500, detail, 120, detail.",
+    "Compare BufRead::lines with the current host read_service_line. Both deserialize ServiceReply and transfer its raw result to a String. Eight alternating pairs after one warmup.",
+    "Memory replays a byte slice. Pipe uses an anonymous Windows pipe with a separate writer thread. Excludes catalog execution, channel delivery and WebView rendering.",
+    "Times and Windows QueryThreadCycleTime are per-line medians. Each pairs row contains batch totals [before ns, before reader cycles, after ns, after reader cycles].",
+    "Separate allocation batches count allocations, zeroed allocations and reallocations at their full requested sizes. Response counts cover 16 memory replays. Request counts cover one envelope construction, with byte equality checked after serializing both."
+  ],
+  "backendSha256": {
+    "node.exe": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+    "sidecar.mjs": "f38f645ff5f986331e3f73f1b90e82c36c5dec7ee35a2d46747f90f7793986f1",
+    "dist/src/core/catalog.js": "dbb35efd284a1766c3f09d6befac0cffaa282f09370966913e572492b2129223"
+  },
+  "lockedCrates": 11,
+  "readerSourceSha256LF": "82d4ed30032c762d01a94d77809cb02f3a789146b36c901dd9c723ae101c5809",
+  "probeSha256LF": "8a58a353fe4185cfd3a5a5f2c801695684ebae4df9d8a83531681d996866ba3b",
+  "runnerSha256": "4ae7297334afe4dab826c852ad09d956d9987217c193268854f8f88fa9467f68",
+  "lineChecks": {
+    "huge_capacity": 1048576,
+    "next_capacity": 24,
+    "verified_line_cases": 13
+  },
+  "requests": [
+    {
+      "after": {
+        "bytes": 663,
+        "calls": 4
+      },
+      "before": {
+        "bytes": 1376,
+        "calls": 9
+      },
+      "identical": true,
+      "ids": 1,
+      "method": "organization.apply",
+      "payloadBytes": 63
+    },
+    {
+      "after": {
+        "bytes": 663,
+        "calls": 4
+      },
+      "before": {
+        "bytes": 9468,
+        "calls": 128
+      },
+      "identical": true,
+      "ids": 120,
+      "method": "organization.apply",
+      "payloadBytes": 4704
+    },
+    {
+      "after": {
+        "bytes": 663,
+        "calls": 4
+      },
+      "before": {
+        "bytes": 35308,
+        "calls": 508
+      },
+      "identical": true,
+      "ids": 500,
+      "method": "organization.apply",
+      "payloadBytes": 19524
+    },
+    {
+      "after": {
+        "bytes": 663,
+        "calls": 4
+      },
+      "before": {
+        "bytes": 137308,
+        "calls": 2008
+      },
+      "identical": true,
+      "ids": 2000,
+      "method": "organization.apply",
+      "payloadBytes": 78024
+    },
+    {
+      "after": {
+        "bytes": 669,
+        "calls": 6
+      },
+      "before": {
+        "bytes": 1376,
+        "calls": 10
+      },
+      "identical": true,
+      "ids": 1,
+      "method": "files.drag",
+      "payloadBytes": 52
+    },
+    {
+      "after": {
+        "bytes": 669,
+        "calls": 6
+      },
+      "before": {
+        "bytes": 9468,
+        "calls": 129
+      },
+      "identical": true,
+      "ids": 120,
+      "method": "files.drag",
+      "payloadBytes": 4693
+    },
+    {
+      "after": {
+        "bytes": 669,
+        "calls": 6
+      },
+      "before": {
+        "bytes": 35308,
+        "calls": 509
+      },
+      "identical": true,
+      "ids": 500,
+      "method": "files.drag",
+      "payloadBytes": 19513
+    },
+    {
+      "after": {
+        "bytes": 669,
+        "calls": 6
+      },
+      "before": {
+        "bytes": 137308,
+        "calls": 2009
+      },
+      "identical": true,
+      "ids": 2000,
+      "method": "files.drag",
+      "payloadBytes": 78013
+    }
+  ],
+  "responses": [
+    {
+      "case": "detail",
+      "inputBytes": 785,
+      "inputSha256": "9cd9b4fd67ea41b192556fd04d399ca0473e169b517ed3e27a3db4af312b7785",
+      "allocationBatch": {
+        "after": {
+          "bytes": 13169,
+          "calls": 33
+        },
+        "before": {
+          "bytes": 25286,
+          "calls": 49
+        },
+        "case": "detail",
+        "count": 16,
+        "resultBytes": 12256
+      },
+      "memory": {
+        "linesPerRun": 5000,
+        "us": {
+          "before": 0.899,
+          "after": 0.813,
+          "pairedDelta": -0.09,
+          "lowerInPairs": 8
+        },
+        "readerCycles": {
+          "before": 4162.231,
+          "after": 3701.011,
+          "pairedDelta": -468.256,
+          "lowerInPairs": 8
+        },
+        "pairs": [
+          [
+            4533200,
+            20983784,
+            4292700,
+            19462019
+          ],
+          [
+            4281200,
+            20061061,
+            3711200,
+            17326677
+          ],
+          [
+            3826700,
+            17848317,
+            3295400,
+            15375220
+          ],
+          [
+            4459900,
+            20638524,
+            4092400,
+            18376523
+          ],
+          [
+            4061100,
+            18537426,
+            3742700,
+            17134346
+          ],
+          [
+            5227400,
+            22579659,
+            4034700,
+            18633588
+          ],
+          [
+            4655800,
+            21413475,
+            4570100,
+            19242953
+          ],
+          [
+            10316500,
+            23307700,
+            6762900,
+            20887140
+          ]
+        ]
+      },
+      "pipe": {
+        "linesPerRun": 900,
+        "us": {
+          "before": 2.454,
+          "after": 2.708,
+          "pairedDelta": -0.081,
+          "lowerInPairs": 4
+        },
+        "readerCycles": {
+          "before": 9960.559,
+          "after": 9383.306,
+          "pairedDelta": -486.042,
+          "lowerInPairs": 6
+        },
+        "pairs": [
+          [
+            3157600,
+            9191545,
+            2720200,
+            8326526
+          ],
+          [
+            4178700,
+            8990774,
+            3892600,
+            7748127
+          ],
+          [
+            2210000,
+            8261790,
+            2826500,
+            9906460
+          ],
+          [
+            1975500,
+            8337314,
+            2052800,
+            8321365
+          ],
+          [
+            2180900,
+            8793282,
+            2620600,
+            9282084
+          ],
+          [
+            2207900,
+            9208438,
+            1984100,
+            7950308
+          ],
+          [
+            2108000,
+            8938233,
+            2253500,
+            8563425
+          ],
+          [
+            2562300,
+            9465972,
+            2222800,
+            8965905
+          ]
+        ]
+      }
+    },
+    {
+      "case": "page120",
+      "inputBytes": 49972,
+      "inputSha256": "af38d8866e1ff7e0424ea2b496ae8abf2cf99b29e42a124f82763edfcf36708f",
+      "allocationBatch": {
+        "after": {
+          "bytes": 922256,
+          "calls": 36
+        },
+        "before": {
+          "bytes": 2895440,
+          "calls": 102
+        },
+        "case": "page120",
+        "count": 16,
+        "resultBytes": 799248
+      },
+      "memory": {
+        "linesPerRun": 160,
+        "us": {
+          "before": 39.018,
+          "after": 33.581,
+          "pairedDelta": -4.869,
+          "lowerInPairs": 5
+        },
+        "readerCycles": {
+          "before": 170243.731,
+          "after": 152639.284,
+          "pairedDelta": -21046.462,
+          "lowerInPairs": 5
+        },
+        "pairs": [
+          [
+            5855600,
+            27371987,
+            6467200,
+            28726745
+          ],
+          [
+            6789000,
+            28947221,
+            7090800,
+            29063089
+          ],
+          [
+            6634000,
+            30532309,
+            5193700,
+            23432485
+          ],
+          [
+            5640300,
+            25395668,
+            5177800,
+            23295976
+          ],
+          [
+            4776600,
+            22384984,
+            3680900,
+            17235203
+          ],
+          [
+            5278400,
+            23021084,
+            5617100,
+            25412086
+          ],
+          [
+            6630300,
+            27106007,
+            4853800,
+            22470831
+          ],
+          [
+            6998100,
+            30160792,
+            5552300,
+            25466967
+          ]
+        ]
+      },
+      "pipe": {
+        "linesPerRun": 80,
+        "us": {
+          "before": 44.669,
+          "after": 42.258,
+          "pairedDelta": -3.982,
+          "lowerInPairs": 6
+        },
+        "readerCycles": {
+          "before": 201384.638,
+          "after": 191943.994,
+          "pairedDelta": -11671.812,
+          "lowerInPairs": 7
+        },
+        "pairs": [
+          [
+            3100900,
+            14008735,
+            2865300,
+            12980466
+          ],
+          [
+            3746000,
+            16545627,
+            3506200,
+            15706406
+          ],
+          [
+            3781600,
+            16234617,
+            3322100,
+            15168818
+          ],
+          [
+            3976200,
+            16152522,
+            3578900,
+            15657618
+          ],
+          [
+            3396600,
+            15604142,
+            3600200,
+            15542221
+          ],
+          [
+            3653000,
+            16281991,
+            2956400,
+            12519809
+          ],
+          [
+            3494100,
+            16069020,
+            2217500,
+            9893319
+          ],
+          [
+            2263800,
+            10317856,
+            3439200,
+            15850420
+          ]
+        ]
+      }
+    },
+    {
+      "case": "page500",
+      "inputBytes": 207995,
+      "inputSha256": "5668f7fbac68a7f86d97df06142d87803e9d3572c23c7cfeb5893ed4fef3852a",
+      "allocationBatch": {
+        "after": {
+          "bytes": 3843840,
+          "calls": 38
+        },
+        "before": {
+          "bytes": 12575424,
+          "calls": 137
+        },
+        "case": "page500",
+        "count": 16,
+        "resultBytes": 3327616
+      },
+      "memory": {
+        "linesPerRun": 38,
+        "us": {
+          "before": 263.583,
+          "after": 153.005,
+          "pairedDelta": -101.967,
+          "lowerInPairs": 8
+        },
+        "readerCycles": {
+          "before": 1182706.092,
+          "after": 695224.711,
+          "pairedDelta": -457403.434,
+          "lowerInPairs": 8
+        },
+        "pairs": [
+          [
+            9838800,
+            44858158,
+            5795000,
+            27136028
+          ],
+          [
+            8035900,
+            37656533,
+            4833700,
+            22560895
+          ],
+          [
+            9178000,
+            41587590,
+            5980300,
+            26048652
+          ],
+          [
+            10193500,
+            45692216,
+            5833400,
+            26788426
+          ],
+          [
+            10586000,
+            45027505,
+            6880300,
+            27986974
+          ],
+          [
+            16128700,
+            59229042,
+            7151700,
+            28685935
+          ],
+          [
+            15193500,
+            52619891,
+            5394900,
+            25040556
+          ],
+          [
+            9370700,
+            42254184,
+            5751800,
+            25471661
+          ]
+        ]
+      },
+      "pipe": {
+        "linesPerRun": 19,
+        "us": {
+          "before": 339.408,
+          "after": 224.929,
+          "pairedDelta": -104.271,
+          "lowerInPairs": 7
+        },
+        "readerCycles": {
+          "before": 1417027.526,
+          "after": 833343.684,
+          "pairedDelta": -584547.763,
+          "lowerInPairs": 8
+        },
+        "pairs": [
+          [
+            5664700,
+            26119959,
+            3632000,
+            15806792
+          ],
+          [
+            6228900,
+            26439881,
+            3591800,
+            15658561
+          ],
+          [
+            7956900,
+            27853282,
+            6132600,
+            15860268
+          ],
+          [
+            6995700,
+            27421242,
+            4119400,
+            15563800
+          ],
+          [
+            6357500,
+            26538394,
+            4427900,
+            16396927
+          ],
+          [
+            6540000,
+            27308652,
+            4668700,
+            15877157
+          ],
+          [
+            6744500,
+            27408107,
+            3599600,
+            15504692
+          ],
+          [
+            3542800,
+            15913748,
+            5441200,
+            15879506
+          ]
+        ]
+      }
+    },
+    {
+      "case": "extra",
+      "inputBytes": 966499,
+      "inputSha256": "699d533be93157537870ddf5bd645615c674574dc2c4db7383b15708c1637d6d",
+      "allocationBatch": {
+        "after": {
+          "bytes": 53710208,
+          "calls": 175
+        },
+        "before": {
+          "bytes": 53710208,
+          "calls": 175
+        },
+        "case": "extra",
+        "count": 16,
+        "resultBytes": 15463680
+      },
+      "memory": {
+        "linesPerRun": 10,
+        "us": {
+          "before": 1003.765,
+          "after": 1041.6,
+          "pairedDelta": -19.145,
+          "lowerInPairs": 5
+        },
+        "readerCycles": {
+          "before": 4130519.7,
+          "after": 4160189.7,
+          "pairedDelta": -69755.9,
+          "lowerInPairs": 4
+        },
+        "pairs": [
+          [
+            8303300,
+            36777910,
+            13317800,
+            44296650
+          ],
+          [
+            13282700,
+            43436309,
+            8339200,
+            37882172
+          ],
+          [
+            10829000,
+            42667939,
+            16078200,
+            44336973
+          ],
+          [
+            8509100,
+            39132318,
+            10602500,
+            44288665
+          ],
+          [
+            10372200,
+            41072524,
+            10337500,
+            41336148
+          ],
+          [
+            12370600,
+            44109008,
+            10494500,
+            41867646
+          ],
+          [
+            9703100,
+            40286306,
+            8274000,
+            37164917
+          ],
+          [
+            9072400,
+            41537870,
+            8724200,
+            39879128
+          ]
+        ]
+      },
+      "pipe": {
+        "linesPerRun": 8,
+        "us": {
+          "before": 851.781,
+          "after": 848.656,
+          "pairedDelta": 5.944,
+          "lowerInPairs": 3
+        },
+        "readerCycles": {
+          "before": 3901622.062,
+          "after": 3898367.5,
+          "pairedDelta": -5042.812,
+          "lowerInPairs": 4
+        },
+        "pairs": [
+          [
+            8592100,
+            33556599,
+            6911300,
+            31793253
+          ],
+          [
+            6875700,
+            31525398,
+            7002300,
+            31785278
+          ],
+          [
+            6752800,
+            30900555,
+            6357700,
+            29120790
+          ],
+          [
+            6025600,
+            27674087,
+            6629600,
+            30410816
+          ],
+          [
+            6246900,
+            28556462,
+            7133300,
+            32568207
+          ],
+          [
+            7328300,
+            33775668,
+            7343400,
+            33435103
+          ],
+          [
+            6587200,
+            29997070,
+            6667200,
+            30588602
+          ],
+          [
+            7036800,
+            31895047,
+            6567000,
+            29192563
+          ]
+        ]
+      }
+    },
+    {
+      "case": "mixed",
+      "inputBytes": 311079,
+      "inputSha256": "e977d774b2e517cb49e42e6c64d4f3fc7225345f5e63c71da8e7e8492e34d54c",
+      "allocationBatch": {
+        "after": {
+          "bytes": 5467793,
+          "calls": 231
+        },
+        "before": {
+          "bytes": 17598740,
+          "calls": 547
+        },
+        "case": "mixed",
+        "count": 112,
+        "resultBytes": 4975136
+      },
+      "memory": {
+        "linesPerRun": 175,
+        "us": {
+          "before": 40.283,
+          "after": 35.505,
+          "pairedDelta": -5.858,
+          "lowerInPairs": 5
+        },
+        "readerCycles": {
+          "before": 186853.257,
+          "after": 158176.497,
+          "pairedDelta": -37353.777,
+          "lowerInPairs": 7
+        },
+        "pairs": [
+          [
+            9655400,
+            41700647,
+            6548200,
+            28548491
+          ],
+          [
+            6986200,
+            32713628,
+            5912000,
+            23544131
+          ],
+          [
+            6945200,
+            32190110,
+            5619700,
+            24549878
+          ],
+          [
+            6668200,
+            31058641,
+            6719200,
+            28482814
+          ],
+          [
+            6003800,
+            27622015,
+            6059900,
+            27933501
+          ],
+          [
+            7112900,
+            32685012,
+            7720900,
+            29052771
+          ],
+          [
+            8510900,
+            38410381,
+            5329100,
+            24532993
+          ],
+          [
+            7343100,
+            32861863,
+            6366900,
+            27428273
+          ]
+        ]
+      },
+      "pipe": {
+        "linesPerRun": 84,
+        "us": {
+          "before": 39.486,
+          "after": 33.922,
+          "pairedDelta": -3.143,
+          "lowerInPairs": 7
+        },
+        "readerCycles": {
+          "before": 173396.673,
+          "after": 153772.673,
+          "pairedDelta": -14184.69,
+          "lowerInPairs": 7
+        },
+        "pairs": [
+          [
+            3119600,
+            13985746,
+            3268300,
+            14811830
+          ],
+          [
+            3516600,
+            16060107,
+            3316300,
+            15151928
+          ],
+          [
+            2210100,
+            9992768,
+            2117300,
+            9469252
+          ],
+          [
+            3485000,
+            14775243,
+            2207300,
+            9634846
+          ],
+          [
+            3148700,
+            14355398,
+            2820900,
+            12880549
+          ],
+          [
+            3710200,
+            15059048,
+            2926300,
+            13308836
+          ],
+          [
+            2908300,
+            13017527,
+            2878000,
+            12953260
+          ],
+          [
+            3625700,
+            15524396,
+            2232300,
+            9860013
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "installerBytes": 28188464,
+  "sha256": "C5B8339D71C3692F64E361B0E2704521C0C2ED76BA6645CF5B997253C7D15BDC",
+  "preview10Sha256": "D024B4EA485AFB72616C98758D642FDEF80DCE13EA87F0703357D9A59B06F780",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview11",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100151994,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100236922,
+        "fileAllocationBytes": 101082328,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview10ToPreview11AndBack": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview10",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100144683,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100229611,
+        "fileAllocationBytes": 101073912,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview11",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100151994,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100236922,
+        "fileAllocationBytes": 101082328,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      },
+      {
+        "stage": "rollback",
+        "app": "Preview10",
+        "installerExit": 0,
+        "programFiles": 442,
+        "programBytes": 100144683,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100229611,
+        "fileAllocationBytes": 101077808,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Installed Preview10 starred an initially unstarred item, enabled power protection and switched the renderer to light. Preview11 preserved the gallery IDs and preferences and changed the rating. Reinstating Preview10 read the same IDs and new rating.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "sourceCommitBeforeChanges": "0c1c00bbd03fed4b5c4b7aaf7e717d4712090afb",
+  "changedSourcesSha256": {
+    "experiments/tauri-host/src/backend.rs": "d3686e19ac831d0aeb13be3f7f287b0f390a11e4ec967560bdcb56f9a6f84770",
+    "experiments/tauri-host/src/main.rs": "df1641fc5b09d3fc8fd9fa70490f242d5508cafd433025c893ade03e771db833",
+    "experiments/tauri-host/src/native_files.rs": "274e0d1daff5d1a3bb9e542c0b1455e3c6f9617175e3f21c9de7a7154966cf70",
+    "renderer/App.tsx": "02e51bcf5c4f1284e7c66e58e6bc3982db42a738b166dcf06b287990559f59ea",
+    "src/api.ts": "ca7151b77a5a9835ea80a803cc50cecacdbf9b75030c8f3bad030c7164d3bef0",
+    "src/bridge.ts": "797c0d548a91b25fff6221f26bb62b91d458fb5f49e4d56f34c0dc119df3dcff",
+    "src/contracts.ts": "f83f85d9deeea6ccd62ed7830b24ab06a79daaa835eebee6ebb64d3dfe1ae65b",
+    "src/core/catalog.ts": "c45aec66977d378486ec243e5abaf2bf52d49a3d2816856432d00a272bc99f1d",
+    "src/core/service.ts": "5eed1ffbf88b8189a4fecb269fd3ebbc3d2e4e83b806ddae5468ce262801779e",
+    "tests/catalog.test.ts": "391077876cb547642c36e896f33f22033bd0806457f758fdb61aab460db62d41",
+    "tests/renderer-model.test.ts": "d4d6490b5598b11f0b6bb1ded007f4701a3097f70f0dbbdce3c47cd821ec1e82",
+    "tests/service.test.ts": "0f1c9554b26e246a777be46cf35a0522bb53eb88f5fb413922d389f3eeb6e993"
+  },
+  "distributionComparison": {
+    "samePathSet": true,
+    "programFilesPerRelease": 442,
+    "byteIdenticalProgramFiles": 433,
+    "byteIdenticalBackendFiles": 432,
+    "unchangedFileManifestSha256": "0f0967be57c21a6a8d630e4f9b94cad16ae924e2d382c2b652ed0c0ffc923b14",
+    "rawHostSha256": "695a6d92e4fb6518bad302d6a6b12c9980b8888d05ad5f4bad583ce14b7efc89",
+    "rawToInstallerStamp": "Only BUNDLE_TYPE_VAR_UNK -> BUNDLE_TYPE_VAR_NSS differs. All 441 non-host files match the tested build.",
+    "changed": [
+      {
+        "path": "backend/dist/src/bridge.js",
+        "preview10Sha256": "4e362467aba1440b36abf2ccd010cf95f90aba26713ae6c2cfa073b1328108f5",
+        "preview11Sha256": "0fa9054581597264c09850aac97fbf750394e4871c2715f0cf9381e5c4d6c8b1"
+      },
+      {
+        "path": "backend/dist/src/bridge.js.map",
+        "preview10Sha256": "bfac63aa4c568b069770d09c22374f664e24fe8de2df94825f68d8f5c3742404",
+        "preview11Sha256": "9fd7b3d50ebcaa235455b78b589c4df0222a5f2600e044c01794849349258371"
+      },
+      {
+        "path": "backend/dist/src/contracts.js",
+        "preview10Sha256": "6c7d33b11d70af843d2b6271135b2741f840dbb7066c46c1e4f44a5a46b10fed",
+        "preview11Sha256": "55868104e25658c456eb4c401524dbe56756c02736e8aeb6cfeca069f6889927"
+      },
+      {
+        "path": "backend/dist/src/contracts.js.map",
+        "preview10Sha256": "4d5664237536e1d7d7f8eec3b0f39590bd792479214341d64583f71d517e6fb5",
+        "preview11Sha256": "b5bcbadf25ba93f98e4156d83a3e044a533164d92abf28716d0f4b45cd5f0d08"
+      },
+      {
+        "path": "backend/dist/src/core/catalog.js",
+        "preview10Sha256": "dbb35efd284a1766c3f09d6befac0cffaa282f09370966913e572492b2129223",
+        "preview11Sha256": "c696a8ea46fee8b29be106dd7585b1c88e23eb2e60b8a5c0c5abd53497aec9ed"
+      },
+      {
+        "path": "backend/dist/src/core/catalog.js.map",
+        "preview10Sha256": "d93592e35e08ef1bcff36f153bf32667ccbf5056454fe2908cef5535e3ad8893",
+        "preview11Sha256": "49bc46a01e925b21cb73ba19fbedca6bcd67f7cbbd8b5cc541b22f5d0c993c17"
+      },
+      {
+        "path": "backend/dist/src/core/service.js",
+        "preview10Sha256": "664a7b1e6be9719281c1909444b068c1269e591c3af3189aabe97860a1268001",
+        "preview11Sha256": "1a70386c2f97b49a98e9ac2c2905f5d6e27653eaa4d73223ff26008b24b40538"
+      },
+      {
+        "path": "backend/dist/src/core/service.js.map",
+        "preview10Sha256": "a7a0f8358e92a3be992258b1f8ff06db3cfba1bbcde6ee239f9e6c4f077298b3",
+        "preview11Sha256": "a96076b26d96940770fa4a5b2f1ed327ee2b21e201914984949c541b334fb5ad"
+      },
+      {
+        "path": "image-finder-tauri-probe.exe",
+        "preview10Sha256": "1f15ffb92f00e4485186f9bd40c46ffb9c96da730b768eedbdbfe36a2c81a1ea",
+        "preview11Sha256": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48"
+      }
+    ]
+  },
+  "build": {
+    "target": "x86_64-pc-windows-msvc",
+    "rustc": "1.99.0 (b940084d7)",
+    "cargo": "1.99.0 (5f94df478)",
+    "tauri": "2.12.5",
+    "tauriBuild": "2.7.4",
+    "tauriCli": "2.13.0",
+    "visualCpp": "14.44.35207",
+    "windowsSdk": "10.0.26100.0",
+    "cargoLockSha256": "7d4ea592fd6c03f5b83c4b67ab10b5690dca549254477ce92efa4cb81c5be32a",
+    "npmLockSha256": "82dd2a9d0b2d54685465879bf9b78ef0b4edfbc091c2715279decfb113952ab2",
+    "commands": [
+      "npm ci --offline --ignore-scripts --no-audit --no-fund",
+      "npm run build",
+      "python prepare-ui.py",
+      "cargo build --release --locked --offline",
+      "python prepare-bundle.py <independently extracted Preview10 backend>",
+      "tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci"
+    ],
+    "validationRound": "r5",
+    "inputVerification": "All 12 modified source and test files were checked byte-for-byte against the isolated snapshot before build and after packaging. Git blobs record normalized input content independently of checkout line endings."
+  },
+  "embeddedAssets": [
+    {
+      "path": "assets/image-finder-titlebar-CzqZr6mZ.png",
+      "preparedSha256": "40158589b867d17c6eff32bb593e9c7cd330adcee0fb1fbc360cc9e8d077dc6b",
+      "storedBytes": 38969,
+      "storedSha256": "4f5606759b52fa28baba1c03c0e6177e4312761736e4048352d2998cb3033959"
+    },
+    {
+      "path": "assets/index-CXBMnNYi.js",
+      "preparedSha256": "3c5d8436f2ce88a47c13efac3f0ef9cd0f699147e9083078ed7e814edda70eca",
+      "storedBytes": 122178,
+      "storedSha256": "33c0a2fe06a25501c96c35c1cdc9afd4cf88623c265f5747bed8f864186b480c"
+    },
+    {
+      "path": "assets/index-DB_GFU92.css",
+      "preparedSha256": "9b26a06c4389236743cd6b417a4682ea6baa158665b3e00583b5707c33def0e8",
+      "storedBytes": 20567,
+      "storedSha256": "17902b6e380dc24b10f1c0f0a824a6dc4cbac43f5bfb83075c0e25d2152f9081"
+    },
+    {
+      "path": "index.html",
+      "preparedSha256": "ae8bfc4cf5fa30a07994d22d2ad9a33bd2aa65d53078312cd572e2f9a2bf5be9",
+      "storedBytes": 315,
+      "storedSha256": "acf3a1530fca2c8ee4c33d13abd0268af5ea4edb643fad3fbaec328621b6b726"
+    }
+  ],
+  "changedSourceGitBlobs": {
+    "experiments/tauri-host/src/backend.rs": "cc8ed63ca87af3897f26f8a61448e7efe54bea03",
+    "experiments/tauri-host/src/main.rs": "2b1d3604dcc32041ea038c255aaba920c01de36e",
+    "experiments/tauri-host/src/native_files.rs": "a62a4570b5a5b1be8b1764be9248ee585dacb90c",
+    "renderer/App.tsx": "28ef1ba63d918031008e93eab832c2fc204d0082",
+    "src/api.ts": "5c01147653ea9254cc8aee115aeece123478ce97",
+    "src/bridge.ts": "699699aea8314e53243aa2699e9151328b599294",
+    "src/contracts.ts": "4678d7d3a3690e7fcd5287ebff18e3d77e9f8831",
+    "src/core/catalog.ts": "ee7aae9109ea8b4076de61607a435cd6a77abd39",
+    "src/core/service.ts": "5bc0e81167c81f767559cf8c5f64733b346ca231",
+    "tests/catalog.test.ts": "abc0ac3720daf78f021e9bd986e45e879b23d549",
+    "tests/renderer-model.test.ts": "20b0f4678c7d53a5b56fcb0a7dcf42982091b87f",
+    "tests/service.test.ts": "84707eb85b3ebcbe028dde9b129c0a97daa79fc6"
+  },
+  "stages": [
+    {
+      "stage": "fresh",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "previous",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "upgrade",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "rollback",
+      "exit": 0,
+      "registrationCorrect": true
+    }
+  ]
+}

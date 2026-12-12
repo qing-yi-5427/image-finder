@@ -27,6 +27,27 @@ struct ServiceReply {
     error: Option<String>,
 }
 
+// Reuse storage for ordinary gallery pages. Release an unusually large
+// allocation before blocking for another reply, without limiting reply size.
+fn read_service_line(reader: &mut impl BufRead, line: &mut String) -> std::io::Result<bool> {
+    if line.capacity() > 256 * 1024 {
+        *line = String::new();
+    } else {
+        line.clear();
+    }
+    if reader.read_line(line)? == 0 {
+        return Ok(false);
+    }
+    // Match BufRead::lines for both the handshake and subsequent messages.
+    if line.ends_with('\n') {
+        line.pop();
+        if line.ends_with('\r') {
+            line.pop();
+        }
+    }
+    Ok(true)
+}
+
 // Also remove the slot when WebView shutdown cancels a waiting task.
 struct Pending<'a> {
     id: u64,
@@ -146,25 +167,23 @@ impl Backend {
         let pending = Arc::clone(&waiters);
         let (announce, announcement) = std::sync::mpsc::sync_channel(1);
         std::thread::spawn(move || {
-            let mut lines = BufReader::new(output).lines();
-            let handshake = lines
-                .next()
-                .transpose()
-                .and_then(|line| {
-                    line.ok_or_else(|| {
-                        std::io::Error::new(
-                            std::io::ErrorKind::UnexpectedEof,
-                            "Catalog process exited before image initialization",
-                        )
-                    })
-                })
-                .and_then(|line| MediaEndpoint::handshake(&line));
+            let mut reader = BufReader::new(output);
+            let mut line = String::new();
+            let handshake = read_service_line(&mut reader, &mut line).and_then(|present| {
+                if !present {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::UnexpectedEof,
+                        "Catalog process exited before image initialization",
+                    ));
+                }
+                MediaEndpoint::handshake(&line)
+            });
             let valid = handshake.is_ok();
             if announce.send(handshake).is_err() || !valid {
                 pending.lock().unwrap().take();
                 return;
             }
-            for line in lines.map_while(Result::ok) {
+            while let Ok(true) = read_service_line(&mut reader, &mut line) {
                 let Ok(reply) = serde_json::from_str::<ServiceReply>(&line) else {
                     break;
                 };

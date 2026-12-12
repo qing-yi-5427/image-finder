@@ -241,7 +241,9 @@ fn run(
     method: &str,
     payload: Value,
 ) -> Result<Value, String> {
-    let mut step = service.call(json!({"kind":"fileAction","method":method,"payload":payload}))?;
+    let mut request = json!({"kind":"fileAction","method":method});
+    request["payload"] = payload;
+    let mut step = service.call(request)?;
     while let Some(token) = step["token"].as_u64() {
         let action = step["action"]
             .as_str()

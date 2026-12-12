@@ -208,14 +208,15 @@ export class ImageFinderService {
       .catch(() => undefined);
     return task;
   }
-  private stats() {
-    const {local, external} = databaseRevision(this.catalog.db);
+  private stats(favoriteSnapshot = false) {
+    const revision = databaseRevision(this.catalog.db);
     return {
       ...structuredClone(this.catalogStats.get(null, () => this.catalog.stats())),
-      catalogRevision: String(local) + ":" + external,
+      catalogRevision: String(revision.local) + ":" + revision.external,
       at: Date.now(),
       activity: { ...this.activity },
       local: this.local.status(),
+      ...(favoriteSnapshot ? { favoriteRevision: this.catalog.revision() } : {}),
     };
   }
   taskSnapshot() {
@@ -379,7 +380,7 @@ export class ImageFinderService {
       case "organization.apply":
         return c.applyOrganization(p);
       case "organization.undo":
-        return c.undoOrganization(p.undoId);
+        return c.undoOrganization(p.undoId, p.favoriteSnapshot);
       case "files.favorite":
         return c.setFavorite(p.fileIds, p.favorite);
       case "files.rate":
@@ -509,7 +510,7 @@ export class ImageFinderService {
         return this.ensureThumbnail(p.fileId);
       }
       case "system.stats":
-        return this.stats();
+        return this.stats(p.favoriteSnapshot);
       case "local.status":
         return this.local.status();
       case "local.pause":

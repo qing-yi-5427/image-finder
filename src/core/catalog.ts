@@ -16,6 +16,7 @@ import { mkdirSync, realpathSync } from "node:fs";
 import { writeFile, realpath, lstat, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { hash, randomUUID } from "node:crypto";
+import { supportsFavoritePatch, type FavoritePatch } from "../contracts.js";
 import type {
   ArtworkPayload,
   FileItem,
@@ -39,6 +40,11 @@ const clamp = (
   fallback: number,
 ) => Math.max(min, Math.min(max, n ?? fallback));
 export class Catalog {
+  // SQLite's data_version is comparable only within one connection.
+  private readonly connectionId = randomUUID();
+  revision(value = databaseRevision(this.db)) {
+    return `${this.connectionId}:${value.local}:${value.external}`;
+  }
   cacheDirectory: string;
   managedPathExclusion(){return dataPathExclusion(this.dataDir, this.cacheDirectory);}
   isManagedPath(target:string){return this.managedPathExclusion()(target);}
@@ -713,6 +719,13 @@ export class Catalog {
     return databaseRevision(this.db).external === external ? value : this.db.transaction(read)();
   }
   query(req: QueryRequest = {}): QueryResult {
+    if (req.favoriteSnapshot && !this.db.inTransaction && !this.aiScores && supportsFavoritePatch(req)) {
+      // Keep the normal count cache. A racing WAL commit invalidates the proof for this page.
+      const revision = this.revision();
+      const page = this.readQuery(req, "page");
+      if (this.revision() === revision) return { ...page, revision };
+      return this.db.transaction(() => this.readQuery(req, "page"))();
+    }
     return this.stableKeywordRead(req.filter, () => this.readQuery(req, "page"));
   }
   queryFileIds(filter: Filter): string[] {
@@ -896,10 +909,19 @@ export class Catalog {
         : null,
     };
   }
+  private favoritePatch(before: ReturnType<typeof databaseRevision>, fileId: string, favorite: boolean): FavoritePatch | undefined {
+    const after = databaseRevision(this.db);
+    // Both direct writes succeeded. An additional trigger/FK write invalidates a one-card patch.
+    if (after.local !== before.local + 2 || after.external !== before.external) return;
+    return { fileId, favorite, before: this.revision(before), after: this.revision(after) };
+  }
   applyOrganization(
     request: import("../api.js").MethodMap["organization.apply"]["request"],
   ) {
-    return this.db.transaction(() => {
+    const prove = request.favoriteSnapshot && !this.db.inTransaction && request.fileIds.length === 1 &&
+      request.favorite !== undefined && request.rating === undefined && !request.collection && !request.tags?.length;
+    const write = this.db.transaction(() => {
+      const revision = prove ? databaseRevision(this.db) : undefined;
       const fileIds = [...new Set(request.fileIds)];
       this.requireVisibleFiles(JSON.stringify(fileIds));
       if (
@@ -943,8 +965,11 @@ export class Catalog {
         createdTagIds,
       };
       const before = this.organizationSnapshot(scope);
-      if (request.favorite !== undefined)
+      let wroteFile = false;
+      if (request.favorite !== undefined) {
         this.setFavorite(fileIds, request.favorite);
+        if (prove) wroteFile = this.db.prepare("SELECT changes()").pluck().get() === 1;
+      }
       if (request.rating !== undefined) this.setRating(fileIds, request.rating);
       for (const change of tags)
         this.overrideTags(
@@ -959,19 +984,25 @@ export class Catalog {
           request.collection.mode === "remove",
         );
       const undoId = id();
-      this.db
+      const after = this.organizationSnapshot(scope);
+      const undoRow = this.db
         .prepare("INSERT INTO organization_undo VALUES(?,?,?,?)")
         .run(
           undoId,
           JSON.stringify(scope),
           JSON.stringify(before),
-          JSON.stringify(this.organizationSnapshot(scope)),
+          JSON.stringify(after),
         );
-      return { undoId };
-    })();
+      const favoritePatch = revision && wroteFile && undoRow.changes === 1
+        ? this.favoritePatch(revision, fileIds[0], after.files[0].favorite!) : undefined;
+      return favoritePatch ? { undoId, favoritePatch } : { undoId };
+    });
+    return prove ? write.immediate() : write();
   }
-  undoOrganization(undoId: string) {
-    this.db.transaction(() => {
+  undoOrganization(undoId: string, favoriteSnapshot = false) {
+    const prove = favoriteSnapshot && !this.db.inTransaction;
+    const write = this.db.transaction(() => {
+      const revision = prove ? databaseRevision(this.db) : undefined;
       const record = this.db
         .prepare("SELECT * FROM organization_undo WHERE id=?")
         .get(undoId) as any;
@@ -1006,10 +1037,11 @@ export class Catalog {
           this.collectionItems(scope.collectionId, members.filter(row => row.member !== remove).map(row => row.fileId), remove);
       }
       const fields = (["favorite","rating"] as const).filter(field => scope[field]);
+      let fileChanges = 0;
       if (fields.length) {
         const updates = fields.map(field => `${field}=row.value ->> '$.${field}'`);
-        this.db.prepare(`UPDATE files SET ${updates.join(",")} FROM json_each(?) row
-          WHERE files.id=row.value ->> '$.id'`).run(JSON.stringify(before.files));
+        fileChanges = this.db.prepare(`UPDATE files SET ${updates.join(",")} FROM json_each(?) row
+          WHERE files.id=row.value ->> '$.id'`).run(JSON.stringify(before.files)).changes;
       }
       if (before.overrides.length) {
         const overrides = JSON.stringify(before.overrides);
@@ -1021,8 +1053,15 @@ export class Catalog {
       }
       for (const tagId of scope.createdTagIds)
         this.db.prepare("DELETE FROM tags WHERE id=?").run(tagId);
-      this.db.prepare("DELETE FROM organization_undo WHERE id=?").run(undoId);
-    })();
+      const undoRow = this.db.prepare("DELETE FROM organization_undo WHERE id=?").run(undoId);
+      if (revision && scope.fileIds.length === 1 && scope.favorite && !scope.rating && !scope.collectionId &&
+          !scope.tagIds.length && !scope.createdTagIds.length && fileChanges === 1 && undoRow.changes === 1 &&
+          before.files.length === 1 && before.files[0].id === scope.fileIds[0] && typeof before.files[0].favorite === "boolean") {
+        const favoritePatch = this.favoritePatch(revision, before.files[0].id, before.files[0].favorite);
+        if (favoritePatch) return { favoritePatch };
+      }
+    });
+    return prove ? write.immediate() : write();
   }
   private tagSnapshot(scope: {
     tagIds: string[];

@@ -1,0 +1,1039 @@
+{
+  "sha256": {
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "electronAsar": "091574a6aa1690bd513ca13be1245bc29c3bc2f8cb063ff6a11dc47be6765548",
+    "preview10": "1f15ffb92f00e4485186f9bd40c46ffb9c96da730b768eedbdbfe36a2c81a1ea",
+    "preview11": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+    "installer": "c5b8339d71c3692f64e361b0e2704521c0c2ed76ba6645cf5b997253c7d15bdc",
+    "catalog": "c696a8ea46fee8b29be106dd7585b1c88e23eb2e60b8a5c0c5abd53497aec9ed"
+  },
+  "method": [
+    "Private Windows desktops, synthetic catalogs. No production profile or system clipboard writes.",
+    "catalog_page_check.py labels electron, tauri (Preview 10), candidate (Preview 11). All other scripts use tauri or candidate for Preview 11 and baseline or previous for Preview 10.",
+    "small_lifecycle.py --pairs 6. import_scan_check.py --pairs 4 with 36 mixed images and one corrupt file. Compare feature and thumbnail signatures, then repair and remove one file.",
+    "transport_check.py --check-bulk --check-disconnect. Each value is median elapsed ms for 24 batches of parallel files.detail requests after two warmup batches, with first launch pair excluded. Report median of six such per-run medians. Check returned file IDs.",
+    "idle_progress_check.py --pairs 1 --counts 1 500 --ticks 3 provides a compatibility check only. progress-bench/live.py compares watch, pause and resume. gallery_artwork_check.py compares states and pixels.",
+    "file_actions_check.py with matching Rust release test executable. Transfer an image to the Rust decoder, launch a fixture shortcut on a private desktop, recycle and restore a synthetic file. No external viewer or paste tested."
+  ],
+  "catalog": {
+    "fixture": "30,000 catalog records using four existing thumbnails, in isolated profiles.",
+    "method": "Rotated host order. One warm-up per host excluded. Nine renderer-local calls per case and one gallery load-more click per measured run. Each complete reply is compared. UI search uses a browser input event and waits for the matching count and first file ID.",
+    "measuredRounds": 6,
+    "hosts": {
+      "electron": {
+        "hostSha256": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+        "medianMs": {
+          "page120": 1.8,
+          "deep120": 13.2,
+          "page500": 5.3,
+          "favorites": 1.7,
+          "text": 46.2,
+          "detail": 0.6,
+          "loadMore": 4.15
+        },
+        "searchInputMs": {
+          "firstTerm": 58.8,
+          "narrowerTerm": 50.7,
+          "broaderTerm": 100.6,
+          "nearlyAll": 188.45,
+          "revisitTerm": 50.4
+        },
+        "catalogArtifactSha256": "091574a6aa1690bd513ca13be1245bc29c3bc2f8cb063ff6a11dc47be6765548"
+      },
+      "tauri": {
+        "hostSha256": "1f15ffb92f00e4485186f9bd40c46ffb9c96da730b768eedbdbfe36a2c81a1ea",
+        "medianMs": {
+          "page120": 2.6,
+          "deep120": 14.8,
+          "page500": 5.4,
+          "favorites": 2.3,
+          "text": 2.3,
+          "detail": 1.4,
+          "loadMore": 4.8
+        },
+        "searchInputMs": {
+          "firstTerm": 24.1,
+          "narrowerTerm": 14.3,
+          "broaderTerm": 18.45,
+          "nearlyAll": 107.95,
+          "revisitTerm": 16.2
+        },
+        "catalogArtifactSha256": "dbb35efd284a1766c3f09d6befac0cffaa282f09370966913e572492b2129223"
+      },
+      "candidate": {
+        "hostSha256": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+        "medianMs": {
+          "page120": 2.8,
+          "deep120": 15.65,
+          "page500": 5.6,
+          "favorites": 2.6,
+          "text": 2.25,
+          "detail": 1.4,
+          "loadMore": 4.85
+        },
+        "searchInputMs": {
+          "firstTerm": 25.05,
+          "narrowerTerm": 13.4,
+          "broaderTerm": 18.7,
+          "nearlyAll": 107.4,
+          "revisitTerm": 15.9
+        },
+        "catalogArtifactSha256": "c696a8ea46fee8b29be106dd7585b1c88e23eb2e60b8a5c0c5abd53497aec9ed"
+      }
+    },
+    "cases": {
+      "page120": {
+        "signature": "9ba649cc00f46910201c7f51cc0a94d044c37e9d125f853c2024afd90ecf6f9a",
+        "bytes": 49953,
+        "count": 120,
+        "total": 30000
+      },
+      "deep120": {
+        "signature": "4932565f3bc16b2e1d17b67442585818de40c9c93e2511fa965dd21c830d8041",
+        "bytes": 49955,
+        "count": 120,
+        "total": 30000
+      },
+      "page500": {
+        "signature": "4bd4e695e5088f4e2a37eff0d21d08d77c4bb632fc5dc4a6f197607b58314646",
+        "bytes": 207976,
+        "count": 500,
+        "total": 30000
+      },
+      "favorites": {
+        "signature": "23f5f747294c7faf83a7f176f4c47433b9c5b2c3dcfc37fdfdb00db0fc1ec730",
+        "bytes": 49847,
+        "count": 120,
+        "total": 4287
+      },
+      "text": {
+        "signature": "9caece2ecd2e748672d9b62b504e5d3b987ee97b162253fb301155157208f3de",
+        "bytes": 41632,
+        "count": 100,
+        "total": 100
+      },
+      "detail": {
+        "signature": "a9734e91ecbe5c0c3df77d51be6f723a529138b6a8a065468109bf1ba46ae24a",
+        "bytes": 766,
+        "count": 1,
+        "total": 1
+      }
+    }
+  },
+  "catalogRoundMedianMs": [
+    {"host": "tauri", "round": 1, "loadMore": 4.8, "searchInputMs": {"firstTerm": 22.5, "narrowerTerm": 13.6, "broaderTerm": 19.1, "nearlyAll": 101.4, "revisitTerm": 14.9}, "page120": 2.3, "deep120": 13.3, "page500": 5.1, "favorites": 2.2, "text": 2, "detail": 1.3},
+    {"host": "candidate", "round": 1, "loadMore": 4.8, "searchInputMs": {"firstTerm": 29.7, "narrowerTerm": 13.2, "broaderTerm": 19, "nearlyAll": 107.1, "revisitTerm": 16.3}, "page120": 2.8, "deep120": 19.4, "page500": 7.6, "favorites": 3.7, "text": 2.4, "detail": 1.4},
+    {"host": "electron", "round": 1, "loadMore": 5.3, "searchInputMs": {"firstTerm": 67.7, "narrowerTerm": 57.8, "broaderTerm": 111.5, "nearlyAll": 221.2, "revisitTerm": 53.3}, "page120": 1.8, "deep120": 15.3, "page500": 6.3, "favorites": 2, "text": 46, "detail": 0.6},
+    {"host": "candidate", "round": 2, "loadMore": 6, "searchInputMs": {"firstTerm": 29.4, "narrowerTerm": 16.4, "broaderTerm": 23.4, "nearlyAll": 128.6, "revisitTerm": 25}, "page120": 4.2, "deep120": 26.1, "page500": 9.2, "favorites": 4.3, "text": 2.8, "detail": 1.8},
+    {"host": "electron", "round": 2, "loadMore": 4.2, "searchInputMs": {"firstTerm": 56.8, "narrowerTerm": 53.2, "broaderTerm": 100.2, "nearlyAll": 167.5, "revisitTerm": 50.1}, "page120": 1.8, "deep120": 12.9, "page500": 5.6, "favorites": 2, "text": 47.9, "detail": 1.2},
+    {"host": "tauri", "round": 2, "loadMore": 11.3, "searchInputMs": {"firstTerm": 59.2, "narrowerTerm": 20.8, "broaderTerm": 22.5, "nearlyAll": 124.8, "revisitTerm": 18.8}, "page120": 3.2, "deep120": 18.8, "page500": 6.5, "favorites": 3.2, "text": 5.1, "detail": 2.5},
+    {"host": "electron", "round": 3, "loadMore": 4.4, "searchInputMs": {"firstTerm": 60.8, "narrowerTerm": 51.2, "broaderTerm": 130, "nearlyAll": 195.5, "revisitTerm": 61.8}, "page120": 2.1, "deep120": 13.7, "page500": 7.4, "favorites": 2.3, "text": 51.5, "detail": 0.6},
+    {"host": "tauri", "round": 3, "loadMore": 4.4, "searchInputMs": {"firstTerm": 24.9, "narrowerTerm": 13.4, "broaderTerm": 17.5, "nearlyAll": 103.8, "revisitTerm": 16.4}, "page120": 2.7, "deep120": 15.5, "page500": 5.6, "favorites": 2.4, "text": 2.6, "detail": 1.9},
+    {"host": "candidate", "round": 3, "loadMore": 4.9, "searchInputMs": {"firstTerm": 22.7, "narrowerTerm": 12.6, "broaderTerm": 16.9, "nearlyAll": 100.9, "revisitTerm": 14.2}, "page120": 2.5, "deep120": 14, "page500": 5.6, "favorites": 2.2, "text": 2.1, "detail": 1.3},
+    {"host": "tauri", "round": 4, "loadMore": 4.4, "searchInputMs": {"firstTerm": 24.1, "narrowerTerm": 15, "broaderTerm": 23.6, "nearlyAll": 116.5, "revisitTerm": 16}, "page120": 2.3, "deep120": 15.2, "page500": 5.7, "favorites": 2.6, "text": 2.8, "detail": 1.4},
+    {"host": "candidate", "round": 4, "loadMore": 4.1, "searchInputMs": {"firstTerm": 22.6, "narrowerTerm": 13.6, "broaderTerm": 17.5, "nearlyAll": 100.4, "revisitTerm": 15.7}, "page120": 2.4, "deep120": 14.1, "page500": 5.1, "favorites": 2.1, "text": 2.1, "detail": 1.2},
+    {"host": "electron", "round": 4, "loadMore": 4.1, "searchInputMs": {"firstTerm": 62.2, "narrowerTerm": 48.8, "broaderTerm": 96.4, "nearlyAll": 181.4, "revisitTerm": 50.3}, "page120": 1.8, "deep120": 13, "page500": 5, "favorites": 1.5, "text": 44.2, "detail": 0.5},
+    {"host": "candidate", "round": 5, "loadMore": 4.4, "searchInputMs": {"firstTerm": 22.1, "narrowerTerm": 12.6, "broaderTerm": 20, "nearlyAll": 107.7, "revisitTerm": 14.8}, "page120": 2.9, "deep120": 14.7, "page500": 5.4, "favorites": 2.6, "text": 2.3, "detail": 1.3},
+    {"host": "electron", "round": 5, "loadMore": 4.1, "searchInputMs": {"firstTerm": 56, "narrowerTerm": 50.2, "broaderTerm": 101, "nearlyAll": 195.9, "revisitTerm": 50.5}, "page120": 1.8, "deep120": 12.6, "page500": 4.9, "favorites": 1.6, "text": 45, "detail": 0.6},
+    {"host": "tauri", "round": 5, "loadMore": 5, "searchInputMs": {"firstTerm": 24.1, "narrowerTerm": 13.1, "broaderTerm": 17.1, "nearlyAll": 112.1, "revisitTerm": 20.7}, "page120": 2.8, "deep120": 15.2, "page500": 5.2, "favorites": 2.3, "text": 2.1, "detail": 1.3},
+    {"host": "electron", "round": 6, "loadMore": 4, "searchInputMs": {"firstTerm": 54.1, "narrowerTerm": 46.6, "broaderTerm": 98.4, "nearlyAll": 164.9, "revisitTerm": 47.2}, "page120": 1.7, "deep120": 13.1, "page500": 5, "favorites": 1.6, "text": 46.6, "detail": 0.7},
+    {"host": "tauri", "round": 6, "loadMore": 4.8, "searchInputMs": {"firstTerm": 22.1, "narrowerTerm": 15.6, "broaderTerm": 17.8, "nearlyAll": 101.9, "revisitTerm": 14.7}, "page120": 2.4, "deep120": 13.6, "page500": 5.1, "favorites": 2.2, "text": 2, "detail": 1.3},
+    {"host": "candidate", "round": 6, "loadMore": 6.3, "searchInputMs": {"firstTerm": 27.4, "narrowerTerm": 15, "broaderTerm": 18.4, "nearlyAll": 111, "revisitTerm": 16.1}, "page120": 2.8, "deep120": 14.5, "page500": 5.4, "favorites": 2.6, "text": 2.4, "detail": 1.5}
+  ],
+  "lifecycle": {
+    "sha256": {
+      "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+      "tauri": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+      "sidecar_node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "tauri_nsis": "c5b8339d71c3692f64e361b0e2704521c0c2ed76ba6645cf5b997253c7d15bdc"
+    },
+    "pairs": 6,
+    "pixel_checks": {
+      "launches_passed_including_warmup": 28,
+      "distinct_painted_color_sets": [
+        [
+          [
+            20,
+            56,
+            100
+          ],
+          [
+            60,
+            55,
+            100
+          ],
+          [
+            100,
+            54,
+            100
+          ],
+          [
+            140,
+            56,
+            100
+          ]
+        ]
+      ]
+    },
+    "method": {
+      "profiles": "One four-launch warmup excluded, then alternate host order per pair. Each host first opens a fresh browser/user profile cloned from the same preindexed four-image seed, exits, then starts with those same app/catalog/browser directories. All previously observed children must exit before reopening. New profile does not imply cold OS file cache.",
+      "isolation": "Separate Windows desktops, user data, AppData, settings, catalog, WebView2 and temp directories per host/pair. Synthetic 96x64 to 99x67 PNGs, prepared thumbnail cache, paused background jobs, AI bootstrap disabled, common foreground-rendering switches, private CDP on loopback.",
+      "startup": "Windows process creation (GetProcessTimes, millisecond precision) to CDP page attach, four decoded, viewport-hit-tested thumbnails, two animation frames, and receipt of a viewport PNG. Actual four center pixels match the four fixture colors (lossy thumbnail tolerance 12/255). Attach includes application initialization, page discovery/poll and CDP connection; it is not pure transport overhead. PNG receipt additionally includes capture, encoding and transport. These private desktop timestamps are not physical display measurements.",
+      "viewer": "After the verified gallery screenshot, double-click the first card without a preceding files.detail request; validate original ID and await img.decode(). Close ends at DOM disappearance. paired_interaction.py next opens all four once, then twice more, with an explicit detail read before each open. Those open samples use natural size plus complete, not img.decode(). Three previously unseen originals/launch and eight repeat opens/launch.",
+      "exit": "WM_CLOSE on the actual main window after viewing, to signaled primary process handle and separately to every descendant captured just before close. Idle viewer exit check; active-work shutdown is a different workload.",
+      "statistics": "All time measurements in milliseconds. Each distribution is [p50, nearest-rank p95]. With six launches per host/profile the lifecycle p95 is the observed maximum. Viewer repeat/remaining-first percentiles pool actions, not per-launch medians."
+    },
+    "run_columns": [
+      "pair",
+      "host",
+      "profile",
+      "attach_ms",
+      "four_decoded_ms",
+      "four_after_frames_ms",
+      "screenshot_received_ms",
+      "app_exit_ms",
+      "tree_exit_ms",
+      "first_open_ms",
+      "first_viewer_close_ms",
+      "navigation_retries"
+    ],
+    "measurements": {
+      "electron": {
+        "new": {
+          "attach_ms": [
+            510.454,
+            571.381
+          ],
+          "four_decoded_ms": [
+            671.3,
+            703.5
+          ],
+          "four_after_frames_ms": [
+            693.2,
+            748.6
+          ],
+          "driver_received_ms": [
+            693.585,
+            749.114
+          ],
+          "screenshot_received_ms": [
+            754.034,
+            807.903
+          ],
+          "app_exit_ms": [
+            63.718,
+            84.243
+          ],
+          "tree_exit_ms": [
+            63.736,
+            84.266
+          ],
+          "first_original_ms": [
+            28.95,
+            36.5
+          ],
+          "first_viewer_close_ms": [
+            1.45,
+            2.2
+          ],
+          "remaining_first_original_ms": [
+            6.8,
+            11.6
+          ],
+          "repeat_original_ms": [
+            2.5,
+            4.7
+          ],
+          "repeat_viewer_close_ms": [
+            2.1,
+            3.1
+          ],
+          "ready_when_observer_first_checked": 0
+        },
+        "reopened": {
+          "attach_ms": [
+            505.355,
+            620.375
+          ],
+          "four_decoded_ms": [
+            663.75,
+            875.9
+          ],
+          "four_after_frames_ms": [
+            692.15,
+            880.9
+          ],
+          "driver_received_ms": [
+            692.589,
+            881.49
+          ],
+          "screenshot_received_ms": [
+            751.808,
+            939.172
+          ],
+          "app_exit_ms": [
+            61.089,
+            88.873
+          ],
+          "tree_exit_ms": [
+            61.108,
+            88.9
+          ],
+          "first_original_ms": [
+            29.4,
+            36.2
+          ],
+          "first_viewer_close_ms": [
+            1.5,
+            2.2
+          ],
+          "remaining_first_original_ms": [
+            6.9,
+            8.9
+          ],
+          "repeat_original_ms": [
+            2.5,
+            4.8
+          ],
+          "repeat_viewer_close_ms": [
+            2.1,
+            3.1
+          ],
+          "ready_when_observer_first_checked": 0
+        }
+      },
+      "tauri": {
+        "new": {
+          "attach_ms": [
+            540.51,
+            553.338
+          ],
+          "four_decoded_ms": [
+            631.65,
+            668.6
+          ],
+          "four_after_frames_ms": [
+            699.1,
+            739.9
+          ],
+          "driver_received_ms": [
+            699.534,
+            740.298
+          ],
+          "screenshot_received_ms": [
+            874.093,
+            965.34
+          ],
+          "app_exit_ms": [
+            44.072,
+            48.373
+          ],
+          "tree_exit_ms": [
+            182.01,
+            211.039
+          ],
+          "first_original_ms": [
+            25.65,
+            27.1
+          ],
+          "first_viewer_close_ms": [
+            1.9,
+            2.1
+          ],
+          "remaining_first_original_ms": [
+            9.05,
+            10.8
+          ],
+          "repeat_original_ms": [
+            3.1,
+            4.7
+          ],
+          "repeat_viewer_close_ms": [
+            2.2,
+            3
+          ],
+          "ready_when_observer_first_checked": 0
+        },
+        "reopened": {
+          "attach_ms": [
+            536.039,
+            544.224
+          ],
+          "four_decoded_ms": [
+            648.45,
+            713.5
+          ],
+          "four_after_frames_ms": [
+            722.6,
+            769.8
+          ],
+          "driver_received_ms": [
+            722.998,
+            770.234
+          ],
+          "screenshot_received_ms": [
+            895.88,
+            934.328
+          ],
+          "app_exit_ms": [
+            44.27,
+            50.7
+          ],
+          "tree_exit_ms": [
+            180.227,
+            207.718
+          ],
+          "first_original_ms": [
+            26.65,
+            34.8
+          ],
+          "first_viewer_close_ms": [
+            1.7,
+            1.9
+          ],
+          "remaining_first_original_ms": [
+            9.2,
+            19.4
+          ],
+          "repeat_original_ms": [
+            3.2,
+            4.8
+          ],
+          "repeat_viewer_close_ms": [
+            2.3,
+            3.4
+          ],
+          "ready_when_observer_first_checked": 0
+        }
+      }
+    }
+  },
+  "lifecycleRuns": [
+    [1, "electron", "new", 502.198, 677.6, 695.5, 749.761, 64.142, 64.157, 29.1, 1.5, 0],
+    [1, "electron", "reopened", 494.244, 618.6, 659.9, 722.551, 55.549, 55.565, 28.5, 1.5, 0],
+    [1, "tauri", "new", 525.111, 653.5, 676.2, 842.89, 43.526, 183.662, 25, 1.2, 0],
+    [1, "tauri", "reopened", 532.998, 630.3, 706.0, 870.817, 42.647, 174.88, 25.7, 1.8, 0],
+    [2, "tauri", "new", 545.909, 668.6, 676.9, 862.499, 43.539, 179.413, 24.8, 2.1, 0],
+    [2, "tauri", "reopened", 542.369, 685.4, 710.4, 881.246, 42.681, 173.38, 25.3, 1.6, 0],
+    [2, "electron", "new", 476.183, 661.0, 667.7, 717.624, 62.509, 62.528, 27.6, 1.5, 0],
+    [2, "electron", "reopened", 484.999, 614.8, 654.9, 717.646, 58.641, 58.659, 29.6, 1.3, 0],
+    [3, "electron", "new", 494.798, 665.0, 673.7, 722.438, 59.456, 59.473, 26.8, 1.4, 0],
+    [3, "electron", "reopened", 482.041, 613.4, 654.6, 722.709, 58.239, 58.257, 27.5, 1.5, 0],
+    [3, "tauri", "new", 530.87, 565.0, 702.1, 885.687, 44.605, 211.039, 24, 1.5, 0],
+    [3, "tauri", "reopened", 544.224, 616.1, 750.9, 929.656, 45.859, 189.513, 34.8, 1.9, 0],
+    [4, "tauri", "new", 535.112, 648.2, 737.3, 965.34, 43.273, 177.975, 26.3, 1.9, 0],
+    [4, "tauri", "reopened", 537.911, 666.6, 677.3, 850.329, 41.53, 176.012, 27.6, 1.6, 0],
+    [4, "electron", "new", 518.711, 650.5, 690.9, 758.306, 63.294, 63.315, 28.8, 1.4, 0],
+    [4, "electron", "reopened", 620.375, 875.9, 880.9, 939.172, 88.873, 88.9, 36.2, 2.2, 0],
+    [5, "electron", "new", 571.381, 703.5, 748.6, 807.903, 83.848, 83.866, 31.5, 1.4, 0],
+    [5, "electron", "reopened", 533.742, 708.9, 727.5, 782.167, 78.34, 78.367, 33.2, 2.1, 0],
+    [5, "tauri", "new", 549.655, 615.1, 739.9, 931.622, 45.016, 180.358, 27, 1.9, 0],
+    [5, "tauri", "reopened", 532.976, 713.5, 769.8, 934.328, 48.751, 207.718, 32, 1.9, 0],
+    [6, "tauri", "new", 553.338, 578.8, 696.1, 860.485, 48.373, 192.02, 27.1, 2.1, 0],
+    [6, "tauri", "reopened", 534.168, 590.8, 734.8, 910.514, 50.7, 184.442, 24.8, 1.6, 0],
+    [6, "electron", "new", 536.53, 683.9, 736.3, 806.352, 84.243, 84.266, 36.5, 2.2, 0],
+    [6, "electron", "reopened", 516.466, 720.1, 724.4, 780.908, 63.537, 63.557, 29.2, 1.4, 0]
+  ],
+  "importMedians": {
+    "electron": {
+      "scan_ms": 13.08,
+      "process_ms": 433.88,
+      "rescan_ms": 6.01
+    },
+    "tauri": {
+      "scan_ms": 14.120000000000001,
+      "process_ms": 409.69,
+      "rescan_ms": 6.845000000000001
+    }
+  },
+  "importRuns": [
+    {"pair": 0, "warmup": true, "mode": "electron", "scan_ms": 13.82, "process_ms": 428.36, "rescan_ms": 6.37, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 2246.642},
+    {"pair": 0, "warmup": true, "mode": "tauri", "scan_ms": 16.87, "process_ms": 406.23, "rescan_ms": 6.48, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1586.429},
+    {"pair": 1, "warmup": false, "mode": "tauri", "scan_ms": 13.99, "process_ms": 396.29, "rescan_ms": 6.87, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1527.583},
+    {"pair": 1, "warmup": false, "mode": "electron", "scan_ms": 13.02, "process_ms": 418.36, "rescan_ms": 6.86, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1727.368},
+    {"pair": 2, "warmup": false, "mode": "electron", "scan_ms": 12.41, "process_ms": 403.82, "rescan_ms": 4.97, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1601.457},
+    {"pair": 2, "warmup": false, "mode": "tauri", "scan_ms": 14.25, "process_ms": 412.29, "rescan_ms": 6.74, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1567.27},
+    {"pair": 3, "warmup": false, "mode": "tauri", "scan_ms": 13.26, "process_ms": 407.09, "rescan_ms": 6.82, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1478.713},
+    {"pair": 3, "warmup": false, "mode": "electron", "scan_ms": 13.14, "process_ms": 466.07, "rescan_ms": 5.8, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1719.537},
+    {"pair": 4, "warmup": false, "mode": "electron", "scan_ms": 13.9, "process_ms": 449.4, "rescan_ms": 6.22, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1784.734},
+    {"pair": 4, "warmup": false, "mode": "tauri", "scan_ms": 14.35, "process_ms": 447.41, "rescan_ms": 7.53, "signature": "964d6e357aee7e2aa7911f57e026fb796c9999ae40c87cc55085d3bf3c3c9837", "valid": 36, "repaired": true, "missing": 1, "closed_ms": 1703.947}
+  ],
+  "transportMediansMs": {
+    "baseline": {
+      "1": 2.15,
+      "8": 5.55,
+      "32": 12.8
+    },
+    "candidate": {
+      "1": 1.925,
+      "8": 5.075,
+      "32": 15.05
+    }
+  },
+  "transportRuns": [
+    {"pair": 1, "build": "candidate", "threads_before": 27, "1": 1.65, "threads_after_1": 27, "8": 4.1, "threads_after_8": 27, "32": 11.5, "threads_after_32": 27, "host_peak_private_bytes": 13107200, "closed_ms": 1131.394},
+    {"pair": 1, "build": "baseline", "threads_before": 26, "1": 1.6, "threads_after_1": 26, "8": 3.95, "threads_after_8": 26, "32": 11.85, "threads_after_32": 26, "host_peak_private_bytes": 13172736, "closed_ms": 1271.491},
+    {"pair": 2, "build": "baseline", "threads_before": 29, "1": 1.8, "threads_after_1": 29, "8": 4.85, "threads_after_8": 29, "32": 11.9, "threads_after_32": 29, "host_peak_private_bytes": 13004800, "closed_ms": 1248.833},
+    {"pair": 2, "build": "candidate", "threads_before": 29, "1": 1.7, "threads_after_1": 29, "8": 4.4, "threads_after_8": 29, "32": 12.25, "threads_after_32": 29, "host_peak_private_bytes": 13381632, "closed_ms": 1202.115},
+    {"pair": 3, "build": "candidate", "threads_before": 28, "1": 1.8, "threads_after_1": 28, "8": 4.2, "threads_after_8": 28, "32": 9.6, "threads_after_32": 28, "host_peak_private_bytes": 13316096, "closed_ms": 1050.329},
+    {"pair": 3, "build": "baseline", "threads_before": 29, "1": 1.55, "threads_after_1": 29, "8": 4.0, "threads_after_8": 29, "32": 10.35, "threads_after_32": 29, "host_peak_private_bytes": 13225984, "closed_ms": 1082.882},
+    {"pair": 4, "build": "baseline", "threads_before": 29, "1": 2.95, "threads_after_1": 29, "8": 6.25, "threads_after_8": 29, "32": 13.7, "threads_after_32": 29, "host_peak_private_bytes": 12423168, "closed_ms": 1372.503},
+    {"pair": 4, "build": "candidate", "threads_before": 28, "1": 2.05, "threads_after_1": 28, "8": 8.6, "threads_after_8": 28, "32": 17.85, "threads_after_32": 28, "host_peak_private_bytes": 13258752, "closed_ms": 1692.124},
+    {"pair": 5, "build": "candidate", "threads_before": 28, "1": 2.15, "threads_after_1": 28, "8": 5.75, "threads_after_8": 28, "32": 28.2, "threads_after_32": 28, "host_peak_private_bytes": 13225984, "closed_ms": 1868.7},
+    {"pair": 5, "build": "baseline", "threads_before": 28, "1": 2.5, "threads_after_1": 28, "8": 11.4, "threads_after_8": 28, "32": 47.75, "threads_after_32": 28, "host_peak_private_bytes": 13590528, "closed_ms": 2947.671},
+    {"pair": 6, "build": "baseline", "threads_before": 28, "1": 4.35, "threads_after_1": 28, "8": 9.45, "threads_after_8": 28, "32": 41.55, "threads_after_32": 28, "host_peak_private_bytes": 14168064, "closed_ms": 3045.111},
+    {"pair": 6, "build": "candidate", "threads_before": 28, "1": 3.7, "threads_after_1": 28, "8": 9.1, "threads_after_8": 28, "32": 38.85, "threads_after_32": 28, "host_peak_private_bytes": 12328960, "closed_ms": 2945.448}
+  ],
+  "transportChecks": {
+    "disconnect": {
+      "rejected": 64,
+      "closed_ms": 1201.531
+    },
+    "bulk": {
+      "ratedAndRestored": 2000,
+      "requestBytes": 78024,
+      "pageBytes": 804047,
+      "closed_ms": 1028.174
+    }
+  },
+  "progress": [
+    {"seconds": 2.9902, "gapsMs": [1001.2, 1000.5], "powerEvents": 3, "payloadSha256": "77bfe5b16ebcb87002a3a0ea839e8517fd70f667aa7e0efbbbb565a3872388e7", "payloadBytesWithoutTimestamp": 751, "host": {"cycles": 10732061, "cpuMs": 15.625, "endPrivateBytes": 8687616}, "backend": {"cycles": 13541041, "cpuMs": 0.0, "endPrivateBytes": 77950976}, "tree": {"cycles": 437527688, "cpuMs": 109.375, "endPrivateBytes": 390279168}, "newOrExitedPids": 0, "pair": 0, "roots": 1, "build": "baseline"},
+    {"seconds": 2.9914, "gapsMs": [1000.9, 1000.9], "powerEvents": 3, "payloadSha256": "77bfe5b16ebcb87002a3a0ea839e8517fd70f667aa7e0efbbbb565a3872388e7", "payloadBytesWithoutTimestamp": 751, "host": {"cycles": 10211837, "cpuMs": 0.0, "endPrivateBytes": 8568832}, "backend": {"cycles": 13527439, "cpuMs": 0.0, "endPrivateBytes": 78721024}, "tree": {"cycles": 399652563, "cpuMs": 78.125, "endPrivateBytes": 375853056}, "newOrExitedPids": 0, "pair": 0, "roots": 1, "build": "candidate"},
+    {"seconds": 2.9965, "gapsMs": [1002.0, 1002.3], "powerEvents": 3, "payloadSha256": "a1d42af1ca56ec3be22c1c5651b377242a54cef920e12c927174f6134443522e", "payloadBytesWithoutTimestamp": 144963, "host": {"cycles": 24821968, "cpuMs": 0.0, "endPrivateBytes": 7966720}, "backend": {"cycles": 24667624, "cpuMs": 0.0, "endPrivateBytes": 88559616}, "tree": {"cycles": 492001016, "cpuMs": 140.625, "endPrivateBytes": 457646080}, "newOrExitedPids": 0, "pair": 0, "roots": 500, "build": "baseline"},
+    {"seconds": 2.995, "gapsMs": [1001.5, 1002.4], "powerEvents": 3, "payloadSha256": "a1d42af1ca56ec3be22c1c5651b377242a54cef920e12c927174f6134443522e", "payloadBytesWithoutTimestamp": 144963, "host": {"cycles": 21696818, "cpuMs": 0.0, "endPrivateBytes": 8200192}, "backend": {"cycles": 25913086, "cpuMs": 0.0, "endPrivateBytes": 97652736}, "tree": {"cycles": 488481344, "cpuMs": 78.125, "endPrivateBytes": 468738048}, "newOrExitedPids": 0, "pair": 0, "roots": 500, "build": "candidate"}
+  ],
+  "watched": {
+    "stages": {
+      "four_watched": {
+        "semantic_sha256": "5b2e71ab21f9e74fd3f03745b913182938f8e934c0488912c8513ffd76a5c95f",
+        "files": 4,
+        "scan_paused": false,
+        "images_paused": true,
+        "jobs": [],
+        "previous_times": [
+          1797037993170,
+          [
+            1797037991944
+          ],
+          6
+        ],
+        "candidate_times": [
+          1797037998652,
+          [
+            1797037997484
+          ],
+          5
+        ]
+      },
+      "five_watched": {
+        "semantic_sha256": "b88d797e409ab1aa2b727df767548c02033e4e09a372ec9c978398ba0e15eabb",
+        "files": 5,
+        "scan_paused": false,
+        "images_paused": true,
+        "jobs": [],
+        "previous_times": [
+          1797037994172,
+          [
+            1797037993951
+          ],
+          6
+        ],
+        "candidate_times": [
+          1797037999654,
+          [
+            1797037999420
+          ],
+          4
+        ]
+      },
+      "scan_paused": {
+        "semantic_sha256": "5b7dd55bac5a6003e120092e80be975d9239e1f29b9090218aafefcfba8c6a6a",
+        "files": 5,
+        "scan_paused": true,
+        "images_paused": true,
+        "jobs": [],
+        "previous_times": [
+          1797037995173,
+          [
+            1797037993951
+          ],
+          6
+        ],
+        "candidate_times": [
+          1797038000655,
+          [
+            1797037999420
+          ],
+          4
+        ]
+      },
+      "scan_resumed": {
+        "semantic_sha256": "e69e27c251cc78074da88b600366e47f018519ecf7bba1e7d01dbabb04eddbe4",
+        "files": 5,
+        "scan_paused": false,
+        "images_paused": true,
+        "jobs": [],
+        "previous_times": [
+          1797037996174,
+          [
+            1797037995186
+          ],
+          5
+        ],
+        "candidate_times": [
+          1797038001656,
+          [
+            1797038000671
+          ],
+          4
+        ]
+      },
+      "tray_eligible": {
+        "semantic_sha256": "693f3f50e54aa83f4961742dcb612816004f9febe38164536adb5d82f6c55928",
+        "files": 5,
+        "scan_paused": false,
+        "images_paused": true,
+        "jobs": [
+          {
+            "status": "waiting",
+            "count": 1
+          }
+        ],
+        "previous_times": [
+          1797037997176,
+          [
+            1797037995186
+          ],
+          5
+        ],
+        "candidate_times": [
+          1797038002657,
+          [
+            1797038000671
+          ],
+          4
+        ]
+      },
+      "tray_applied": {
+        "semantic_sha256": "dd3d48ab67664451ac8784da91b337fa03ec274e7da8460a60d4a86d75bcfd21",
+        "files": 5,
+        "scan_paused": false,
+        "images_paused": true,
+        "jobs": [
+          {
+            "status": "waiting",
+            "count": 1
+          }
+        ],
+        "previous_times": [
+          1797037997181,
+          [
+            1797037995186
+          ],
+          5
+        ],
+        "candidate_times": [
+          1797038002676,
+          [
+            1797038000671
+          ],
+          4
+        ]
+      }
+    },
+    "previous": {
+      "events": 12,
+      "target": "tauri.localhost/main gallery",
+      "marker": "新增（玫瑰🌹 & '雪'）.png",
+      "tray_pause_ms": 3.71,
+      "five_names": [
+        "囍\\10203040_p0.png",
+        "囍\\10203042_p0.png",
+        "新增（玫瑰🌹 & '雪'）.png",
+        "鱚\\10203041_p0.png",
+        "鱚\\10203043_p0.png"
+      ]
+    },
+    "candidate": {
+      "events": 12,
+      "target": "tauri.localhost/main gallery",
+      "marker": "新增（玫瑰🌹 & '雪'）.png",
+      "tray_pause_ms": 3.88,
+      "five_names": [
+        "囍\\10203040_p0.png",
+        "囍\\10203042_p0.png",
+        "新增（玫瑰🌹 & '雪'）.png",
+        "鱚\\10203041_p0.png",
+        "鱚\\10203043_p0.png"
+      ]
+    }
+  },
+  "artwork": {
+    "runs": [
+      {
+        "states": [
+          {
+            "id": "26653bb8-7bfe-455e-9499-6fdf06c01451",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451"
+            ],
+            "title": "10203040_p0.png\n1 / 已加载 4",
+            "pixel_sha256": "71f6b607e326439d4b3f0409de4185f22e3ac5f316f4977e2f333dbcad2fa817",
+            "queries": [
+              "10203040"
+            ]
+          },
+          {
+            "id": "6ec90f26-3f76-44af-854d-ff3063aefcb2",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "title": "10203042_p0.png\n2 / 已加载 4",
+            "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+            "queries": [
+              "10203040"
+            ]
+          },
+          {
+            "id": "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f",
+            "strip": [],
+            "active": [],
+            "title": "10203043_p0.png\n3 / 已加载 4",
+            "pixel_sha256": "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+            "queries": []
+          },
+          {
+            "id": "80cde65d-01cf-4a97-b6dd-f402ac6c5203",
+            "strip": [],
+            "active": [],
+            "title": "10203041_p0.png\n4 / 已加载 4",
+            "pixel_sha256": "e4f4b1fc2d658ce7e2ecf2edf27c6bfc7b00881302a6f29ee601b0c02439a8f0",
+            "queries": [
+              "10203041"
+            ]
+          },
+          {
+            "id": "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f",
+            "strip": [],
+            "active": [],
+            "title": "10203043_p0.png\n3 / 已加载 4",
+            "pixel_sha256": "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+            "queries": []
+          },
+          {
+            "id": "6ec90f26-3f76-44af-854d-ff3063aefcb2",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "title": "10203042_p0.png\n2 / 已加载 4",
+            "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+            "queries": [
+              "10203040"
+            ]
+          },
+          {
+            "id": "26653bb8-7bfe-455e-9499-6fdf06c01451",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451"
+            ],
+            "title": "10203040_p0.png\n1 / 已加载 4",
+            "pixel_sha256": "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+            "queries": [
+              "10203040"
+            ]
+          }
+        ],
+        "query_count": 5,
+        "late_reply": {
+          "id": "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f",
+          "strip": [],
+          "active": [],
+          "title": "10203043_p0.png\n3 / 已加载 4"
+        },
+        "cases": {
+          "artworks": {
+            "80cde65d-01cf-4a97-b6dd-f402ac6c5203": "10203041",
+            "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f": null,
+            "26653bb8-7bfe-455e-9499-6fdf06c01451": "10203040",
+            "6ec90f26-3f76-44af-854d-ff3063aefcb2": "10203040"
+          },
+          "expected_sorted_ids": {
+            "10203041": [
+              "80cde65d-01cf-4a97-b6dd-f402ac6c5203"
+            ],
+            "10203040": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ]
+          }
+        },
+        "closed_ms": 1748.842
+      },
+      {
+        "states": [
+          {
+            "id": "26653bb8-7bfe-455e-9499-6fdf06c01451",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451"
+            ],
+            "title": "10203040_p0.png\n1 / 已加载 4",
+            "pixel_sha256": "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+            "queries": [
+              "10203040"
+            ]
+          },
+          {
+            "id": "6ec90f26-3f76-44af-854d-ff3063aefcb2",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "title": "10203042_p0.png\n2 / 已加载 4",
+            "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+            "queries": [
+              "10203040"
+            ]
+          },
+          {
+            "id": "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f",
+            "strip": [],
+            "active": [],
+            "title": "10203043_p0.png\n3 / 已加载 4",
+            "pixel_sha256": "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+            "queries": []
+          },
+          {
+            "id": "80cde65d-01cf-4a97-b6dd-f402ac6c5203",
+            "strip": [],
+            "active": [],
+            "title": "10203041_p0.png\n4 / 已加载 4",
+            "pixel_sha256": "e4f4b1fc2d658ce7e2ecf2edf27c6bfc7b00881302a6f29ee601b0c02439a8f0",
+            "queries": [
+              "10203041"
+            ]
+          },
+          {
+            "id": "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f",
+            "strip": [],
+            "active": [],
+            "title": "10203043_p0.png\n3 / 已加载 4",
+            "pixel_sha256": "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+            "queries": []
+          },
+          {
+            "id": "6ec90f26-3f76-44af-854d-ff3063aefcb2",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "title": "10203042_p0.png\n2 / 已加载 4",
+            "pixel_sha256": "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+            "queries": [
+              "10203040"
+            ]
+          },
+          {
+            "id": "26653bb8-7bfe-455e-9499-6fdf06c01451",
+            "strip": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ],
+            "active": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451"
+            ],
+            "title": "10203040_p0.png\n1 / 已加载 4",
+            "pixel_sha256": "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+            "queries": [
+              "10203040"
+            ]
+          }
+        ],
+        "query_count": 5,
+        "late_reply": {
+          "id": "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f",
+          "strip": [],
+          "active": [],
+          "title": "10203043_p0.png\n3 / 已加载 4"
+        },
+        "cases": {
+          "artworks": {
+            "80cde65d-01cf-4a97-b6dd-f402ac6c5203": "10203041",
+            "29337e77-9cc6-4c30-a7e7-d4ed4caf0e8f": null,
+            "26653bb8-7bfe-455e-9499-6fdf06c01451": "10203040",
+            "6ec90f26-3f76-44af-854d-ff3063aefcb2": "10203040"
+          },
+          "expected_sorted_ids": {
+            "10203041": [
+              "80cde65d-01cf-4a97-b6dd-f402ac6c5203"
+            ],
+            "10203040": [
+              "26653bb8-7bfe-455e-9499-6fdf06c01451",
+              "6ec90f26-3f76-44af-854d-ff3063aefcb2"
+            ]
+          }
+        },
+        "closed_ms": 1795.274
+      }
+    ],
+    "screenshots": [
+      {
+        "changed_pixels": 3,
+        "max_channel_delta": 1,
+        "size": [
+          1184,
+          80
+        ],
+        "differencesXYBeforeAfter": [
+          [
+            736,
+            10,
+            [
+              43,
+              45,
+              49
+            ],
+            [
+              43,
+              45,
+              50
+            ]
+          ],
+          [
+            735,
+            71,
+            [
+              43,
+              45,
+              49
+            ],
+            [
+              42,
+              45,
+              49
+            ]
+          ],
+          [
+            736,
+            71,
+            [
+              43,
+              45,
+              49
+            ],
+            [
+              43,
+              45,
+              50
+            ]
+          ]
+        ]
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0,
+        "size": [
+          1184,
+          80
+        ]
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0,
+        "size": [
+          99,
+          67
+        ]
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0,
+        "size": [
+          97,
+          65
+        ]
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0,
+        "size": [
+          99,
+          67
+        ]
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0,
+        "size": [
+          1184,
+          80
+        ]
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0,
+        "size": [
+          1184,
+          80
+        ]
+      }
+    ]
+  },
+  "fileActions": {
+    "file_menu": [
+      "复制图片",
+      "复制文件",
+      "复制路径",
+      "用默认程序打开",
+      "打开所在文件夹",
+      "移到回收站"
+    ],
+    "delete_shortcut": true,
+    "gallery_drag_rechecked": true,
+    "default_button": "取消",
+    "canceled": true,
+    "fingerprint_rechecked": true,
+    "recycled_and_catalog_updated": true,
+    "restored_sha256": "2ba95f9985c56a8517180fa2b8edcaf3a1410ea955dc98dc2b369fba0825a84a",
+    "invalid_requests_rejected": true,
+    "closed_ms": 2272.054,
+    "sidecar": {
+      "unicodeOriginal": true,
+      "partialCopy": true,
+      "clipboardWriteError": true,
+      "exclusiveDrag": true,
+      "closedImageStream": true,
+      "imageDimensions": [
+        96,
+        64
+      ],
+      "catalogAndCandidateURLs": true
+    },
+    "shell_opened_hidden_fixture": true
+  }
+}

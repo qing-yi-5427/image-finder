@@ -53,6 +53,7 @@ window.deep = {
   },
   more: async (depth) => {
     // The product footer dispatches the real pagination request for each page.
+    const started = performance.now();
     while(+deep.grid().dataset.loaded < depth) {
       const before=+deep.grid().dataset.loaded;
       await new Promise((ok,fail)=>{
@@ -66,6 +67,7 @@ window.deep = {
         document.querySelector('.if-gallery-end button').click();
       });
     }
+    const pageMs = performance.now() - started;
     if(depth>120){
       const scroll=deep.scroll();
       scroll.scrollTop=Math.max(0,scroll.scrollHeight-scroll.clientHeight-2200);
@@ -73,6 +75,7 @@ window.deep = {
       if(!scroll.scrollTop||deep.card()) throw Error('Deep viewport did not advance');
       scroll.scrollTop=0;
     }
+    return pageMs;
   }
 };true"""
 
@@ -109,7 +112,7 @@ def inspect(args, depth):
             cdp("Emulation.setDeviceMetricsOverride", {"width":1184,"height":761,"deviceScaleFactor":1,"mobile":False})
             wait_for(lambda: js("document.querySelector('.if-virtual-canvas')?.dataset.total"), lambda v:v=="30000", "initial gallery")
             js(BOOTSTRAP)
-            js(f"deep.more({depth}).then(()=>deep.ready=true,e=>deep.ready=String(e));true")
+            js(f"deep.more({depth}).then(ms=>{{deep.pageMs=ms;deep.ready=true;}},e=>deep.ready=String(e));true")
             ready=wait_for(lambda: js("deep.ready"), bool, "product pagination", timeout=120)
             assert ready is True, ready
             wait_for(lambda: js("!!deep.favorite() && deep.scroll().scrollTop===0 && deep.card().querySelector('img')?.naturalWidth>0"),bool,"same visible card")
@@ -141,14 +144,19 @@ def inspect(args, depth):
                     rows.append(dict(action="favorite" if favorite else "undo",iteration=iteration,
                                      kind="diagnostic" if diagnostic else "measured" if iteration else "warmup",
                                      ms=marks,focus=after["focus"],**({"ipc":wire} if diagnostic else {})))
-            return dict(screen=before,samples=rows)
+            return dict(screen=before,samples=rows, paginationMs=js("deep.pageMs"))
     return scenario
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    for key in ("seed","out","electron","tauri"):
-        parser.add_argument("--"+key,type=lambda s:Path(s).resolve(),required=True)
+    def absolute(value):
+        return Path(value).resolve()
+    for key in ("seed","out","tauri"):
+        parser.add_argument("--"+key, type=absolute, required=True)
+    baseline = parser.add_mutually_exclusive_group(required=True)
+    baseline.add_argument("--electron", type=absolute)
+    baseline.add_argument("--baseline-tauri", type=absolute)
     parser.add_argument("--depth",type=int,default=12000)
     parser.add_argument("--rounds",type=int,default=2)
     parser.add_argument("--repeats",type=int,default=3)
@@ -160,12 +168,13 @@ def main():
     with sqlite3.connect(template/"catalog/catalog.sqlite") as db:
         db.execute("UPDATE files SET favorite=0 WHERE id='probe-29995'")
     results=[]
-    treatments=[("electron",120),("tauri",args.depth),("tauri",120),("electron",args.depth)]
+    previous = "electron" if args.electron else "baseline_tauri"
+    treatments=[(previous,120),("tauri",args.depth),("tauri",120),(previous,args.depth)]
     for round_id in range(args.rounds):
         for mode,depth in (reversed(treatments) if round_id%2 else treatments):
             directory=args.out/f"{round_id}-{mode}-{depth}"
             shutil.copytree(template,directory)
-            result=sample(mode,getattr(args,mode),args.seed,directory,scenario=inspect(args,depth),
+            result=sample("electron" if mode=="electron" else "tauri",getattr(args,mode),args.seed,directory,scenario=inspect(args,depth),
                           resume_test_profile=True,foreground_timing=True)
             result.update(host=mode,depth=depth,round=round_id)
             results.append(result)

@@ -1,5 +1,6 @@
 import { api } from "./client";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { supportsFavoritePatch, type FavoritePatch } from "../src/contracts.js";
 import type {
   FileItem,
   FileDetail,
@@ -23,6 +24,12 @@ import { TasksPage, DirectoriesPage, SettingsPage } from "./UtilityPages";
 import { AiRunButton } from "./AiPanel";
 import { appendGalleryPage, priorityFileBatches, composeQuery, titleOf, type Layout } from "./model";
 type GalleryStats = Pick<ProgressEvent, "catalogRevision" | "files" | "features" | "jobs" | "roots"> & { running: boolean };
+function galleryVersion(stats: ProgressEvent | GalleryStats | null) {
+  return JSON.stringify([
+    stats?.catalogRevision, stats?.files, stats?.features, stats?.jobs,
+    stats?.roots.map((root) => [root.id, root.status, root.lastScanAt]),
+  ]);
+}
 type Screen =
   | "gallery"
   | "tags"
@@ -125,10 +132,12 @@ export default function App() {
     request = useRef(0),
     inFlight = useRef(false),
     itemsRef = useRef(items),
+    prefixRevision = useRef<string | undefined>(undefined),
     conditionHistory = useRef<{ filter: Filter; query: string }[]>([]);
   // IPC completions can be batched into one render. Keep page merges and version
   // checks on the same snapshot even when two different pages finish together.
-  const showItems = useCallback((next: FileItem[]) => {
+  const showItems = useCallback((next: FileItem[], revision?: string) => {
+    prefixRevision.current = revision;
     itemsRef.current = next;
     setItems(next);
   }, []);
@@ -168,15 +177,16 @@ export default function App() {
       JSON.stringify(old.jobs) === JSON.stringify(jobs) && JSON.stringify(old.roots) === JSON.stringify(roots)
       ? old : { catalogRevision, files, features, jobs, roots, running });
   }, []);
-  const refreshMeta = useCallback(async () => {
+  const refreshMeta = useCallback(async (favoriteSnapshot = false) => {
     const [s, t, c] = await Promise.all([
-      api.invoke("system.stats", {}),
+      api.invoke("system.stats", favoriteSnapshot ? { favoriteSnapshot: true } : {}),
       api.invoke("tags.list", { limit: 100 }),
       api.invoke("collections.list", {}),
     ]);
     updateStats(s);
     setTags(t);
     setCollections(c);
+    return s;
   }, [updateStats]);
   useEffect(() => {
     void refreshMeta().catch((e) => notify(e.message, undefined, "error"));
@@ -221,15 +231,12 @@ export default function App() {
   const scopeRoot = stats?.roots.find(r => r.id === (directory?.[0] ?? (section.startsWith("root:") ? section.slice(5) : "")));
   const locationTitle = scopeRoot ? scopeRoot.path + (directory?.[1] ? "\\" + directory[1].replaceAll("/", "\\") : "") : title;
   const queryRequest: QueryRequest = { ...composeQuery({missing:false,...filter}, searchMode === "keyword" ? query : "", scope, sort, stacked), ...(searchMode === "semantic" && semanticQuery.trim() ? { semantic: { query: semanticQuery.trim() } } : {}) };
+  if (screen === "gallery" && section === "all" && supportsFavoritePatch(queryRequest))
+    queryRequest.favoriteSnapshot = true;
   const queryKey = JSON.stringify(queryRequest);
   const queryRef = useRef(queryRequest);
   queryRef.current = queryRequest;
-  const dirtyKey = JSON.stringify([
-    stats?.catalogRevision, stats?.files,
-    stats?.features,
-    stats?.jobs,
-    stats?.roots.map((r) => [r.id, r.status, r.lastScanAt]),
-  ]);
+  const dirtyKey = galleryVersion(stats);
   const dirtyRef = useRef(dirtyKey);
   dirtyRef.current = dirtyKey;
   const viewportPage = useRef(0),
@@ -251,10 +258,11 @@ export default function App() {
       const next = reset ? result.items : appendGalleryPage(old, result.items);
       // Overlapping results can arrive while the catalog is being reordered.
       // Only treat a page as current when every returned row occupies its expected offset.
-      if (offset % 120 === 0 && (reset || (old.length === offset && next.length === offset + result.items.length)))
+      const contiguous = result.offset === offset && old.length === offset && next.length === offset + result.items.length;
+      if (offset % 120 === 0 && (reset || contiguous))
         pageVersions.current.set(offset, version);
       setSemanticCoverage(result.semantic ?? null);
-      showItems(next);
+      showItems(next, reset || (contiguous && prefixRevision.current === result.revision) ? result.revision : undefined);
       setTotal(result.total);
     } catch (e) {
       if (token === request.current)
@@ -276,6 +284,8 @@ export default function App() {
     showItems([]);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     if (screen === "gallery" && galleryReturn.current?.gallery) {
+      request.current++;
+      inFlight.current = false;
       const saved = galleryReturn.current;
       showItems(saved.gallery!.items);
       setTotal(saved.gallery!.total);
@@ -303,6 +313,7 @@ export default function App() {
     inFlight.current = true;
     setLoading(true);
     const result: FileItem[] = [];
+    let revision: string | undefined;
     try {
       let count = 0;
       do {
@@ -312,11 +323,13 @@ export default function App() {
           limit: Math.min(500, Math.max(120, keep - result.length)),
         });
         if (token !== request.current) return;
+        if (!result.length) revision = page.revision;
+        else if (revision !== page.revision) revision = undefined;
         result.push(...page.items);
         count = page.total;
         if (!page.items.length) break;
       } while (result.length < Math.min(keep, count));
-      showItems(result);
+      showItems(result, revision);
       setTotal(count);
     } finally {
       if (token === request.current) {
@@ -400,7 +413,7 @@ export default function App() {
           itemsRef.current.length &&
           (page.total !== totalRef.current || changedIds)
         ) {
-          showItems(page.items);
+          showItems(page.items, page.revision);
           setTotal(page.total);
           viewportPage.current = 0;
           pageVersions.current.clear();
@@ -412,11 +425,14 @@ export default function App() {
         const old = itemsRef.current;
         if (offset > old.length) continue;
         const cached = old.slice(offset, offset + 120);
+        // A partial reread cannot certify the other pages at a newer database revision.
+        const revision = (offset === 0 && old.length <= page.items.length) || prefixRevision.current === page.revision
+          ? page.revision : undefined;
         if (old.length > page.total || JSON.stringify(cached) !== JSON.stringify(page.items)) {
           const next = old.slice(0, page.total);
           next.splice(offset, 120, ...page.items);
-          showItems(next);
-        }
+          showItems(next, revision);
+        } else prefixRevision.current = revision;
         setTotal(page.total);
         pageVersions.current.set(offset, version);
       }
@@ -538,16 +554,50 @@ export default function App() {
       setQuery(previous.query);
     }
   };
-  const refreshAfter = async () => {
-    await Promise.all([refreshFiles(), refreshDetail(), refreshMeta()]);
+  const favoriteSnapshot = (allowAppend = false) => queryRef.current.favoriteSnapshot && prefixRevision.current &&
+      (allowAppend || !inFlight.current) && !visibleRefreshing.current && !freezePages.current
+    ? { revision: prefixRevision.current, items: itemsRef.current, request: request.current } : undefined;
+  const applyFavorite = (snapshot: NonNullable<ReturnType<typeof favoriteSnapshot>>, patch: FavoritePatch) => {
+    // An append with the same request will merge into the updated itemsRef.
+    const current = favoriteSnapshot(true);
+    if (!current || current.request !== snapshot.request || current.items !== snapshot.items ||
+        current.revision !== snapshot.revision || patch.before !== snapshot.revision) return false;
+    const index = current.items.findIndex(item => item.id === patch.fileId);
+    if (index < 0) return false;
+    // Reflect the committed value without waiting for the tags and collections lists.
+    const next = current.items.slice();
+    next[index] = { ...next[index], favorite: patch.favorite };
+    showItems(next, patch.after);
+    return true;
+  };
+  const refreshAfter = async (snapshot?: ReturnType<typeof favoriteSnapshot>, patch?: FavoritePatch) => {
+    if (!snapshot || !patch || !applyFavorite(snapshot, patch)) {
+      await Promise.all([refreshFiles(), detailRefreshRef.current(), refreshMeta()]);
+      return;
+    }
+    // Reconcile intervening writes before reporting success. A newer query already
+    // observes the commit and owns its own results, loading state and errors.
+    const [metadata] = await Promise.all([refreshMeta(true), detailRefreshRef.current()]).catch(async error => {
+      if (request.current === snapshot.request) await refreshFiles();
+      throw error;
+    });
+    if (request.current !== snapshot.request) return;
+    if (metadata.favoriteRevision !== patch.after) {
+      await refreshFiles();
+    } else if (prefixRevision.current === patch.after) {
+      // Every loaded page now includes this edit. Reconcile only on the next change.
+      const version = galleryVersion(metadata);
+      for (const offset of pageVersions.current.keys()) pageVersions.current.set(offset, version);
+    }
   };
   const fileOperations = useFileOperations({onChanged:async()=>{setSelected([]);setDirectoryRevision(value=>value+1);await refreshAfter();},notify});
   const favorite = (file: FileItem) =>
     void organize([file.id], "favorite", !file.favorite);
-  const undoOrganization = (undoId: string) =>
+  const undoOrganization = (undoId: string, singleFavorite = false) =>
     void run(async () => {
-      await api.invoke("organization.undo", { undoId });
-      await refreshAfter();
+      const snapshot = singleFavorite ? favoriteSnapshot() : undefined;
+      const result = await api.invoke("organization.undo", { undoId, favoriteSnapshot: snapshot ? true : undefined });
+      await refreshAfter(snapshot, result?.favoritePatch);
       notify("已撤销整理操作");
     });
   const organize = async (
@@ -556,16 +606,19 @@ export default function App() {
     value: boolean | number,
   ) =>
     run(async () => {
+      const singleFavorite = field === "favorite" && ids.length === 1;
+      const snapshot = singleFavorite ? favoriteSnapshot() : undefined;
       const result = await api.invoke("organization.apply", {
         fileIds: ids,
+        favoriteSnapshot: snapshot ? true : undefined,
         ...(field === "favorite"
           ? { favorite: value as boolean }
           : { rating: value as number }),
       });
-      await refreshAfter();
+      await refreshAfter(snapshot, result.favoritePatch);
       notify(
         `已为 ${ids.length} 张图片保存${field === "favorite" ? "收藏状态" : "评分"}`,
-        () => undoOrganization(result.undoId),
+        () => undoOrganization(result.undoId, singleFavorite),
       );
     });
   const tagAction = (

@@ -1,5 +1,6 @@
 import type {
   FileDetail,
+  FavoritePatch,
   FileItem,
   Filter,
   JobItem,
@@ -122,6 +123,7 @@ export interface MethodMap extends importAiMethodMap {
   >;
   "organization.apply": Route<
     {
+      favoriteSnapshot?: boolean;
       fileIds: string[];
       collection?: { collectionId: string; mode: "add" | "remove" };
       favorite?: boolean;
@@ -132,9 +134,9 @@ export interface MethodMap extends importAiMethodMap {
         mode: "add" | "exclude" | "inherit";
       }>;
     },
-    { undoId: string }
+    { undoId: string; favoritePatch?: FavoritePatch }
   >;
-  "organization.undo": Route<{ undoId: string }, void>;
+  "organization.undo": Route<{ undoId: string; favoriteSnapshot?: boolean }, void | { favoritePatch: FavoritePatch }>;
   "files.favorite": Route<{ fileIds: string[]; favorite: boolean }, number>;
   "files.rate": Route<{ fileIds: string[]; rating: number }, number>;
   "files.confirmCandidate": Route<
@@ -270,7 +272,7 @@ export interface MethodMap extends importAiMethodMap {
     { fileIds?: string[] },
     { retried: number; status: LocalTaskStatus }
   >;
-  "system.stats": Route<Empty, ProgressEvent & { local: LocalTaskStatus }>;
+  "system.stats": Route<{ favoriteSnapshot?: boolean }, ProgressEvent & { local: LocalTaskStatus; favoriteRevision?: string }>;
   "system.backup": Route<Empty, string | null>;
   "system.export": Route<Empty, string | null>;
   "system.restore": Route<Empty, ProgressEvent | null>;

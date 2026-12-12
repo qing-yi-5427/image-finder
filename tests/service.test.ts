@@ -350,6 +350,11 @@ test("main heartbeat tracks queue and gallery changes with stable idle revisions
     const before = service.taskSnapshot();
     const next = service.taskSnapshot();
     assert.equal(before.stats.catalogRevision, next.stats.catalogRevision);
+    assert.match(before.stats.catalogRevision, /^\d+:\d+$/);
+    assert.equal(Object.hasOwn(before.stats, "favoriteRevision"), false);
+    assert.equal(Object.hasOwn(await service.invoke("system.stats"), "favoriteRevision"), false);
+    const proof = await service.invoke("system.stats", { favoriteSnapshot: true });
+    assert.equal(proof.favoriteRevision, service.catalog.revision());
     const jobs = await service.invoke("jobs.list", {limit:1});
     assert.deepEqual(before.pixiv, {counts: jobs.counts, source: jobs.source});
     assert.deepEqual(before.ai, await service.invoke("ai.progress"));

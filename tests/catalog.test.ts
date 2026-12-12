@@ -65,6 +65,100 @@ async function fixture() {
   );
   return { c, dir, root };
 }
+test("favorite snapshots identify the connection and every writer; legacy and compound edits keep their responses", async () => {
+  const { c, dir } = await fixture();
+  const { default: Database } = await import("better-sqlite3");
+  const other = new Database(path.join(c.dataDir, "catalog.sqlite"));
+  const query = { favoriteSnapshot: true, filter: { missing: false, tags: [] }, limit: 1 };
+  try {
+    assert.equal(c.query().revision, undefined);
+    const first = c.query(query);
+    assert.ok(first.revision);
+    assert.equal(c.query({ ...query, offset: 1 }).revision, first.revision);
+    const apply = c.applyOrganization({ fileIds: ["a"], favorite: true, favoriteSnapshot: true });
+    assert.deepEqual(apply.favoritePatch, { fileId: "a", favorite: true, before: first.revision, after: c.query(query).revision });
+    other.prepare("UPDATE files SET relative_path='renamed.png' WHERE id='b'").run();
+    const changed = c.query({ ...query, offset: 1 });
+    assert.equal(changed.items[0].relativePath, "renamed.png");
+    assert.equal(changed.total, first.total);
+    assert.notEqual(changed.revision, apply.favoritePatch!.after);
+    const undo = c.undoOrganization(apply.undoId, true);
+    assert.deepEqual(undo?.favoritePatch, { fileId: "a", favorite: false, before: changed.revision, after: c.query(query).revision });
+    assert.throws(() => c.db.transaction(() => {
+      assert.equal(c.query(query).revision, undefined);
+      assert.equal(c.applyOrganization({ fileIds: ["a"], favorite: true, favoriteSnapshot: true }).favoritePatch, undefined);
+      throw new Error("rollback");
+    })(), /rollback/);
+    assert.equal(c.query({ filter: { favorite: true } }).total, 0);
+    assert.notEqual(c.query(query).revision, undo!.favoritePatch.after);
+    const legacy = c.applyOrganization({ fileIds: ["a"], favorite: true });
+    assert.deepEqual(Object.keys(legacy), ["undoId"]);
+    assert.equal(c.undoOrganization(legacy.undoId), undefined);
+    const mixed = c.applyOrganization({ fileIds: ["a"], favorite: true, rating: 4, favoriteSnapshot: true });
+    assert.equal(mixed.favoritePatch, undefined);
+    assert.equal(c.undoOrganization(mixed.undoId, true), undefined);
+    const bulk = c.applyOrganization({ fileIds: ["a", "b"], favorite: true, favoriteSnapshot: true });
+    assert.equal(bulk.favoritePatch, undefined);
+    assert.equal(c.undoOrganization(bulk.undoId, true), undefined);
+    const altered = c.applyOrganization({ fileIds: ["a"], favorite: true });
+    c.db.prepare("UPDATE organization_undo SET before_json=json_set(before_json, '$.files[0].id','b') WHERE id=?").run(altered.undoId);
+    assert.equal(c.undoOrganization(altered.undoId, true), undefined);
+    c.setFavorite(["a"], false);
+    const beforeReopen = c.query(query).revision;
+    const history = c.applyOrganization({ fileIds: ["a"], favorite: true });
+    c.close();
+    const reopened = new Catalog(path.join(dir, "data"));
+    try {
+      const revision = reopened.query(query).revision;
+      assert.notEqual(revision!.split(":")[0], beforeReopen!.split(":")[0]);
+      assert.deepEqual(reopened.undoOrganization(history.undoId, true)?.favoritePatch, {
+        fileId: "a", favorite: false, before: revision, after: reopened.query(query).revision,
+      });
+    } finally { reopened.close(); }
+  } finally {
+    other.close();
+    if (c.db.open) c.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test("an unexpected trigger cannot certify a one-card edit, including a replaced direct write", async () => {
+  const { c, dir } = await fixture();
+  const edit = { fileIds: ["a"], favorite: true, favoriteSnapshot: true };
+  try {
+    c.db.exec("CREATE TRIGGER extra AFTER UPDATE OF favorite ON files BEGIN UPDATE files SET rating=5 WHERE id='b'; END");
+    const result = c.applyOrganization(edit);
+    assert.equal(result.favoritePatch, undefined);
+    assert.equal(c.undoOrganization(result.undoId, true), undefined);
+    c.db.exec("DROP TRIGGER extra");
+    c.db.exec("CREATE TRIGGER instead BEFORE UPDATE OF favorite ON files BEGIN UPDATE files SET rating=2 WHERE id='b'; SELECT RAISE(IGNORE); END");
+    const ignored = c.applyOrganization(edit);
+    assert.equal(ignored.favoritePatch, undefined);
+    assert.equal(c.undoOrganization(ignored.undoId, true), undefined);
+  } finally {
+    c.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test("plain gallery page racing a WAL write retries the rows without issuing a revision", async () => {
+  const { c, dir } = await fixture();
+  const { default: Database } = await import("better-sqlite3");
+  const writer = new Database(path.join(c.dataDir, "catalog.sqlite"));
+  try {
+    const revision = c.revision.bind(c);
+    let reads = 0;
+    c.revision = () => {
+      if (++reads === 2) writer.exec("UPDATE files SET missing=1 WHERE id='c'");
+      return revision();
+    };
+    const page = c.query({ favoriteSnapshot: true, limit: 1, filter: { missing: false } });
+    assert.equal(page.revision, undefined);
+    assert.equal(page.total, 2);
+    assert.equal(page.items[0].id, "b");
+  } finally {
+    writer.close(); c.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 test("source refresh preserves manual tags, exclusion, rating, favorite, collection; same artwork inherits", async () => {
   const { c } = await fixture();
   try {

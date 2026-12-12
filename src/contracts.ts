@@ -66,12 +66,25 @@ export interface Filter {
   };
 }
 export interface QueryRequest {
+  favoriteSnapshot?: boolean;
   semantic?: { query: string };
   filter?: Filter;
   offset?: number;
   limit?: number;
   sort?: "added_desc" | "name" | "rating_desc" | "pixels_desc" | "color";
   stackArtworks?: boolean;
+}
+/** Only a plain gallery page keeps its membership and order when favorite changes. */
+export function supportsFavoritePatch(req: QueryRequest) {
+  return !req.semantic && !req.stackArtworks && (req.sort ?? "added_desc") === "added_desc" &&
+    Object.entries(req.filter ?? {}).every(([key, value]) =>
+      value === undefined || (key === "missing" && value === false) || (key === "tags" && Array.isArray(value) && !value.length));
+}
+export interface FavoritePatch {
+  fileId: string;
+  favorite: boolean;
+  before: string;
+  after: string;
 }
 export interface FileItem {
   semanticScore?: number;
@@ -98,6 +111,7 @@ export interface FileItem {
   localCount?: number;
 }
 export interface QueryResult {
+  revision?: string;
   semantic?: {modelId: string; modelVersion: string; indexed: number; unindexed: number};
   items: FileItem[];
   total: number;

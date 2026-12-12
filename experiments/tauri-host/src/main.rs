@@ -75,8 +75,10 @@ async fn dispatch(
         }),
         _ => {
             let Some(picker) = dialogs::Picker::for_method(&method) else {
+                let mut request = json!({"method":method});
+                request["payload"] = payload;
                 return service
-                    .call_raw_async(json!({"method":method,"payload":payload}))
+                    .call_raw_async(request)
                     .await
                     .map(|raw| InvokeResponseBody::Json(String::from(Box::<str>::from(raw))));
             };

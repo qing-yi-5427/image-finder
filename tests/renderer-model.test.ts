@@ -14,6 +14,25 @@ import {
 test('editing a panel group retains appended sidebar tag groups in saved smart rules',()=>{const groups=Array.from({length:4},(_,i)=>({ids:[`panel-${i}`],mode:'any' as const}));const saved=composeQuery({tags:groups},'',{tags:[{ids:['sidebar-tag'],mode:'all'}]},'added_desc',false).filter!;const edited=updateTagGroup(saved.tags,0,{ids:['new-character']});assert.equal(edited.length,5);assert.deepEqual(edited[4],{ids:['sidebar-tag'],mode:'all'});assert.deepEqual(edited[0].ids,['new-character']);assert.deepEqual(saved.tags?.[0].ids,['panel-0']);});
 import { validateInvocation } from "../src/bridge.js";
 import type { FileItem } from "../src/contracts.js";
+import { supportsFavoritePatch, type QueryRequest } from "../src/contracts.js";
+test("only plain, unstacked gallery pages can apply a favorite patch", () => {
+  const plain = composeQuery({ missing: false }, "", {}, "added_desc", false);
+  assert.equal(supportsFavoritePatch(plain), true);
+  assert.equal(supportsFavoritePatch({ ...plain, filter: { ...plain.filter, ratingMin: undefined } }), true);
+  const unsupported: QueryRequest[] = [
+    { filter: { favorite: true } }, { filter: { unorganized: true } }, { filter: { collectionId: "smart" } },
+    { filter: { tags: [{ ids: ["tag"] }] } }, { filter: { missing: true } }, { filter: { text: "abc" } },
+    { sort: "rating_desc" }, { stackArtworks: true }, { semantic: { query: "similar" } },
+  ];
+  for (const query of unsupported) assert.equal(supportsFavoritePatch({ ...plain, ...query }), false);
+  validateInvocation("files.query", { ...plain, favoriteSnapshot: true });
+  validateInvocation("system.stats", {});
+  validateInvocation("system.stats", { favoriteSnapshot: true });
+  validateInvocation("organization.apply", { fileIds: ["a"], favorite: true, favoriteSnapshot: true });
+  validateInvocation("organization.undo", { undoId: "undo", favoriteSnapshot: true });
+  for (const payload of [{ favoriteSnapshot: true }, { undoId: "undo", favoriteSnapshot: "yes" }])
+    assert.throws(() => validateInvocation("organization.undo", payload));
+});
 test("optional form payloads are omitted without weakening IPC validation", () => {
   const p = cleanPayload({
     text: "",

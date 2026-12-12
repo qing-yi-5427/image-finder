@@ -2,13 +2,15 @@
 import argparse
 import json
 import os
+import sqlite3
+import uuid
 from pathlib import Path
 from statistics import median
 
 import psutil
 
 from paired_page import page_session, wait_for
-from paired_run import sample
+from paired_run import clone_seed, sample
 
 
 def exercise(port, mode, desktop, pid, run):
@@ -37,6 +39,46 @@ def exercise(port, mode, desktop, pid, run):
             results[f"threads_after_{width}"] = process.num_threads()
         results["host_peak_private_bytes"] = process.memory_info().peak_pagefile
     return results
+
+
+def check_bulk(exe, seed, run):
+    """Exercise a large request and a reply larger than the reusable read buffer."""
+    run.mkdir()
+    clone_seed(seed, run)
+    catalog = run / "catalog/catalog.sqlite"
+    ids = [str(uuid.UUID(int=i)) for i in range(1, 2001)]
+    prefix = "图库/🌿/" * 96
+    with sqlite3.connect(catalog) as db:
+        source = db.execute("SELECT root_id,thumbnail_key,bytes,mtime_ms,width,height,format,feature_version "
+                            "FROM files LIMIT 1").fetchone()
+        db.executemany("""INSERT INTO files(root_id,thumbnail_key,bytes,mtime_ms,width,height,format,feature_version,
+                          id,relative_path,added_at,rating) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                       ((*source, file_id, prefix + file_id + ".png", 1900000000000 + i, i % 6)
+                        for i, file_id in enumerate(ids)))
+        db.commit()  # The launched service must see the fixture on its own connection.
+        before = db.execute("SELECT id,rating FROM files ORDER BY id").fetchall()
+
+        def scenario(port, mode, desktop, pid, directory):
+            with page_session(port, mode) as (js, _):
+                wait_for(lambda: js("document.querySelector('.if-virtual-canvas')?.dataset.total"),
+                         lambda total: total == "2004", "bulk fixture")
+                page = js("imageFinder.invoke('files.query',{limit:500})")
+                assert [item["id"] for item in page["items"]] == list(reversed(ids[-500:]))
+                assert all(item["relativePath"] == prefix + item["id"] + ".png" for item in page["items"])
+                size = len(json.dumps(page, ensure_ascii=False, separators=(",", ":")).encode())
+                assert size > 256 * 1024
+                detail = js(f"imageFinder.invoke('files.detail',{{fileId:'{ids[0]}'}})")
+                assert detail["id"] == ids[0]
+                request = json.dumps({"fileIds": ids, "rating": 4}, separators=(",", ":"))
+                result = js(f"imageFinder.invoke('organization.apply',{request})")
+                assert set(result) == {"undoId"}
+                ratings = dict(db.execute("SELECT id,rating FROM files"))
+                assert all(ratings[file_id] == 4 for file_id in ids)
+                js(f"imageFinder.invoke('organization.undo',{json.dumps(result)})")
+                assert db.execute("SELECT id,rating FROM files ORDER BY id").fetchall() == before
+                return {"ratedAndRestored": len(ids), "requestBytes": len(request), "pageBytes": size}
+
+        return sample("tauri", exe, seed, run, scenario=scenario, resume_test_profile=True)
 
 
 def check_disconnect(port, mode, desktop, pid, run):
@@ -74,6 +116,7 @@ if __name__ == "__main__":
         parser.add_argument(name, type=lambda p: Path(p).resolve())
     parser.add_argument("--candidate-workers", type=int)
     parser.add_argument("--check-disconnect", action="store_true")
+    parser.add_argument("--check-bulk", action="store_true")
     args = parser.parse_args()
     args.output.mkdir()
     results = []
@@ -98,3 +141,5 @@ if __name__ == "__main__":
         print(build, {k: median(r[k] for r in rows) for k in rows[0] if k not in ("pair", "build")})
     if args.check_disconnect:
         print(sample("tauri", args.candidate, args.seed, args.output / "disconnect", scenario=check_disconnect))
+    if args.check_bulk:
+        print(check_bulk(args.candidate, args.seed, args.output / "bulk"))
