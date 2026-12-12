@@ -1,5 +1,7 @@
 # 采用旧版 Image Finder 的图库
 
+首次从 Electron 迁移时，先把程序安装到 `%LOCALAPPDATA%\Programs\Image Finder Tauri Probe` 或另一个独立程序目录。若安装向导推荐 `%LOCALAPPDATA%\Image Finder Tauri Probe`，请更改它。该路径也是默认的数据目录，导入器会拒绝写入已有目录。安装完成后取消立即启动。如果已经安装或打开过新版，请保留现有数据，按下文的自定义目录方法导入。
+
 退出 Electron 和 Tauri 两个程序。如果 Tauri 预览版还没有建立图库，在安装目录双击 `Import Electron Library.cmd`。它从 `%APPDATA%\image-finder` 导入当前 Windows 用户的 Electron 图库，然后打开 Tauri。以后可以从开始菜单照常启动。预览版仅在收到明确的导入请求后读取 Electron 目录。
 
 从 Preview 3 开始，即使电脑为 Electron 设置了 `IMAGE_FINDER_DATA_DIR` 和 `IMAGE_FINDER_AI_HOME`，从开始菜单启动仍会使用预览版自己的图库和 AI 环境。预览版的数据默认位于 `%LOCALAPPDATA%\Image Finder Tauri Probe`。可在预览版设置中选择其 AI 环境，或为单次实验设置 `IMAGE_FINDER_PROBE_AI_HOME`。
