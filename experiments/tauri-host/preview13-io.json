@@ -1,0 +1,84 @@
+{
+  "version": {
+    "v0": "Preview12",
+    "v1": "Preview13"
+  },
+  "sha256": {
+    "v0": "9e37e477aab110c8dc757834c7bdcea5ae169d36572bb0d83c74cadba292c06d",
+    "v1": "7be2bdf265810c586dd5c6eb8181bed42613f5c6a04f43abb34a81bdeb01c1f6"
+  },
+  "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+  "sizes": [
+    9320,
+    11816,
+    36350,
+    28210
+  ],
+  "method": "Run media_io_check.mjs with extracted Preview 12 backend/node.exe, an empty output path, 8 and the two extracted media-server.mjs files. All other backend files match in the two packages. Use fresh profile copies and the packaged sidecar with its access checks. Pair -1 counts FileHandle.read requests on the image handles, not physical disk I/O or resident bytes. Pair 0 warms up. Eight measured pairs alternate order. For each width warm 32 responses, then time n validated GETs on the four thumbnails. ms includes the loopback client and SHA-256 checks, cpuUs counts only the sidecar CPU in microseconds. No instrumentation on handles during timings.",
+  "summary": {
+    "1": {
+      "ms": {
+        "base": 281.189,
+        "candidate": 203.142,
+        "pairedDelta": -67.928,
+        "lower": 8
+      },
+      "cpuUs": {
+        "base": 351500.0,
+        "candidate": 203000.0,
+        "pairedDelta": -148500.0,
+        "lower": 7
+      }
+    },
+    "8": {
+      "ms": {
+        "base": 433.9055,
+        "candidate": 333.744,
+        "pairedDelta": -93.663,
+        "lower": 8
+      },
+      "cpuUs": {
+        "base": 1242000.0,
+        "candidate": 711000.0,
+        "pairedDelta": -586500.0,
+        "lower": 8
+      }
+    },
+    "16": {
+      "ms": {
+        "base": 371.224,
+        "candidate": 309.8715,
+        "pairedDelta": -52.506,
+        "lower": 6
+      },
+      "cpuUs": {
+        "base": 1031000.0,
+        "candidate": 570500.0,
+        "pairedDelta": -453000.0,
+        "lower": 8
+      }
+    }
+  },
+  "runs": [
+    {"arm": "v0", "pair": -1, "readings": {"thumbnail": {"calls": 8, "requested": 8388608, "bytes": 85696, "eof": 4}, "original": {"calls": 132, "requested": 138412032, "bytes": 131358800, "eof": 4}}},
+    {"arm": "v1", "pair": -1, "readings": {"thumbnail": {"calls": 4, "requested": 85696, "bytes": 85696, "eof": 0}, "original": {"calls": 128, "requested": 131358800, "bytes": 131358800, "eof": 0}}},
+    {"arm": "v0", "pair": 0, "readings": {"1": {"n": 96, "ms": 319.256, "cpuUs": 328000}, "8": {"n": 384, "ms": 447.784, "cpuUs": 1328000}, "16": {"n": 384, "ms": 357.196, "cpuUs": 937000}}},
+    {"arm": "v1", "pair": 0, "readings": {"1": {"n": 96, "ms": 192.578, "cpuUs": 172000}, "8": {"n": 384, "ms": 311.184, "cpuUs": 718000}, "16": {"n": 384, "ms": 295.529, "cpuUs": 391000}}},
+    {"arm": "v1", "pair": 1, "readings": {"1": {"n": 96, "ms": 205.929, "cpuUs": 204000}, "8": {"n": 384, "ms": 318.859, "cpuUs": 703000}, "16": {"n": 384, "ms": 316.852, "cpuUs": 703000}}},
+    {"arm": "v0", "pair": 1, "readings": {"1": {"n": 96, "ms": 297.017, "cpuUs": 548000}, "8": {"n": 384, "ms": 386.463, "cpuUs": 1375000}, "16": {"n": 384, "ms": 358.72, "cpuUs": 1062000}}},
+    {"arm": "v0", "pair": 2, "readings": {"1": {"n": 96, "ms": 392.494, "cpuUs": 453000}, "8": {"n": 384, "ms": 453.417, "cpuUs": 1251000}, "16": {"n": 384, "ms": 505.728, "cpuUs": 1297000}}},
+    {"arm": "v1", "pair": 2, "readings": {"1": {"n": 96, "ms": 197.297, "cpuUs": 203000}, "8": {"n": 384, "ms": 331.15, "cpuUs": 719000}, "16": {"n": 384, "ms": 296.904, "cpuUs": 562000}}},
+    {"arm": "v1", "pair": 3, "readings": {"1": {"n": 96, "ms": 200.355, "cpuUs": 172000}, "8": {"n": 384, "ms": 336.338, "cpuUs": 766000}, "16": {"n": 384, "ms": 274.712, "cpuUs": 687000}}},
+    {"arm": "v0", "pair": 3, "readings": {"1": {"n": 96, "ms": 237.107, "cpuUs": 328000}, "8": {"n": 384, "ms": 443.233, "cpuUs": 1095000}, "16": {"n": 384, "ms": 469.801, "cpuUs": 1141000}}},
+    {"arm": "v0", "pair": 4, "readings": {"1": {"n": 96, "ms": 254.74, "cpuUs": 328000}, "8": {"n": 384, "ms": 448.16, "cpuUs": 1234000}, "16": {"n": 384, "ms": 371.37, "cpuUs": 1296000}}},
+    {"arm": "v1", "pair": 4, "readings": {"1": {"n": 96, "ms": 209.972, "cpuUs": 188000}, "8": {"n": 384, "ms": 315.466, "cpuUs": 813000}, "16": {"n": 384, "ms": 318.724, "cpuUs": 562000}}},
+    {"arm": "v1", "pair": 5, "readings": {"1": {"n": 96, "ms": 236.001, "cpuUs": 234000}, "8": {"n": 384, "ms": 421.729, "cpuUs": 500000}, "16": {"n": 384, "ms": 390.307, "cpuUs": 516000}}},
+    {"arm": "v0", "pair": 5, "readings": {"1": {"n": 96, "ms": 274.008, "cpuUs": 375000}, "8": {"n": 384, "ms": 424.578, "cpuUs": 1250000}, "16": {"n": 384, "ms": 371.078, "cpuUs": 969000}}},
+    {"arm": "v0", "pair": 6, "readings": {"1": {"n": 96, "ms": 358.478, "cpuUs": 328000}, "8": {"n": 384, "ms": 788.111, "cpuUs": 1281000}, "16": {"n": 384, "ms": 796.551, "cpuUs": 1000000}}},
+    {"arm": "v1", "pair": 6, "readings": {"1": {"n": 96, "ms": 230.93, "cpuUs": 188000}, "8": {"n": 384, "ms": 343.588, "cpuUs": 640000}, "16": {"n": 384, "ms": 302.891, "cpuUs": 547000}}},
+    {"arm": "v1", "pair": 7, "readings": {"1": {"n": 96, "ms": 190.454, "cpuUs": 203000}, "8": {"n": 384, "ms": 358.038, "cpuUs": 766000}, "16": {"n": 384, "ms": 369.409, "cpuUs": 579000}}},
+    {"arm": "v0", "pair": 7, "readings": {"1": {"n": 96, "ms": 288.37, "cpuUs": 407000}, "8": {"n": 384, "ms": 382.187, "cpuUs": 1093000}, "16": {"n": 384, "ms": 307.821, "cpuUs": 843000}}},
+    {"arm": "v0", "pair": 8, "readings": {"1": {"n": 96, "ms": 206.653, "cpuUs": 187000}, "8": {"n": 384, "ms": 336.969, "cpuUs": 1141000}, "16": {"n": 384, "ms": 286.198, "cpuUs": 938000}}},
+    {"arm": "v1", "pair": 8, "readings": {"1": {"n": 96, "ms": 181.762, "cpuUs": 203000}, "8": {"n": 384, "ms": 256.538, "cpuUs": 438000}, "16": {"n": 384, "ms": 233.832, "cpuUs": 594000}}}
+  ]
+}

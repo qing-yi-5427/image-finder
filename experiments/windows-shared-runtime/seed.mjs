@@ -5,9 +5,10 @@ import { pathToFileURL } from "node:url";
 
 const [target, preset] = process.argv.slice(2);
 if (!target || !path.isAbsolute(target)) throw new Error("Supply a new absolute fixture directory");
-if (preset !== undefined && preset !== "--large" && preset !== "--large-walk") throw new Error("Unknown fixture preset");
-const large = preset !== undefined;
-const fileCount = preset === "--large-walk" ? 12 : 4;
+const counts = new Map([[undefined, 4], ["--large", 4], ["--large-walk", 12], ["--cards", 240], ["--scroll", 120]]);
+if (!counts.has(preset)) throw new Error("Unknown fixture preset");
+const large = preset === "--large" || preset === "--large-walk";
+const fileCount = counts.get(preset);
 await mkdir(target); // Refuse to open or alter an existing catalog.
 const program = path.dirname(process.execPath);
 const catalog = path.join(target, "catalog");
@@ -33,11 +34,14 @@ for (let i = 0; i < fileCount; i++) {
   await mkdir(dir, { recursive: true });
   const extension = large && i % 2 === 0 ? "jpg" : "png";
   const file = path.join(dir, `${10203040 + i}_p0.${extension}`);
-  if (i >= 4) {
+  if (i >= 4 && preset !== "--scroll") {
     // Independent catalog IDs/files with equal input costs over a longer walk.
     await copyFile(path.join(dir, `${10203040 + i % 4}_p0.${extension}`), file);
-  } else if (large) {
-    const [width, height] = [[6048, 4032], [4096, 3072], [5760, 3840], [4096, 4096]][i];
+  } else if (large || preset === "--scroll") {
+    // The scroll fixture needs 120 distinct file contents and cache keys.
+    const [width, height] = large
+      ? [[6048, 4032], [4096, 3072], [5760, 3840], [4096, 4096]][i]
+      : [224 + (i % 5) * 32, 192 + (i % 3) * 32];
     const pixels = Buffer.allocUnsafe(width * height * 3);
     // Deterministic high-entropy input keeps both compressed I/O and decode costs measurable.
     let state = 0x1234abcd + i;

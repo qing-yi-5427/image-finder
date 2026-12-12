@@ -62,6 +62,13 @@ export function Gallery({
   onViewport,
 }: GalleryProps) {
   const content = useRef<HTMLDivElement>(null);
+  // App recreates these callbacks when selection or detail changes. Keep card
+  // props stable while events always use the latest committed selection.
+  const handlers = { onSelect, onContextMenu, onFileDrag, onOpen, onFavorite };
+  const cardHandlers = useRef(handlers);
+  useLayoutEffect(() => {
+    cardHandlers.current = handlers;
+  });
   const [viewport, setViewport] = useState({ width: 800, height: 600, top: 0 });
   useLayoutEffect(() => {
     const el = scrollRef.current,
@@ -301,11 +308,7 @@ export function Gallery({
               caption={caption}
               density={density}
               selected={selectedIds.has(b.item.id)}
-              onSelect={onSelect}
-              onContextMenu={onContextMenu}
-              onFileDrag={onFileDrag}
-              onOpen={onOpen}
-              onFavorite={onFavorite}
+              handlers={cardHandlers}
             />
           ))}
         </div>
@@ -333,20 +336,12 @@ const GalleryCard = memo(function GalleryCard({
   caption,
   density,
   selected,
-  onSelect,
-  onContextMenu,
-  onFileDrag,
-  onOpen,
-  onFavorite,
-}: Pick<
-  GalleryProps,
-  | "density"
-  | "onSelect"
-  | "onContextMenu"
-  | "onFileDrag"
-  | "onOpen"
-  | "onFavorite"
-> & {
+  handlers,
+}: {
+  density: string;
+  handlers: React.RefObject<Pick<GalleryProps,
+    "onSelect" | "onContextMenu" | "onFileDrag" | "onOpen" | "onFavorite"
+  >>;
   b: Box;
   caption: number;
   selected: boolean;
@@ -364,7 +359,7 @@ const GalleryCard = memo(function GalleryCard({
       data-file-id={b.item.id}
       onContextMenu={(e) => {
         e.preventDefault();
-        onContextMenu(b.item, e);
+        handlers.current.onContextMenu(b.item, e);
       }}
     >
       <button
@@ -375,10 +370,10 @@ const GalleryCard = memo(function GalleryCard({
         draggable
         onDragStart={(event) => {
           event.preventDefault();
-          onFileDrag(b.item);
+          handlers.current.onFileDrag(b.item);
         }}
-        onClick={(e) => onSelect(b.item, e)}
-        onDoubleClick={() => onOpen(b.item.id)}
+        onClick={(e) => handlers.current.onSelect(b.item, e)}
+        onDoubleClick={() => handlers.current.onOpen(b.item.id)}
       >
         <Art item={b.item} style={{ width: "100%", height: "100%" }} />
         {(b.item.localCount ?? 1) > 1 && (
@@ -392,7 +387,7 @@ const GalleryCard = memo(function GalleryCard({
         <span title={titleOf(b.item)}>{titleOf(b.item)}</span>
         <button
           className={`if-card-favorite ${b.item.favorite ? "active" : ""}`}
-          onClick={() => onFavorite(b.item)}
+          onClick={() => handlers.current.onFavorite(b.item)}
           aria-label={b.item.favorite ? "取消收藏" : "收藏图片"}
         >
           <Icon name="heart" size={12} />

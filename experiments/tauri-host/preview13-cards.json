@@ -1,0 +1,737 @@
+{
+  "pairs": 6,
+  "clicksPerSample": 96,
+  "files": 240,
+  "viewport": [
+    2304,
+    1296,
+    1
+  ],
+  "layout": "grid",
+  "thumbnailSize": 140,
+  "sha256": {
+    "baseline": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+    "candidate": "650394824173318c2e379ea4d03d12697ca12943dba25738335e179ec4c92514"
+  },
+  "method": "Warmup pair 0 excluded. Alternate baseline/candidate order. After functional checks, each run warms 24 selections. Diagnostic counts thumbnail URL constructions per click over 16 separate clicks. Timed clicks use DOM click and one MessageChannel task per committed selection; clickMs ends on the last check. CPU and CDP TaskDuration include two final animation frames. CPU includes user and kernel time in stable processes. No physical screen timings or native drag. File IDs are checked before and after multi-select, right-click, synthetic drag, favorite/undo and gallery navigation.",
+  "runs": [
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "machineCpuPct": 47.5,
+      "clickMs": 74.4,
+      "taskMs": 76.377,
+      "rendererCpuMs": 93.75,
+      "treeCpuMs": 125.0,
+      "rendererCycles": 528417700,
+      "pair": 0,
+      "host": "candidate"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187
+      ],
+      "machineCpuPct": 49.8,
+      "clickMs": 278.5,
+      "taskMs": 279.151,
+      "rendererCpuMs": 343.75,
+      "treeCpuMs": 343.75,
+      "rendererCycles": 1635074291,
+      "pair": 0,
+      "host": "baseline"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187
+      ],
+      "machineCpuPct": 57.4,
+      "clickMs": 326.9,
+      "taskMs": 329.796,
+      "rendererCpuMs": 406.25,
+      "treeCpuMs": 453.125,
+      "rendererCycles": 1894263790,
+      "pair": 1,
+      "host": "baseline"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "machineCpuPct": 70.7,
+      "clickMs": 107.4,
+      "taskMs": 109.954,
+      "rendererCpuMs": 93.75,
+      "treeCpuMs": 109.375,
+      "rendererCycles": 712788550,
+      "pair": 1,
+      "host": "candidate"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "machineCpuPct": 59.8,
+      "clickMs": 94.2,
+      "taskMs": 96.826,
+      "rendererCpuMs": 140.625,
+      "treeCpuMs": 156.25,
+      "rendererCycles": 629894821,
+      "pair": 2,
+      "host": "candidate"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187
+      ],
+      "machineCpuPct": 91.5,
+      "clickMs": 506.8,
+      "taskMs": 507.713,
+      "rendererCpuMs": 515.625,
+      "treeCpuMs": 593.75,
+      "rendererCycles": 2658285591,
+      "pair": 2,
+      "host": "baseline"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187
+      ],
+      "machineCpuPct": 81.4,
+      "clickMs": 428.8,
+      "taskMs": 428.73,
+      "rendererCpuMs": 484.375,
+      "treeCpuMs": 562.5,
+      "rendererCycles": 2358103791,
+      "pair": 3,
+      "host": "baseline"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "machineCpuPct": 69.8,
+      "clickMs": 92.8,
+      "taskMs": 93.005,
+      "rendererCpuMs": 156.25,
+      "treeCpuMs": 203.125,
+      "rendererCycles": 616276379,
+      "pair": 3,
+      "host": "candidate"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "machineCpuPct": 91.1,
+      "clickMs": 113.8,
+      "taskMs": 114.273,
+      "rendererCpuMs": 156.25,
+      "treeCpuMs": 218.75,
+      "rendererCycles": 747624388,
+      "pair": 4,
+      "host": "candidate"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187
+      ],
+      "machineCpuPct": 99.1,
+      "clickMs": 621.9,
+      "taskMs": 622.464,
+      "rendererCpuMs": 656.25,
+      "treeCpuMs": 843.75,
+      "rendererCycles": 3099611579,
+      "pair": 4,
+      "host": "baseline"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187
+      ],
+      "machineCpuPct": 99.7,
+      "clickMs": 590.9,
+      "taskMs": 600.858,
+      "rendererCpuMs": 718.75,
+      "treeCpuMs": 828.125,
+      "rendererCycles": 3166411887,
+      "pair": 5,
+      "host": "baseline"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "machineCpuPct": 78.9,
+      "clickMs": 115.6,
+      "taskMs": 118.268,
+      "rendererCpuMs": 171.875,
+      "treeCpuMs": 203.125,
+      "rendererCycles": 767797079,
+      "pair": 5,
+      "host": "candidate"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "machineCpuPct": 100.0,
+      "clickMs": 198,
+      "taskMs": 200.847,
+      "rendererCpuMs": 203.125,
+      "treeCpuMs": 234.375,
+      "rendererCycles": 1103759454,
+      "pair": 6,
+      "host": "candidate"
+    },
+    {
+      "actions": {
+        "ctrlShift": true,
+        "menus": [
+          5,
+          1
+        ],
+        "interceptedDragSizes": [
+          5,
+          1
+        ],
+        "favoriteAndUndo": [
+          3,
+          1
+        ],
+        "viewer": [
+          3,
+          4,
+          3
+        ]
+      },
+      "cards": 187,
+      "diagnostic": [
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187,
+        187
+      ],
+      "machineCpuPct": 100.0,
+      "clickMs": 716.5,
+      "taskMs": 716.325,
+      "rendererCpuMs": 718.75,
+      "treeCpuMs": 843.75,
+      "rendererCycles": 3140771348,
+      "pair": 6,
+      "host": "baseline"
+    }
+  ],
+  "summary": {
+    "clickMs": {
+      "baseline": 548.85,
+      "candidate": 110.6,
+      "pairedDelta": -443.95,
+      "lower": 6
+    },
+    "taskMs": {
+      "baseline": 554.2855,
+      "candidate": 112.11349999999999,
+      "pairedDelta": -446.738,
+      "lower": 6
+    },
+    "rendererCpuMs": {
+      "baseline": 585.9375,
+      "candidate": 156.25,
+      "pairedDelta": -437.5,
+      "lower": 6
+    },
+    "treeCpuMs": {
+      "baseline": 710.9375,
+      "candidate": 203.125,
+      "pairedDelta": -523.438,
+      "lower": 6
+    },
+    "rendererCycles": {
+      "baseline": 2878948585.0,
+      "candidate": 730206469.0,
+      "pairedDelta": -2032701332.0,
+      "lower": 6
+    }
+  }
+}

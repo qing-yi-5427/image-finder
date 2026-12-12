@@ -79,11 +79,30 @@ export async function listenForImages(openImage) {
         if (!range) { res.writeHead(416, {"Content-Range": `bytes */${size}`}).end(); return; }
       }
       res.setHeader("Content-Type", types.get(extension) ?? "application/octet-stream");
-      res.setHeader("Content-Length", range ? range.end - range.start + 1 : size);
+      const length = range ? range.end - range.start + 1 : size;
+      res.setHeader("Content-Length", length);
       if (range) res.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
       res.writeHead(range ? 206 : 200);
       if (req.method === "HEAD" || !size) { res.end(); return; }
-      await pipeline(handle.createReadStream({...range, highWaterMark: 1024 * 1024}), res);
+      // A small thumbnail fits in a single bounded response. A short read can
+      // occur even on a regular file. Never send a partially filled buffer.
+      if (variant === "thumbnail" && !range && size <= 64 * 1024) {
+        const body = Buffer.allocUnsafeSlow(size);
+        let offset = 0;
+        while (offset < size) {
+          const {bytesRead} = await handle.read(body, offset, size - offset, offset);
+          if (!bytesRead) throw new Error("Incomplete thumbnail");
+          offset += bytesRead;
+        }
+        res.end(body);
+        return;
+      }
+      // Limit reads to the advertised extent even if the file grows in place.
+      const input = handle.createReadStream({end: size - 1, ...range, highWaterMark: 1024 * 1024});
+      input.once("end", () => {
+        if (input.bytesRead !== length) res.destroy();
+      });
+      await pipeline(input, res);
     } finally {
       await handle.close();
     }

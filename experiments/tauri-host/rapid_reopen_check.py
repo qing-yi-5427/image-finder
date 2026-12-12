@@ -54,10 +54,13 @@ def check(exe, seed, run, count):
     shutil.copytree(exe.parent / "backend", backend)
     source = backend / "media-server.mjs"
     body = source.read_text(encoding="utf8")
-    marker = "await pipeline(handle.createReadStream({...range, highWaterMark: 1024 * 1024}), res);"
+    marker = 'const {handle, extension, info} = await openImage(id, variant);'
     assert body.count(marker) == 1
     source.write_text("import {appendFileSync} from 'node:fs';\n" + body.replace(marker, marker + """
-      if (variant === "thumbnail") appendFileSync("served-" + process.env.REOPEN_INDEX + "-" + process.pid, id + "\\n");"""), encoding="utf8")
+      if (variant === "thumbnail" && req.method === "GET") res.once("finish", () => {
+        if (res.statusCode === 200 && Number(res.getHeader("Content-Length")) > 0)
+          appendFileSync("served-" + process.env.REOPEN_INDEX + "-" + process.pid, id + "\\n");
+      });"""), encoding="utf8")
     env = {k:v for k,v in os.environ.items() if not k.upper().startswith(("IMAGE_FINDER_","WEBVIEW2_"))
            and k.upper() not in ("NODE_OPTIONS","ELECTRON_RUN_AS_NODE")}
     for k,v in (("APPDATA","roaming"),("LOCALAPPDATA","local"),("TEMP","tmp"),("TMP","tmp"),

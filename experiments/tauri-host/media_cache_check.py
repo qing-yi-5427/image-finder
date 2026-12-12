@@ -73,9 +73,12 @@ def prepare(program, out, no_store, rate, trace=False):
       await (await import("node:fs/promises")).writeFile("transfers.json", JSON.stringify(transfers));""")
     if rate:
         body = 'import { Transform } from "node:stream";\n' + body
-        stream = "await pipeline(handle.createReadStream({...range, highWaterMark: 1024 * 1024}), res);"
-        body = replace_once(body, stream, """const input = handle.createReadStream({...range, highWaterMark: 1024 * 1024});
-      if (variant === "original") {
+        stream = "await pipeline(input, res);"
+        if stream not in body:
+            # Older builds create the stream inline.
+            legacy = "handle.createReadStream({...range, highWaterMark: 1024 * 1024})"
+            body = replace_once(body, f"await pipeline({legacy}, res);", f"const input = {legacy};\n      {stream}")
+        body = replace_once(body, stream, """if (variant === "original") {
         const throttle = new Transform({transform(chunk,encoding,callback) {
           const delay = Math.ceil(chunk.byteLength * 1000 / (RATE * 1024 * 1024));
           setTimeout(() => callback(null, chunk), Math.max(1, delay));

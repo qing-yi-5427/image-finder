@@ -1,0 +1,284 @@
+{
+  "sha256": {
+    "preview12": {
+      "installer": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027",
+      "host": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "server": "9e37e477aab110c8dc757834c7bdcea5ae169d36572bb0d83c74cadba292c06d"
+    },
+    "preview13": {
+      "installer": "623ad6bf4b5d63d3152cc683f714f2c4e92b7b54abd897106511772fc4a17afe",
+      "host": "650394824173318c2e379ea4d03d12697ca12943dba25738335e179ec4c92514",
+      "node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "server": "7be2bdf265810c586dd5c6eb8181bed42613f5c6a04f43abb34a81bdeb01c1f6"
+    }
+  },
+  "driverSha256LF": {
+    "media_check.py": "273d6ffe2669134c2407eb84088383c3c9707cb53bf80b8ff171a70c4d1c0c92",
+    "media_read_check.mjs": "dd3f457b2a0a787663c7b85cf94bcec7de2c840cf3164e4cab0b3d88381d4bbd",
+    "paired_run.py": "166beee93ed006d101b3cb979a4a5355681aeed64d7516511c4fe33fa2d0fa8d",
+    "paired_page.py": "6008c41664876547753da039ca60ccc033df369e030444a086975e4ea45f52f7"
+  },
+  "method": [
+    "Commands use symbolic paths. P12 and P13 are independent 7-Zip extractions of the respective x64 NSIS packages. SEED and each output directory were new. Each command ran from experiments/tauri-host.",
+    "The application tests use a private Windows desktop, a cloned four-image catalog, a private browser profile, paused background work and disabled AI bootstrap. Use closed_ms only as the elapsed time of the entire exercise up to host exit.",
+    "Compare all four originals and all four cached WebP responses with the synthetic seed, then check HEAD, validators, ranges and invalid requests. All 24 clients wait for each other to receive response headers. The six requests per image include an original, a thumbnail, two ranges and two cancelled reads. Wait for exclusive read access and verify every original again. Recheck the largest original after invalidating and restoring its index row. Keep a response unread through normal shutdown and check that the loopback port closes.",
+    "Optional resize checks change only a disposable copy after receiving HTTP headers. On growth by 65536 bytes read the raw response to EOF, beyond the advertised length if necessary. On truncation to half size request keep-alive and require EOF or reset before a three-second idle timeout. Check the received prefix, the stale index rejection, subsequent full reads after restoration and release of the file handle.",
+    "Preview 12 exited 1 on the growth assertion after recording both resize results. It also left the truncated transfer open through the idle timeout. Preview 13 passed both checks.",
+    "The package's Node executable imports its own adjacent unmodified media-server.mjs. The separate read test passes a controlled file opener for synthetic byte sequences, with a 997-byte cap per direct read and injected EOF or I/O error on the second read. The Python test uses real gallery images and the packaged opener."
+  ],
+  "seed": {
+    "revision": "5b421dcfffcdac16d5995234ee3cafa53de41566",
+    "scriptSha256LF": "b42d4e571ca5061a565e828f7473eaaf91da7e39254065dfc90654a86a0b47cf",
+    "command": "P12/backend/node.exe ../windows-shared-runtime/seed.mjs SEED --large",
+    "exitCode": 0
+  },
+  "preview12": {
+    "command": "python -B -X utf8 media_check.py P12/image-finder-tauri-probe.exe SEED BASELINE",
+    "exitCode": 0,
+    "output": {
+      "bytes": 53166296,
+      "sha256": "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10",
+      "range_and_validators": true,
+      "revalidated_index": true,
+      "concurrent": {
+        "simultaneous": 24,
+        "cancelled": 8,
+        "reopened": 4
+      },
+      "resize": null,
+      "originals": [
+        [
+          18224477,
+          "bd51736e2005d8e14d039d7f7a429e3d613ea0597ece1ab70b429bb5171a86d6"
+        ],
+        [
+          20093543,
+          "197126fa3f25869e438d37674b5e5706e08fc845670d2255030d3e3eacf5007a"
+        ],
+        [
+          39874484,
+          "21d2393c8451c890248a611caf9e78029622a60e41cb575cc8fd9f99b65449e6"
+        ],
+        [
+          53166296,
+          "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10"
+        ]
+      ],
+      "thumbnails": [
+        [
+          9320,
+          "1690601f36e1db9c65be43a3f03f4367a9602be688d5c1b7a198a923517619bf"
+        ],
+        [
+          11816,
+          "af383159014700d74a55f3cc297a9f8aebc64571aa26a7758b532d10b3ed0b77"
+        ],
+        [
+          28210,
+          "c6b50c6bc1222d25f7eb53d1d7130ac152efab5c6daf7be4c49e95147a8b1844"
+        ],
+        [
+          36350,
+          "1e850fe57676381265a662fd845fe4e34d9aa4f344018ca3df9a36ef312e5bca"
+        ]
+      ],
+      "closed_ms": 4199.009,
+      "endpoint_closed": true,
+      "host_sha256": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "server_sha256": "9e37e477aab110c8dc757834c7bdcea5ae169d36572bb0d83c74cadba292c06d"
+    }
+  },
+  "preview12Resize": {
+    "command": "python -B -X utf8 media_check.py P12/image-finder-tauri-probe.exe SEED BASELINE_RESIZE --check-resize",
+    "exitCode": 1,
+    "output": {
+      "bytes": 53166296,
+      "sha256": "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10",
+      "range_and_validators": true,
+      "revalidated_index": true,
+      "concurrent": {
+        "simultaneous": 24,
+        "cancelled": 8,
+        "reopened": 4
+      },
+      "resize": {
+        "grow": {
+          "received": 53231832,
+          "closed": "eof"
+        },
+        "shrink": {
+          "received": 26583148,
+          "closed": "timeout"
+        }
+      },
+      "originals": [
+        [
+          18224477,
+          "bd51736e2005d8e14d039d7f7a429e3d613ea0597ece1ab70b429bb5171a86d6"
+        ],
+        [
+          20093543,
+          "197126fa3f25869e438d37674b5e5706e08fc845670d2255030d3e3eacf5007a"
+        ],
+        [
+          39874484,
+          "21d2393c8451c890248a611caf9e78029622a60e41cb575cc8fd9f99b65449e6"
+        ],
+        [
+          53166296,
+          "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10"
+        ]
+      ],
+      "thumbnails": [
+        [
+          9320,
+          "1690601f36e1db9c65be43a3f03f4367a9602be688d5c1b7a198a923517619bf"
+        ],
+        [
+          11816,
+          "af383159014700d74a55f3cc297a9f8aebc64571aa26a7758b532d10b3ed0b77"
+        ],
+        [
+          28210,
+          "c6b50c6bc1222d25f7eb53d1d7130ac152efab5c6daf7be4c49e95147a8b1844"
+        ],
+        [
+          36350,
+          "1e850fe57676381265a662fd845fe4e34d9aa4f344018ca3df9a36ef312e5bca"
+        ]
+      ],
+      "closed_ms": 8124.239,
+      "endpoint_closed": true,
+      "host_sha256": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "server_sha256": "9e37e477aab110c8dc757834c7bdcea5ae169d36572bb0d83c74cadba292c06d"
+    }
+  },
+  "preview13": {
+    "command": "python -B -X utf8 media_check.py P13/image-finder-tauri-probe.exe SEED CANDIDATE --check-resize",
+    "exitCode": 0,
+    "output": {
+      "bytes": 53166296,
+      "sha256": "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10",
+      "range_and_validators": true,
+      "revalidated_index": true,
+      "concurrent": {
+        "simultaneous": 24,
+        "cancelled": 8,
+        "reopened": 4
+      },
+      "resize": {
+        "grow": {
+          "received": 53166296,
+          "closed": "eof"
+        },
+        "shrink": {
+          "received": 26583148,
+          "closed": "eof"
+        }
+      },
+      "originals": [
+        [
+          18224477,
+          "bd51736e2005d8e14d039d7f7a429e3d613ea0597ece1ab70b429bb5171a86d6"
+        ],
+        [
+          20093543,
+          "197126fa3f25869e438d37674b5e5706e08fc845670d2255030d3e3eacf5007a"
+        ],
+        [
+          39874484,
+          "21d2393c8451c890248a611caf9e78029622a60e41cb575cc8fd9f99b65449e6"
+        ],
+        [
+          53166296,
+          "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10"
+        ]
+      ],
+      "thumbnails": [
+        [
+          9320,
+          "1690601f36e1db9c65be43a3f03f4367a9602be688d5c1b7a198a923517619bf"
+        ],
+        [
+          11816,
+          "af383159014700d74a55f3cc297a9f8aebc64571aa26a7758b532d10b3ed0b77"
+        ],
+        [
+          28210,
+          "c6b50c6bc1222d25f7eb53d1d7130ac152efab5c6daf7be4c49e95147a8b1844"
+        ],
+        [
+          36350,
+          "1e850fe57676381265a662fd845fe4e34d9aa4f344018ca3df9a36ef312e5bca"
+        ]
+      ],
+      "closed_ms": 4186.08,
+      "endpoint_closed": true,
+      "host_sha256": "650394824173318c2e379ea4d03d12697ca12943dba25738335e179ec4c92514",
+      "server_sha256": "7be2bdf265810c586dd5c6eb8181bed42613f5c6a04f43abb34a81bdeb01c1f6"
+    }
+  },
+  "preview13ShortReads": {
+    "command": "P13/backend/node.exe media_read_check.mjs READS",
+    "exitCode": 0,
+    "output": {
+      "serverSha256": "7be2bdf265810c586dd5c6eb8181bed42613f5c6a04f43abb34a81bdeb01c1f6",
+      "maxReadBytes": 997,
+      "cases": [
+        {
+          "id": "size-0",
+          "reads": 0,
+          "streams": 0
+        },
+        {
+          "id": "size-1",
+          "reads": 1,
+          "streams": 0
+        },
+        {
+          "id": "size-65535",
+          "reads": 66,
+          "streams": 0
+        },
+        {
+          "id": "size-65536",
+          "reads": 66,
+          "streams": 0
+        },
+        {
+          "id": "size-65537",
+          "reads": 0,
+          "streams": 1
+        },
+        {
+          "id": "range",
+          "reads": 0,
+          "streams": 1
+        },
+        {
+          "id": "original",
+          "reads": 0,
+          "streams": 1
+        },
+        {
+          "id": "early-eof",
+          "reads": 2,
+          "streams": 0
+        },
+        {
+          "id": "read-error",
+          "reads": 2,
+          "streams": 0
+        },
+        {
+          "id": "recovered",
+          "reads": 66,
+          "streams": 0
+        }
+      ],
+      "failuresWithoutBody": 2,
+      "handlesClosed": 10
+    }
+  }
+}
