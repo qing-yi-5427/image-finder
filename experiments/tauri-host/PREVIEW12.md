@@ -87,6 +87,30 @@ Preview 11 在报告地址后 39 ms 才创建浏览器进程。Preview 12 在报
 
 Preview 12 比 Preview 11 首次打开慢 6.65 ms，回看慢 2.90 ms。对照 Electron 时，Preview 12 解码完成更早，但每轮进程树 CPU 时间高约 18.4%。其中 GPU 进程消耗的 CPU 时间中位数由 500.00 增至 835.94 ms，渲染器则由 2,929.69 降至 2,601.56 ms。各进程组的中位数不能直接相加。这些数值受同时运行的工作负载影响，不代表 GPU 用量或整机功耗。
 
+### 回翻时的 CPU 与原图重传
+
+为拆分上表中的其他进程，另做两组诊断。每组两端各预热一次，再交替测试六对。测试只在解包副本中给图片服务加了请求记录，退出后写出状态码和已完成响应的主体长度。计时结束后按 SHA-256 比对浏览器缓存与合成原图。两组共 28 次启动，均核对了十步解码结果，采样期间未发现进程成员变化。[逐轮 CPU、请求和缓存记录](./preview12-cache.json)
+
+第一组将默认配置与 Electron 配对。Preview 12 每轮十次打开的浏览器主进程和网络服务 CPU 时间中位数分别为 296.88 和 281.25 ms，Rust 宿主为 375 ms。Electron 主进程本身包含浏览器工作。进程树合计的中位数为 Electron 4,718.75 ms、Preview 12 4,664.06 ms，各有三轮较低。Preview 12 有两轮重传了最大的 PNG，均是该组 CPU 时间最高的两轮。此次带记录的诊断未稳定复现终包的 18.4% 差距，不能据此排除回退。
+
+第二组仅改变独立 WebView2 配置的磁盘缓存上限。所有重传均涉及同一张 53,166,296 B 的原图。表中重传为六轮合计，其余为中位数。
+
+| 指标 | 默认 | 512 MiB 上限 |
+| --- | ---: | ---: |
+| 六轮 36 次回翻的原图主体重传 | 3 次 | 0 次 |
+| 退出后的浏览器 Cache 目录 | 83,307,824 B | 136,998,408 B |
+| 回翻到解码完成 | 156.60 ms | 179.75 ms |
+| 十步进程树 CPU 时间 | 4,164.07 ms | 4,343.75 ms |
+
+扩大缓存后能在磁盘上找到全部四张原图，但多占了 53.69 MB，六对中有五对 CPU 时间上升。交付包保留默认设置。这一结果适用于本次四张大图的本地磁盘测试，慢速图片源可参看 [Preview 5](./PREVIEW5.md)。
+
+用 [media_cache_check.py](./media_cache_check.py) 和 Python 3.11 以上版本复测。按 [大图测试说明](./MEDIA.md) 准备四图样本和解包目录，输出目录应为新路径。
+
+```powershell
+python media_cache_check.py --trace-stock --pairs 6 --program C:\test\tauri --electron "C:\test\electron\Image Finder.exe" --seed C:\test\large-fixture --out C:\test\trace
+python media_cache_check.py --compare-cache-mib 512 --pairs 6 --program C:\test\tauri --seed C:\test\large-fixture --out C:\test\cache-limit
+```
+
 ## 体积口径
 
 | Windows x64 | Electron 0.2.28 | Preview 12 | 减少 |

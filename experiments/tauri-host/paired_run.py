@@ -24,6 +24,27 @@ import win32service
 from paired_page import exercise
 
 
+def child_kind(child):
+    import psutil
+    # Do not store paths, PIDs or command lines in measurement artifacts.
+    try:
+        name = child.name().lower()
+        if name == "node.exe":
+            return "node"
+        if name == "conhost.exe":
+            return "console"
+        prefix = "webview2" if name == "msedgewebview2.exe" else "electron" if name == "image finder.exe" else "other"
+        args = child.cmdline()
+        kind = next((a[7:] for a in args if a.startswith("--type=")), "browser" if prefix == "webview2" else "child")
+        if kind == "utility":
+            subtype = next((a.split("=", 1)[1] for a in args if a.startswith("--utility-sub-type=")), "")
+            if subtype:
+                kind += "." + subtype.rsplit(".", 1)[-1]
+        return prefix + "." + kind
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        return "unavailable"
+
+
 def browser_for_restart(pid):
     """Retain this launch's WebView2 process before reusing its profile on a new CDP port."""
     import psutil
@@ -56,7 +77,8 @@ def clone_seed(seed, run, expected_files=4):
 
 
 def sample(mode, executable, seed, run, measure_interactions=False, scenario=None, resume_test_profile=False,
-           managed_ai=False, start_paused=True, foreground_timing=False, expected_files=4):
+           managed_ai=False, start_paused=True, foreground_timing=False, expected_files=4,
+           test_disk_cache_mib=None):
     if not resume_test_profile:
         run.mkdir()
         clone_seed(seed, run, expected_files)
@@ -86,6 +108,10 @@ def sample(mode, executable, seed, run, measure_interactions=False, scenario=Non
         # desktop is occluding them. Use the same switches for both browsers.
         common_flags.extend(["--disable-backgrounding-occluded-windows", "--disable-background-timer-throttling",
                              "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion"])
+    if test_disk_cache_mib is not None:
+        if mode != "tauri" or not isinstance(test_disk_cache_mib, int) or test_disk_cache_mib <= 0:
+            raise ValueError("Expected a positive private WebView2 cache size in MiB")
+        common_flags.append(f"--disk-cache-size={test_disk_cache_mib * 1024 * 1024}")
     env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = " ".join(common_flags)
     env["WEBVIEW2_USER_DATA_FOLDER"] = str(run / "webview")
     args = [str(executable)]

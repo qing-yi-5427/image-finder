@@ -26,7 +26,7 @@ from PIL import Image
 
 from paired_interaction import measure
 from paired_page import page_session
-from paired_run import sample
+from paired_run import child_kind, sample
 
 
 READY = """(async () => {
@@ -88,26 +88,6 @@ FIRST = """(async () => {
 
 def elapsed(start):
     return round(1000 * (time.perf_counter() - start), 3)
-
-
-def child_kind(child):
-    # Do not store paths, PIDs or command lines in measurement artifacts.
-    try:
-        name = child.name().lower()
-        if name == "node.exe":
-            return "node"
-        if name == "conhost.exe":
-            return "console"
-        prefix = "webview2" if name == "msedgewebview2.exe" else "electron" if name == "image finder.exe" else "other"
-        args = child.cmdline()
-        kind = next((a[7:] for a in args if a.startswith("--type=")), "browser" if prefix == "webview2" else "child")
-        if kind == "utility":
-            subtype = next((a.split("=", 1)[1] for a in args if a.startswith("--utility-sub-type=")), "")
-            if subtype:
-                kind += "." + subtype.rsplit(".", 1)[-1]
-        return prefix + "." + kind
-    except (psutil.NoSuchProcess, psutil.AccessDenied):
-        return "unavailable"
 
 
 def process_trace(handle, kind, created, closing):

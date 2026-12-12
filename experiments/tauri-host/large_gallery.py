@@ -13,7 +13,7 @@ import time
 
 import psutil
 from paired_page import page_session, wait_for
-from paired_run import sample
+from paired_run import child_kind, sample
 
 
 def memory(root, roles, cpu):
@@ -25,12 +25,11 @@ def memory(root, roles, cpu):
             usage = p.memory_info()
             if p not in roles:
                 name = p.name().lower()
-                if p.pid == root.pid: group = "host"
-                elif name == "node.exe": group = "node"
+                if p.pid == root.pid:
+                    group = "host"
                 else:
-                    args = p.cmdline()
-                    group = ("renderer" if "--type=renderer" in args else
-                             "gpu" if "--type=gpu-process" in args else "other")
+                    role = child_kind(p).split(".", 1)[-1]
+                    group = "gpu" if role == "gpu-process" else role
                 roles[p] = name, group
             name,group=roles[p]
             names.add(name)
@@ -101,6 +100,7 @@ def scenario(port, mode, desktop, pid, run, long_walk=False):
         }; true""")
         roles, cpu = {}, {}
         baseline = memory(process, roles, cpu)
+        initial = set(cpu)
         readings = []
         stop = threading.Event()
 
@@ -134,6 +134,7 @@ def scenario(port, mode, desktop, pid, run, long_walk=False):
             stop.set()
             worker.join()
         after = memory(process, roles, cpu)
+        current = {process, *process.children(recursive=True)}
         peak = {key: max(r[key] for _, r in readings) for key in ("private", "working_set", "host_private")}
         groups = {k for _,r in readings for k in r["groups"]}
         group_peaks = {k: {metric:max(r["groups"].get(k,{}).get(metric,0) for _,r in readings)
@@ -142,6 +143,8 @@ def scenario(port, mode, desktop, pid, run, long_walk=False):
         if mode == "tauri" and not {"msedgewebview2.exe", "node.exe"}.issubset(set(n.lower() for n in names)):
             raise AssertionError(f"Incomplete WebView2 and Node process tree: {names}")
         return {"images": cards, "steps": steps, "before": baseline, "peak": peak,
+                "stable_tree": initial == set(cpu) == current and
+                               all(group != "unavailable" for _, group in roles.values()),
                 "group_peaks":group_peaks, "cpu_ms":round(after["cpu_ms"]-baseline["cpu_ms"],2),
                 "group_cpu_ms":{k:round(value-baseline["group_cpu_ms"].get(k,0),2)
                                 for k,value in after["group_cpu_ms"].items()},

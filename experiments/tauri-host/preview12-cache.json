@@ -1,0 +1,264 @@
+{
+  "sha256": {
+    "preview12": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+    "installer": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027",
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "media": "9e37e477aab110c8dc757834c7bdcea5ae169d36572bb0d83c74cadba292c06d",
+    "tracedMedia": "52f18bf74cf7093b8c48b37b017c7a8efd5b5c6f65eee11330034e27dbea49c9"
+  },
+  "imageSha256BySize": {
+    "20093543": "197126fa3f25869e438d37674b5e5706e08fc845670d2255030d3e3eacf5007a",
+    "18224477": "bd51736e2005d8e14d039d7f7a429e3d613ea0597ece1ab70b429bb5171a86d6",
+    "39874484": "21d2393c8451c890248a611caf9e78029622a60e41cb575cc8fd9f99b65449e6",
+    "53166296": "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10"
+  },
+  "method": "Both comparisons use the same four generated files, a separate private desktop and new profiles per launch. Instrument only the private copy of media-server.mjs in both Tauri arms. Exclude one warmup per arm, alternate six measured pairs. HTTP events are [image index, response status]. All were completed GETs without byte ranges. A 200 carries the full file, 304 is a conditional reply without image data. Cache measurement is logical file bytes in EBWebView/Default/Cache after exit. Confirm cached originals by SHA256. CPU is sampled process-tree time in ms, including 500 ms after closing the viewer. Stable means no observed process membership change or unknown role in the measurement window. The browser role is separate in WebView2, part of the Electron host.",
+  "order": [
+    0,
+    1,
+    2,
+    3,
+    2,
+    1,
+    0,
+    1,
+    2,
+    3
+  ],
+  "imageBytes": [
+    20093543,
+    18224477,
+    39874484,
+    53166296
+  ],
+  "audit": {
+    "summary": {
+      "electron": {
+        "cpuMs": 4718.75,
+        "firstMs": 415.5,
+        "repeatMs": 305.0,
+        "peakPrivateBytes": 1325174784.0,
+        "roleMs": {
+          "child": 78.12,
+          "gpu": 617.19,
+          "host": 617.19,
+          "renderer": 3406.25,
+          "utility.NetworkService": 0.0
+        }
+      },
+      "stock": {
+        "cpuMs": 4664.06,
+        "firstMs": 304.0,
+        "repeatMs": 231.3,
+        "peakPrivateBytes": 1290899456.0,
+        "roleMs": {
+          "browser": 296.875,
+          "console": 0.0,
+          "crashpad-handler": 0.0,
+          "gpu": 929.69,
+          "host": 375.0,
+          "node": 335.935,
+          "renderer": 2507.81,
+          "utility.NetworkService": 281.25,
+          "utility.StorageService": 0.0
+        },
+        "cacheBytes": 83307824.0,
+        "extraBytes": 106332592,
+        "rechecks": 17,
+        "retransmits": 2,
+        "cached": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      "pairedCpuDiffMs": [
+        312.5,
+        2156.25,
+        -703.13,
+        -328.13,
+        -15.63,
+        1187.5
+      ]
+    },
+    "runs": [
+      {"pair": 1, "host": "stock", "cpuMs": 4359.38, "roleMs": {"browser": 187.5, "console": 0.0, "crashpad-handler": 0.0, "gpu": 984.38, "host": 312.5, "node": 281.25, "renderer": 2312.5, "utility.NetworkService": 281.25, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1338986496, "decodeMs": [253.2, 242.7, 245.6, 340.7, 39.6, 338.7, 470.6, 60.7, 82.3, 63.4], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 1, "host": "electron", "cpuMs": 4046.88, "roleMs": {"child": 78.12, "gpu": 609.38, "host": 593.75, "renderer": 2765.62, "utility.NetworkService": 0.0}, "stable": true, "peakPrivateBytes": 1382027264, "decodeMs": [271.2, 343, 355.5, 566, 10.1, 531, 251.3, 192.1, 394.9, 396.1]},
+      {"pair": 2, "host": "electron", "cpuMs": 4359.37, "roleMs": {"child": 78.12, "gpu": 640.62, "host": 546.88, "renderer": 3093.75, "utility.NetworkService": 0.0}, "stable": true, "peakPrivateBytes": 1346953216, "decodeMs": [317.9, 470.2, 505.9, 405.8, 8.6, 217.6, 548.8, 324.3, 10.3, 462.7]},
+      {"pair": 2, "host": "stock", "cpuMs": 6515.62, "roleMs": {"browser": 375.0, "console": 0.0, "crashpad-handler": 0.0, "gpu": 1328.12, "host": 421.88, "node": 578.12, "renderer": 3343.75, "utility.NetworkService": 468.75, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1231888384, "decodeMs": [321.2, 405.2, 592.1, 605.5, 250.5, 305.7, 385.6, 144.9, 355.8, 411], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304], [2, 304], [3, 200]], "bytes": 184525096, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 3, "host": "stock", "cpuMs": 3984.37, "roleMs": {"browser": 156.25, "console": 0.0, "crashpad-handler": 0.0, "gpu": 687.5, "host": 359.38, "node": 218.75, "renderer": 2281.25, "utility.NetworkService": 281.25, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1511903232, "decodeMs": [306, 367.4, 226.4, 297.8, 36.1, 283, 274.3, 33.4, 136.3, 34.2], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 3, "host": "electron", "cpuMs": 4687.5, "roleMs": {"child": 15.62, "gpu": 437.5, "host": 609.38, "renderer": 3625.0, "utility.NetworkService": 0.0}, "stable": true, "peakPrivateBytes": 1298780160, "decodeMs": [278.8, 399.6, 604.3, 425.2, 198.3, 378.9, 577.3, 375.8, 329.3, 440.7]},
+      {"pair": 4, "host": "electron", "cpuMs": 4750.0, "roleMs": {"child": 93.75, "gpu": 625.0, "host": 625.0, "renderer": 3406.25, "utility.NetworkService": 0.0}, "stable": true, "peakPrivateBytes": 1303396352, "decodeMs": [255.8, 405.1, 372, 655, 10.5, 228.5, 553.2, 286.5, 235, 531.9]},
+      {"pair": 4, "host": "stock", "cpuMs": 4421.87, "roleMs": {"browser": 312.5, "console": 0.0, "crashpad-handler": 0.0, "gpu": 937.5, "host": 390.62, "node": 390.62, "renderer": 2109.38, "utility.NetworkService": 281.25, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1242812416, "decodeMs": [222.8, 229, 225.9, 285.8, 41.8, 231.3, 221.8, 31.5, 54.4, 51.2], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 5, "host": "stock", "cpuMs": 4906.25, "roleMs": {"browser": 281.25, "console": 0.0, "crashpad-handler": 0.0, "gpu": 921.88, "host": 359.38, "node": 390.62, "renderer": 2703.12, "utility.NetworkService": 250.0, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1429954560, "decodeMs": [302, 242, 243.8, 346.9, 231.3, 367.3, 283, 34.9, 51.8, 249.8], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 5, "host": "electron", "cpuMs": 4921.88, "roleMs": {"child": 78.12, "gpu": 453.12, "host": 765.62, "renderer": 3625.0, "utility.NetworkService": 0.0}, "stable": true, "peakPrivateBytes": 1277116416, "decodeMs": [338.6, 525.7, 613.5, 562.1, 401.8, 226.9, 406.3, 263.9, 299.9, 368.8]},
+      {"pair": 6, "host": "electron", "cpuMs": 4828.13, "roleMs": {"child": 31.25, "gpu": 718.75, "host": 671.88, "renderer": 3406.25, "utility.NetworkService": 0.0}, "stable": true, "peakPrivateBytes": 1529184256, "decodeMs": [292.1, 731.7, 497.2, 469, 171.2, 289.2, 310.1, 183.6, 204.4, 547.2]},
+      {"pair": 6, "host": "stock", "cpuMs": 6015.63, "roleMs": {"browser": 484.38, "console": 0.0, "crashpad-handler": 0.0, "gpu": 625.0, "host": 406.25, "node": 234.38, "renderer": 3671.88, "utility.NetworkService": 593.75, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1185763328, "decodeMs": [352.9, 461, 795.4, 1055.7, 624.7, 984.1, 296.7, 41.6, 772.3, 541.7], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304], [2, 304], [3, 200]], "bytes": 184525096, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]}
+    ]
+  },
+  "limit": {
+    "summary": {
+      "stock": {
+        "cpuMs": 4164.065,
+        "firstMs": 212.7,
+        "repeatMs": 156.6,
+        "peakPrivateBytes": 1306896384.0,
+        "roleMs": {
+          "browser": 281.25,
+          "console": 0.0,
+          "crashpad-handler": 0.0,
+          "gpu": 601.56,
+          "host": 328.12,
+          "node": 250.0,
+          "renderer": 2296.87,
+          "utility.NetworkService": 328.13,
+          "utility.StorageService": 0.0
+        },
+        "cacheBytes": 83307824.0,
+        "extraBytes": 159498888,
+        "rechecks": 18,
+        "retransmits": 3,
+        "cached": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      "limit": {
+        "cpuMs": 4343.75,
+        "firstMs": 231.9,
+        "repeatMs": 179.75,
+        "peakPrivateBytes": 1361795072.0,
+        "roleMs": {
+          "browser": 289.065,
+          "console": 0.0,
+          "crashpad-handler": 0.0,
+          "gpu": 742.19,
+          "host": 328.12,
+          "node": 257.815,
+          "renderer": 2273.435,
+          "utility.NetworkService": 320.315,
+          "utility.StorageService": 0.0
+        },
+        "cacheBytes": 136998408.0,
+        "extraBytes": 0,
+        "rechecks": 24,
+        "retransmits": 0,
+        "cached": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "pairedCpuDiffMs": [
+        62.5,
+        687.5,
+        1562.49,
+        -515.62,
+        1140.62,
+        125.0
+      ]
+    },
+    "runs": [
+      {"pair": 1, "host": "limit", "cpuMs": 3703.12, "roleMs": {"browser": 281.25, "console": 0.0, "crashpad-handler": 0.0, "gpu": 687.5, "host": 265.62, "node": 343.75, "renderer": 1859.38, "utility.NetworkService": 265.62, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1362444288, "decodeMs": [233.4, 191.1, 192.6, 255.1, 31.3, 176.3, 190.3, 29.3, 41.8, 34.8], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 136998408, "cachedImages": [0, 1, 2, 3]},
+      {"pair": 1, "host": "stock", "cpuMs": 3640.62, "roleMs": {"browser": 265.62, "console": 0.0, "crashpad-handler": 0.0, "gpu": 578.12, "host": 312.5, "node": 312.5, "renderer": 1890.62, "utility.NetworkService": 281.25, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1327026176, "decodeMs": [227.1, 205.1, 195, 228, 33, 174.7, 212, 38.4, 61, 75.4], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 2, "host": "stock", "cpuMs": 4515.62, "roleMs": {"browser": 312.5, "console": 0.0, "crashpad-handler": 0.0, "gpu": 781.25, "host": 437.5, "node": 234.38, "renderer": 2453.12, "utility.NetworkService": 296.88, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1356775424, "decodeMs": [271.2, 232, 296.1, 259.7, 223.7, 204.5, 256, 39, 62.1, 48.8], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 2, "host": "limit", "cpuMs": 5203.12, "roleMs": {"browser": 296.88, "console": 0.0, "crashpad-handler": 0.0, "gpu": 750.0, "host": 328.12, "node": 281.25, "renderer": 3171.88, "utility.NetworkService": 375.0, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1333821440, "decodeMs": [258.7, 297.6, 213.9, 294.9, 311.9, 257.2, 232.2, 221.3, 160.2, 242.5], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304], [1, 304], [2, 304], [3, 304]], "bytes": 131358800, "cacheBytes": 136998408, "cachedImages": [0, 1, 2, 3]},
+      {"pair": 3, "host": "limit", "cpuMs": 5906.25, "roleMs": {"browser": 468.75, "console": 0.0, "crashpad-handler": 0.0, "gpu": 1015.62, "host": 484.38, "node": 234.38, "renderer": 3234.38, "utility.NetworkService": 468.75, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1361145856, "decodeMs": [254, 306.9, 752, 484.1, 228.6, 183.2, 217, 200.3, 185.8, 218.6], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304], [1, 304], [2, 304], [3, 304]], "bytes": 131358800, "cacheBytes": 136998408, "cachedImages": [0, 1, 2, 3]},
+      {"pair": 3, "host": "stock", "cpuMs": 4343.76, "roleMs": {"browser": 296.88, "console": 0.0, "crashpad-handler": 0.0, "gpu": 625.0, "host": 296.88, "node": 265.62, "renderer": 2453.12, "utility.NetworkService": 406.25, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1216512000, "decodeMs": [179.6, 170.8, 177.2, 243.8, 46.3, 202.9, 189.8, 158.4, 137.2, 199.9], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [1, 304], [0, 304], [1, 304], [2, 304], [3, 200]], "bytes": 184525096, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 4, "host": "stock", "cpuMs": 3984.37, "roleMs": {"browser": 171.88, "console": 0.0, "crashpad-handler": 0.0, "gpu": 640.62, "host": 328.12, "node": 343.75, "renderer": 2140.62, "utility.NetworkService": 359.38, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1286766592, "decodeMs": [183, 188.2, 177, 216, 195.1, 154.8, 165.2, 26.1, 38.8, 215], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304], [3, 200]], "bytes": 184525096, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 4, "host": "limit", "cpuMs": 3468.75, "roleMs": {"browser": 234.38, "console": 0.0, "crashpad-handler": 0.0, "gpu": 593.75, "host": 328.12, "node": 156.25, "renderer": 1890.62, "utility.NetworkService": 265.62, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1381683200, "decodeMs": [185, 176.3, 191.2, 249, 136, 154.5, 166.4, 25, 34.5, 41.5], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 136998408, "cachedImages": [0, 1, 2, 3]},
+      {"pair": 5, "host": "limit", "cpuMs": 4125.0, "roleMs": {"browser": 171.88, "console": 0.0, "crashpad-handler": 0.0, "gpu": 734.38, "host": 296.88, "node": 312.5, "renderer": 2265.62, "utility.NetworkService": 343.75, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1309286400, "decodeMs": [186, 191.4, 230.4, 220.2, 148.5, 167.5, 193.9, 37.7, 65.3, 230.9], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304], [3, 304]], "bytes": 131358800, "cacheBytes": 136998408, "cachedImages": [0, 1, 2, 3]},
+      {"pair": 5, "host": "stock", "cpuMs": 2984.38, "roleMs": {"browser": 125.0, "console": 0.0, "crashpad-handler": 0.0, "gpu": 453.12, "host": 328.12, "node": 31.25, "renderer": 1781.25, "utility.NetworkService": 265.62, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1231110144, "decodeMs": [209.6, 188.8, 177.4, 234.4, 29.9, 183.9, 188.7, 28.7, 45.5, 44.6], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 6, "host": "stock", "cpuMs": 4437.5, "roleMs": {"browser": 296.88, "console": 0.0, "crashpad-handler": 0.0, "gpu": 578.12, "host": 437.5, "node": 140.62, "renderer": 2593.75, "utility.NetworkService": 390.62, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1444880384, "decodeMs": [215.8, 175.2, 225.7, 374.9, 151, 167.7, 195.8, 43.8, 214.9, 298], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304], [2, 304], [3, 200]], "bytes": 184525096, "cacheBytes": 83307824, "cachedImages": [0, 1, 2]},
+      {"pair": 6, "host": "limit", "cpuMs": 4562.5, "roleMs": {"browser": 359.38, "console": 0.0, "crashpad-handler": 0.0, "gpu": 1046.88, "host": 437.5, "node": 140.62, "renderer": 2281.25, "utility.NetworkService": 296.88, "utility.StorageService": 0.0}, "stable": true, "peakPrivateBytes": 1411416064, "decodeMs": [226.1, 264.6, 226.3, 438.8, 236.5, 220.9, 196.6, 76.4, 198.5, 101.7], "events": [[0, 200], [1, 200], [2, 200], [3, 200], [2, 304], [1, 304], [0, 304]], "bytes": 131358800, "cacheBytes": 136998408, "cachedImages": [0, 1, 2, 3]}
+    ]
+  }
+}
