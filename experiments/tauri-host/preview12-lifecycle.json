@@ -1,0 +1,1234 @@
+{
+  "sha256": {
+    "preview11": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+    "preview12": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "installer": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027"
+  },
+  "driverSha256LF": {
+    "paired_run.py": "0aab6fc3128fe7183ee6b3f6a83549601ba7c905d47cce90145f96cbb05d0ab0",
+    "small_lifecycle.py": "09414674779a6a0a670ade40f5a516fd4ee5e80b7f3a294016457b8d082b021c",
+    "large_gallery.py": "7a139c5ccfe2934a7c3d517c4d8246eb27ef0210f419de67457017d3cb5e620e"
+  },
+  "method": {
+    "profiles": "One four-launch warmup excluded, then alternate host order per pair. Each host first opens a fresh browser/user profile cloned from the same preindexed four-image seed, exits, then starts with those same app/catalog/browser directories. All previously observed children must exit before reopening. New profile does not imply cold OS file cache.",
+    "isolation": "Separate Windows desktops, user data, AppData, settings, catalog, WebView2 and temp directories per host/pair. Synthetic 96x64 to 99x67 PNGs, prepared thumbnail cache, paused background jobs, AI bootstrap disabled, common foreground-rendering switches, private CDP on loopback.",
+    "startup": "Windows process creation (GetProcessTimes, millisecond precision) to CDP page attach, four decoded, viewport-hit-tested thumbnails, two animation frames, and receipt of a viewport PNG. Actual four center pixels match the four fixture colors (lossy thumbnail tolerance 12/255). Attach includes application initialization, page discovery/poll and CDP connection; it is not pure transport overhead. PNG receipt additionally includes capture, encoding and transport. These private desktop timestamps are not physical display measurements.",
+    "viewer": "After the verified gallery screenshot, double-click the first card without a preceding files.detail request; validate original ID and await img.decode(). Close ends at DOM disappearance. paired_interaction.py next opens all four once, then twice more, with an explicit detail read before each open. Those open samples use natural size plus complete, not img.decode(). Three previously unseen originals/launch and eight repeat opens/launch.",
+    "exit": "WM_CLOSE on the actual main window after viewing, to signaled primary process handle and separately to every descendant captured just before close. Idle viewer exit check; active-work shutdown is a different workload.",
+    "statistics": "All time measurements in milliseconds. Each distribution is [p50, nearest-rank p95]. With six launches per host/profile the lifecycle p95 is the observed maximum. Viewer repeat/remaining-first percentiles pool actions, not per-launch medians.",
+    "trace": "Trace rows align one to one with measured runs. Process start and navigation are ms from host creation. Process exit uses GetProcessTimes relative to posting WM_CLOSE, millisecond precision. Handles are captured just before closing. Exit timestamps can precede handle notification. app_exit_ms and tree_exit_ms use monotonic time to actual signaled handles. Frame gaps are from four-image decode to the first requestAnimationFrame entry, then to the second. Callback delays use browser timestamps. The layout check follows the second callback. A missing FCP means the browser had not reported one yet. CPU percent averages the whole machine through one launch, all interactions, and shutdown."
+  },
+  "interpretation": [
+    "Four independent runs of small_lifecycle.py --trace --pairs 6. Native uses --native-viewport (natural CSS and device scale), fixed uses CDP 1184 x 761 at scale 1. References are indicated in labels. The second host is always Preview 12.",
+    "changes columns contain [median of within-pair differences in ms, number of strictly faster Preview 12 launches]. New and reopened use distinct samples. No performance samples dropped after the warmup.",
+    "Each process tuple records [role, start ms relative to launch, exit ms relative to WM_CLOSE]. Ties in last exit use first observation. Start and exit times have millisecond precision. Last process by timestamp need not be last by signaled handle.",
+    "readyAtAttach counts launches where thumbnails were present when first queried. Observed completion can be later than actual decode in such launches. repeatOriginalMs is [median, p95] for subsequent small-image opens.",
+    "pilot traces are from earlier comparison of Preview 11 and Electron under contention. Only the 24 Preview 11 traces for diagnosing exit order are included. Do not pool these with the four final comparisons. CPU usage not recorded in the pilot."
+  ],
+  "columns": [
+    "pair",
+    "host",
+    "profile",
+    "attach_ms",
+    "navigation_ms",
+    "four_decoded_ms",
+    "four_after_frames_ms",
+    "frame1",
+    "frame2",
+    "frameWait",
+    "layout",
+    "screenshot_received_ms",
+    "first_open_ms",
+    "first_viewer_close_ms",
+    "app_exit_ms",
+    "tree_exit_ms",
+    "browser_start_ms",
+    "node_exit_ms",
+    "machineCpu",
+    "viewport",
+    "processes"
+  ],
+  "v11native": {
+    "folder": "v11native",
+    "sha256": {
+      "baseline_tauri": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+      "tauri": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "sidecar_node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "tauri_nsis": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027"
+    },
+    "labels": {
+      "baseline_tauri": "preview11",
+      "tauri": "preview12"
+    },
+    "pairs": 6,
+    "pixelChecks": {
+      "launches_passed_including_warmup": 28,
+      "distinct_painted_color_sets": [
+        [
+          [
+            20,
+            56,
+            100
+          ],
+          [
+            60,
+            55,
+            100
+          ],
+          [
+            100,
+            54,
+            100
+          ],
+          [
+            140,
+            56,
+            100
+          ]
+        ]
+      ]
+    },
+    "medians": {
+      "preview11": {
+        "lastExitByTimestamp": {
+          "webview2.crashpad-handler": 12
+        },
+        "new": {
+          "attach_ms": 561.907,
+          "navigation_ms": 542.25,
+          "four_decoded_ms": 785.55,
+          "four_after_frames_ms": 947.65,
+          "frame1": 151.8,
+          "frame2": 2.8,
+          "frameWait": 157.55,
+          "layout": 0.2,
+          "screenshot_received_ms": 1076.586,
+          "first_open_ms": 40.45,
+          "first_viewer_close_ms": 2.55,
+          "app_exit_ms": 49.519,
+          "tree_exit_ms": 228.217,
+          "browser_start_ms": 200.5,
+          "node_exit_ms": 32.966,
+          "machineCpu": 85.2,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            4.3,
+            6.4
+          ]
+        },
+        "reopened": {
+          "attach_ms": 568.625,
+          "navigation_ms": 536.05,
+          "four_decoded_ms": 740.95,
+          "four_after_frames_ms": 916.75,
+          "frame1": 154.3,
+          "frame2": 2.35,
+          "frameWait": 160.25,
+          "layout": 0.1,
+          "screenshot_received_ms": 1036.484,
+          "first_open_ms": 36.85,
+          "first_viewer_close_ms": 2.4,
+          "app_exit_ms": 51.029,
+          "tree_exit_ms": 237.5,
+          "browser_start_ms": 193.5,
+          "node_exit_ms": 33.297,
+          "machineCpu": 81.95,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            4.8,
+            7.8
+          ]
+        }
+      },
+      "preview12": {
+        "lastExitByTimestamp": {
+          "webview2.crashpad-handler": 12
+        },
+        "new": {
+          "attach_ms": 469.885,
+          "navigation_ms": 457.9,
+          "four_decoded_ms": 707.7,
+          "four_after_frames_ms": 834.15,
+          "frame1": 133.8,
+          "frame2": 1.95,
+          "frameWait": 135.35,
+          "layout": 0.1,
+          "screenshot_received_ms": 1017.54,
+          "first_open_ms": 40.35,
+          "first_viewer_close_ms": 2.55,
+          "app_exit_ms": 47.883,
+          "tree_exit_ms": 241.29,
+          "browser_start_ms": 96.5,
+          "node_exit_ms": 31.92,
+          "machineCpu": 86.3,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            5.0,
+            6.6
+          ]
+        },
+        "reopened": {
+          "attach_ms": 453.22,
+          "navigation_ms": 432.4,
+          "four_decoded_ms": 675.65,
+          "four_after_frames_ms": 833.6,
+          "frame1": 127.2,
+          "frame2": 2.75,
+          "frameWait": 146.35,
+          "layout": 0.15,
+          "screenshot_received_ms": 994.173,
+          "first_open_ms": 37.0,
+          "first_viewer_close_ms": 2.35,
+          "app_exit_ms": 48.826,
+          "tree_exit_ms": 249.01,
+          "browser_start_ms": 95.5,
+          "node_exit_ms": 30.963,
+          "machineCpu": 85.3,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            4.9,
+            7.3
+          ]
+        }
+      }
+    },
+    "changes": {
+      "new": {
+        "attach_ms": [
+          -189.264,
+          6
+        ],
+        "navigation_ms": [
+          -137.65,
+          6
+        ],
+        "four_decoded_ms": [
+          -158.9,
+          6
+        ],
+        "four_after_frames_ms": [
+          -182.05,
+          6
+        ],
+        "frame1": [
+          -15.7,
+          4
+        ],
+        "frame2": [
+          -1.45,
+          3
+        ],
+        "frameWait": [
+          -16.0,
+          5
+        ],
+        "layout": [
+          -0.05,
+          3
+        ],
+        "screenshot_received_ms": [
+          -165.709,
+          6
+        ],
+        "first_open_ms": [
+          -2.0,
+          4
+        ],
+        "first_viewer_close_ms": [
+          0.1,
+          1
+        ],
+        "app_exit_ms": [
+          0.084,
+          3
+        ],
+        "tree_exit_ms": [
+          -0.144,
+          3
+        ],
+        "browser_start_ms": [
+          -113.5,
+          6
+        ],
+        "node_exit_ms": [
+          -1.046,
+          4
+        ]
+      },
+      "reopened": {
+        "attach_ms": [
+          -155.058,
+          6
+        ],
+        "navigation_ms": [
+          -101.6,
+          6
+        ],
+        "four_decoded_ms": [
+          -55.0,
+          4
+        ],
+        "four_after_frames_ms": [
+          -99.75,
+          5
+        ],
+        "frame1": [
+          -20.7,
+          4
+        ],
+        "frame2": [
+          0.2,
+          3
+        ],
+        "frameWait": [
+          -9.95,
+          3
+        ],
+        "layout": [
+          0.05,
+          0
+        ],
+        "screenshot_received_ms": [
+          -26.183,
+          4
+        ],
+        "first_open_ms": [
+          0.45,
+          2
+        ],
+        "first_viewer_close_ms": [
+          0.0,
+          1
+        ],
+        "app_exit_ms": [
+          -3.975,
+          5
+        ],
+        "tree_exit_ms": [
+          15.626,
+          1
+        ],
+        "browser_start_ms": [
+          -96.0,
+          6
+        ],
+        "node_exit_ms": [
+          -3.938,
+          6
+        ]
+      }
+    }
+  },
+  "v11nativeRuns": [
+    [1, "preview11", "new", 553.093, 413.2, 566.9, 711.1, 123.5, 20.5, 144.2, 0.2, 795.45, 29.3, 1.8, 39.473, 192.426, 154.0, 26.699, 39.5, [1600, 1000, 1.5], [["main", 0.0, 36.699], ["node", 26.0, 26.699], ["webview2.browser", 154.0, 177.699], ["webview2.crashpad-handler", 185.0, 190.699], ["webview2.gpu-process", 286.0, 162.699], ["webview2.utility.NetworkService", 290.0, 134.699], ["webview2.utility.StorageService", 308.0, 140.699], ["webview2.renderer", 345.0, 1.699], ["console", 48.0, 28.699]]],
+    [1, "preview11", "reopened", 552.049, 426.4, 578.2, 709.3, 129.7, 1.3, 131.1, 0.1, 809.914, 32.1, 2.3, 37.25, 183.838, 162.0, 25.747, 42.6, [1600, 1000, 1.5], [["main", 0.0, 33.747], ["node", 29.0, 25.747], ["webview2.browser", 162.0, 171.747], ["webview2.crashpad-handler", 193.0, 181.747], ["webview2.gpu-process", 297.0, 157.747], ["webview2.utility.NetworkService", 300.0, 127.747], ["webview2.utility.StorageService", 319.0, 134.747], ["webview2.renderer", 355.0, 1.747], ["console", 49.0, 26.747]]],
+    [2, "preview11", "new", 562.917, 533.3, 790.1, 930.9, 140.1, 0.5, 140.8, 0.2, 1050.358, 36.1, 3.5, 54.784, 241.103, 191.0, 36.771, 84.5, [1600, 1000, 1.5], [["main", 0.0, 49.771], ["node", 35.0, 36.771], ["webview2.browser", 191.0, 224.771], ["webview2.crashpad-handler", 231.0, 238.771], ["webview2.gpu-process", 368.0, 207.771], ["webview2.utility.NetworkService", 371.0, 173.771], ["webview2.utility.StorageService", 396.0, 180.771], ["webview2.renderer", 442.0, 3.771], ["console", 60.0, 38.771]]],
+    [2, "preview11", "reopened", 561.786, 515.7, 707.0, 892.4, 155.9, 29.5, 185.4, 0, 995.176, 38.2, 1.8, 48.959, 252.335, 180.0, 32.376, 75.1, [1600, 1000, 1.5], [["main", 0.0, 44.376], ["node", 31.0, 32.376], ["webview2.browser", 180.0, 232.376], ["webview2.crashpad-handler", 213.0, 249.376], ["webview2.gpu-process", 339.0, 211.376], ["webview2.utility.NetworkService", 342.0, 171.376], ["webview2.utility.StorageService", 380.0, 182.376], ["webview2.renderer", 424.0, 2.376], ["console", 55.0, 35.376]]],
+    [3, "preview11", "new", 543.042, 523.4, 781.0, 957.8, 175.9, 0.6, 176.8, 0.3, 1094.093, 44.9, 3.2, 49.82, 223.858, 177.0, 33.498, 75.0, [1600, 1000, 1.5], [["main", 0.0, 45.498], ["node", 30.0, 33.498], ["webview2.browser", 177.0, 207.498], ["webview2.crashpad-handler", 218.0, 221.498], ["webview2.gpu-process", 356.0, 190.498], ["webview2.utility.NetworkService", 358.0, 153.498], ["webview2.utility.StorageService", 380.0, 162.498], ["webview2.renderer", 426.0, 2.498], ["console", 52.0, 36.498]]],
+    [3, "preview11", "reopened", 680.236, 644.6, 920.4, 1074.7, 152.7, 1.5, 154.3, 0.1, 1194.712, 40.1, 2.5, 53.986, 237.968, 246.0, 37.662, 88.1, [1600, 1000, 1.5], [["main", 0.0, 49.662], ["node", 55.0, 37.662], ["webview2.browser", 246.0, 220.662], ["webview2.crashpad-handler", 303.0, 235.662], ["webview2.gpu-process", 465.0, 202.662], ["webview2.utility.NetworkService", 468.0, 169.662], ["webview2.utility.StorageService", 490.0, 176.662], ["webview2.renderer", 541.0, 3.662], ["console", 89.0, 40.662]]],
+    [4, "preview11", "new", 1199.249, 1189.0, 1606.5, 1688.7, 81.3, 0.7, 82.2, 0.2, 1827.65, 44.3, 2.4, 45.78, 215.299, 642.0, 32.434, 93.7, [1600, 1000, 1.5], [["main", 0.0, 42.434], ["node", 52.0, 32.434], ["webview2.browser", 642.0, 197.434], ["webview2.crashpad-handler", 715.0, 213.434], ["webview2.gpu-process", 965.0, 181.434], ["webview2.utility.NetworkService", 975.0, 150.434], ["webview2.utility.StorageService", 1025.0, 157.434], ["webview2.renderer", 1079.0, 2.434], ["console", 210.0, 34.434]]],
+    [4, "preview11", "reopened", 561.622, 477.8, 645.1, 788.7, 143.1, 0.4, 143.6, 0.1, 895.354, 31.5, 2.4, 51.616, 231.286, 180.0, 33.128, 77.2, [1600, 1000, 1.5], [["main", 0.0, 47.128], ["node", 30.0, 33.128], ["webview2.browser", 180.0, 213.128], ["webview2.crashpad-handler", 216.0, 228.128], ["webview2.gpu-process", 343.0, 195.128], ["webview2.utility.NetworkService", 347.0, 163.128], ["webview2.utility.StorageService", 366.0, 170.128], ["webview2.renderer", 407.0, 2.128], ["console", 54.0, 35.128]]],
+    [5, "preview11", "new", 560.896, 551.2, 766.6, 937.5, 165.9, 4.9, 170.9, 0.1, 1059.078, 36.6, 2.2, 49.217, 232.576, 210.0, 29.223, 85.9, [1600, 1000, 1.5], [["main", 0.0, 45.223], ["node", 35.0, 29.223], ["webview2.browser", 210.0, 215.223], ["webview2.crashpad-handler", 252.0, 230.223], ["webview2.gpu-process", 386.0, 198.223], ["webview2.utility.NetworkService", 390.0, 162.223], ["webview2.utility.StorageService", 415.0, 170.223], ["webview2.renderer", 459.0, 3.223], ["console", 64.0, 31.223]]],
+    [5, "preview11", "reopened", 575.465, 556.4, 774.9, 941.1, 162.8, 3.2, 166.2, 0.2, 1077.792, 35.5, 3.2, 50.443, 237.031, 207.0, 33.466, 86.7, [1600, 1000, 1.5], [["main", 0.0, 46.466], ["node", 30.0, 33.466], ["webview2.browser", 207.0, 219.466], ["webview2.crashpad-handler", 249.0, 234.466], ["webview2.gpu-process", 377.0, 202.466], ["webview2.utility.NetworkService", 381.0, 165.466], ["webview2.utility.StorageService", 404.0, 173.466], ["webview2.renderer", 462.0, 2.466], ["console", 57.0, 35.466]]],
+    [6, "preview11", "new", 847.949, 744.3, 1015.7, 1212.1, 163.5, 32.7, 196.4, 0.2, 1322.468, 53.4, 2.7, 56.169, 284.244, 367.0, 38.803, 99.5, [1600, 1000, 1.5], [["main", 0.0, 51.803], ["node", 53.0, 38.803], ["webview2.browser", 367.0, 264.803], ["webview2.crashpad-handler", 412.0, 281.803], ["webview2.gpu-process", 579.0, 246.803], ["webview2.utility.NetworkService", 582.0, 187.803], ["webview2.utility.StorageService", 608.0, 205.803], ["webview2.renderer", 649.0, 3.803], ["console", 155.0, 40.803]]],
+    [6, "preview11", "reopened", 612.744, 597.0, 813.5, 999.5, 180.9, 4.9, 186.0, 0.2, 1139.163, 40.5, 2.4, 61.414, 284.412, 222.0, 42.04, 98.2, [1600, 1000, 1.5], [["main", 0.0, 56.04], ["node", 42.0, 42.04], ["webview2.browser", 222.0, 260.04], ["webview2.crashpad-handler", 263.0, 276.04], ["webview2.gpu-process", 402.0, 233.04], ["webview2.utility.NetworkService", 416.0, 179.04], ["webview2.utility.StorageService", 438.0, 189.04], ["webview2.renderer", 503.0, 7.04], ["console", 70.0, 47.04]]],
+    [1, "preview12", "new", 370.699, 331.3, 496.2, 631.6, 134.8, 0.4, 135.4, 0.2, 744.901, 28.1, 1.8, 31.858, 173.371, 71.0, 20.909, 46.1, [1600, 1000, 1.5], [["main", 0.0, 28.909], ["node", 27.0, 20.909], ["webview2.browser", 71.0, 159.909], ["webview2.crashpad-handler", 101.0, 171.909], ["webview2.gpu-process", 189.0, 145.909], ["webview2.utility.NetworkService", 192.0, 119.909], ["webview2.utility.StorageService", 211.0, 125.909], ["webview2.renderer", 255.0, 1.909], ["console", 50.0, 22.909]]],
+    [1, "preview12", "reopened", 351.063, 344.4, 523.3, 621.4, 92.7, 5.3, 98.1, 0.1, 787.1, 32.1, 2.3, 35.895, 196.86, 69.0, 21.53, 59.5, [1600, 1000, 1.5], [["main", 0.0, 32.53], ["node", 27.0, 21.53], ["webview2.browser", 69.0, 182.53], ["webview2.crashpad-handler", 102.0, 195.53], ["webview2.gpu-process", 192.0, 165.53], ["webview2.utility.NetworkService", 195.0, 135.53], ["webview2.utility.StorageService", 218.0, 141.53], ["webview2.renderer", 272.0, 1.53], ["console", 47.0, 23.53]]],
+    [2, "preview12", "new", 366.782, 349.7, 543.0, 678.3, 132.8, 2.4, 135.3, 0.1, 788.263, 30.9, 1.8, 41.929, 213.169, 76.0, 28.201, 65.9, [1600, 1000, 1.5], [["main", 0.0, 38.201], ["node", 30.0, 28.201], ["webview2.browser", 76.0, 195.201], ["webview2.crashpad-handler", 107.0, 211.201], ["webview2.gpu-process", 201.0, 179.201], ["webview2.utility.NetworkService", 204.0, 149.201], ["webview2.utility.StorageService", 227.0, 156.201], ["webview2.renderer", 269.0, 2.201], ["console", 53.0, 31.201]]],
+    [2, "preview12", "reopened", 401.062, 394.5, 651.9, 759.1, 105.9, 1.2, 107.2, 0.1, 965.625, 35.1, 1.8, 37.965, 221.729, 81.0, 24.345, 85.0, [1600, 1000, 1.5], [["main", 0.0, 34.345], ["node", 31.0, 24.345], ["webview2.browser", 81.0, 204.345], ["webview2.crashpad-handler", 113.0, 218.345], ["webview2.gpu-process", 210.0, 185.345], ["webview2.utility.NetworkService", 233.0, 151.345], ["webview2.utility.StorageService", 256.0, 159.345], ["webview2.renderer", 308.0, 2.345], ["console", 56.0, 26.345]]],
+    [3, "preview12", "new", 474.896, 456.3, 733.7, 887.3, 151.8, 1.5, 153.6, 0.3, 1024.771, 47.1, 3.7, 48.789, 238.768, 106.0, 33.037, 88.8, [1600, 1000, 1.5], [["main", 0.0, 45.037], ["node", 37.0, 33.037], ["webview2.browser", 106.0, 218.037], ["webview2.crashpad-handler", 147.0, 236.037], ["webview2.gpu-process", 263.0, 197.037], ["webview2.utility.NetworkService", 268.0, 162.037], ["webview2.utility.StorageService", 294.0, 171.037], ["webview2.renderer", 341.0, 2.037], ["console", 71.0, 36.037]]],
+    [3, "preview12", "reopened", 473.38, 463.7, 692.3, 920.0, 137.3, 90.3, 227.7, 0.1, 1049.317, 38.9, 2.9, 49.602, 243.406, 103.0, 34.002, 85.6, [1600, 1000, 1.5], [["main", 0.0, 46.002], ["node", 41.0, 34.002], ["webview2.browser", 103.0, 224.002], ["webview2.crashpad-handler", 143.0, 241.002], ["webview2.gpu-process", 260.0, 204.002], ["webview2.utility.NetworkService", 263.0, 164.002], ["webview2.utility.StorageService", 306.0, 173.002], ["webview2.renderer", 361.0, 3.002], ["console", 71.0, 38.002]]],
+    [4, "preview12", "new", 472.475, 465.0, 719.7, 890.2, 168, 2.4, 170.5, 0.1, 1010.309, 41.5, 3.6, 46.978, 243.812, 100.0, 30.803, 83.8, [1600, 1000, 1.5], [["main", 0.0, 42.803], ["node", 40.0, 30.803], ["webview2.browser", 100.0, 224.803], ["webview2.crashpad-handler", 141.0, 240.803], ["webview2.gpu-process", 272.0, 204.803], ["webview2.utility.NetworkService", 277.0, 166.803], ["webview2.utility.StorageService", 305.0, 176.803], ["webview2.renderer", 357.0, 2.803], ["console", 70.0, 33.803]]],
+    [4, "preview12", "reopened", 443.089, 412.2, 659.0, 779.3, 117.1, 2.9, 120.3, 0.3, 963.917, 32.4, 1.8, 48.05, 254.614, 92.0, 31.828, 79.9, [1600, 1000, 1.5], [["main", 0.0, 43.828], ["node", 36.0, 31.828], ["webview2.browser", 92.0, 234.828], ["webview2.crashpad-handler", 129.0, 251.828], ["webview2.gpu-process", 231.0, 211.828], ["webview2.utility.NetworkService", 256.0, 167.828], ["webview2.utility.StorageService", 280.0, 177.828], ["webview2.renderer", 322.0, 3.828], ["console", 64.0, 34.828]]],
+    [5, "preview12", "new", 467.294, 459.5, 706.5, 826.0, 118.3, 1.1, 119.5, 0.1, 1034.55, 39.2, 2.4, 55.928, 252.762, 98.0, 37.381, 96.5, [1600, 1000, 1.5], [["main", 0.0, 50.381], ["node", 42.0, 37.381], ["webview2.browser", 98.0, 226.381], ["webview2.crashpad-handler", 144.0, 249.381], ["webview2.gpu-process", 254.0, 206.381], ["webview2.utility.NetworkService", 258.0, 168.381], ["webview2.utility.StorageService", 296.0, 177.381], ["webview2.renderer", 364.0, 5.381], ["console", 77.0, 44.381]]],
+    [5, "preview12", "reopened", 558.767, 516.7, 820.2, 992.6, 171.1, 1.1, 172.4, 0.2, 1119.662, 39.9, 3.2, 52.52, 255.261, 119.0, 30.099, 96.4, [1600, 1000, 1.5], [["main", 0.0, 46.099], ["node", 57.0, 30.099], ["webview2.browser", 119.0, 236.099], ["webview2.crashpad-handler", 160.0, 253.099], ["webview2.gpu-process", 285.0, 212.099], ["webview2.utility.NetworkService", 289.0, 175.099], ["webview2.utility.StorageService", 315.0, 183.099], ["webview2.renderer", 391.0, 3.099], ["console", 85.0, 35.099]]],
+    [6, "preview12", "new", 491.637, 482.5, 708.9, 842.3, 127.7, 5.6, 133.4, 0.1, 1055.384, 41.7, 2.7, 65.703, 269.046, 95.0, 46.674, 96.7, [1600, 1000, 1.5], [["main", 0.0, 58.674], ["node", 38.0, 46.674], ["webview2.browser", 95.0, 249.674], ["webview2.crashpad-handler", 137.0, 266.674], ["webview2.gpu-process", 260.0, 228.674], ["webview2.utility.NetworkService", 264.0, 184.674], ["webview2.utility.StorageService", 296.0, 193.674], ["webview2.renderer", 382.0, 7.674], ["console", 68.0, 49.674]]],
+    [6, "preview12", "reopened", 463.351, 452.6, 698.5, 887.9, 186.4, 2.6, 189.4, 0.4, 1022.721, 50.3, 2.4, 49.888, 377.656, 99.0, 32.851, 99.1, [1600, 1000, 1.5], [["main", 0.0, 45.851], ["node", 41.0, 32.851], ["webview2.browser", 99.0, 356.851], ["webview2.crashpad-handler", 143.0, 374.851], ["webview2.gpu-process", 255.0, 336.851], ["webview2.utility.NetworkService", 260.0, 189.851], ["webview2.utility.StorageService", 285.0, 210.851], ["webview2.renderer", 359.0, 4.851], ["console", 69.0, 39.851]]]
+  ],
+  "v11fixed": {
+    "folder": "v11fixed",
+    "sha256": {
+      "baseline_tauri": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+      "tauri": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "sidecar_node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "tauri_nsis": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027"
+    },
+    "labels": {
+      "baseline_tauri": "preview11",
+      "tauri": "preview12"
+    },
+    "pairs": 6,
+    "pixelChecks": {
+      "launches_passed_including_warmup": 28,
+      "distinct_painted_color_sets": [
+        [
+          [
+            20,
+            56,
+            100
+          ],
+          [
+            60,
+            55,
+            100
+          ],
+          [
+            100,
+            54,
+            100
+          ],
+          [
+            140,
+            56,
+            100
+          ]
+        ]
+      ]
+    },
+    "medians": {
+      "preview11": {
+        "lastExitByTimestamp": {
+          "webview2.crashpad-handler": 12
+        },
+        "new": {
+          "attach_ms": 672.393,
+          "navigation_ms": 657.7,
+          "four_decoded_ms": 911.05,
+          "four_after_frames_ms": 1042.9,
+          "frame1": 123.9,
+          "frame2": 2.7,
+          "frameWait": 125.6,
+          "layout": 0.2,
+          "screenshot_received_ms": 1331.776,
+          "first_open_ms": 36.9,
+          "first_viewer_close_ms": 2.1,
+          "app_exit_ms": 62.895,
+          "tree_exit_ms": 241.995,
+          "browser_start_ms": 264.5,
+          "node_exit_ms": 45.546,
+          "machineCpu": 87.6,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            4.65,
+            17.9
+          ]
+        },
+        "reopened": {
+          "attach_ms": 583.885,
+          "navigation_ms": 548.75,
+          "four_decoded_ms": 793.3,
+          "four_after_frames_ms": 945.9,
+          "frame1": 152.7,
+          "frame2": 3.35,
+          "frameWait": 157.45,
+          "layout": 0.2,
+          "screenshot_received_ms": 1206.455,
+          "first_open_ms": 38.65,
+          "first_viewer_close_ms": 2.4,
+          "app_exit_ms": 62.439,
+          "tree_exit_ms": 244.572,
+          "browser_start_ms": 199.0,
+          "node_exit_ms": 42.761,
+          "machineCpu": 79.05,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            4.45,
+            8.2
+          ]
+        }
+      },
+      "preview12": {
+        "lastExitByTimestamp": {
+          "webview2.crashpad-handler": 12
+        },
+        "new": {
+          "attach_ms": 484.963,
+          "navigation_ms": 437.55,
+          "four_decoded_ms": 771.35,
+          "four_after_frames_ms": 902.25,
+          "frame1": 82.85,
+          "frame2": 6.1,
+          "frameWait": 98.85,
+          "layout": 0.15,
+          "screenshot_received_ms": 1075.729,
+          "first_open_ms": 38.6,
+          "first_viewer_close_ms": 2.5,
+          "app_exit_ms": 62.286,
+          "tree_exit_ms": 224.611,
+          "browser_start_ms": 93.0,
+          "node_exit_ms": 46.365,
+          "machineCpu": 78.3,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            4.65,
+            7.4
+          ]
+        },
+        "reopened": {
+          "attach_ms": 452.072,
+          "navigation_ms": 442.35,
+          "four_decoded_ms": 733.8,
+          "four_after_frames_ms": 851.9,
+          "frame1": 79.05,
+          "frame2": 4.4,
+          "frameWait": 83.5,
+          "layout": 0.1,
+          "screenshot_received_ms": 1056.34,
+          "first_open_ms": 36.25,
+          "first_viewer_close_ms": 1.85,
+          "app_exit_ms": 62.317,
+          "tree_exit_ms": 222.812,
+          "browser_start_ms": 86.0,
+          "node_exit_ms": 48.654,
+          "machineCpu": 74.75,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            4.9,
+            13.1
+          ]
+        }
+      }
+    },
+    "changes": {
+      "new": {
+        "attach_ms": [
+          -187.639,
+          6
+        ],
+        "navigation_ms": [
+          -183.3,
+          6
+        ],
+        "four_decoded_ms": [
+          -50.3,
+          5
+        ],
+        "four_after_frames_ms": [
+          -118.9,
+          5
+        ],
+        "frame1": [
+          -41.1,
+          5
+        ],
+        "frame2": [
+          3.55,
+          1
+        ],
+        "frameWait": [
+          -26.75,
+          4
+        ],
+        "layout": [
+          -0.1,
+          4
+        ],
+        "screenshot_received_ms": [
+          -136.823,
+          6
+        ],
+        "first_open_ms": [
+          -0.15,
+          3
+        ],
+        "first_viewer_close_ms": [
+          0.5,
+          0
+        ],
+        "app_exit_ms": [
+          -3.525,
+          4
+        ],
+        "tree_exit_ms": [
+          -24.883,
+          4
+        ],
+        "browser_start_ms": [
+          -179.0,
+          6
+        ],
+        "node_exit_ms": [
+          -0.451,
+          3
+        ]
+      },
+      "reopened": {
+        "attach_ms": [
+          -128.642,
+          5
+        ],
+        "navigation_ms": [
+          -62.65,
+          5
+        ],
+        "four_decoded_ms": [
+          7.95,
+          3
+        ],
+        "four_after_frames_ms": [
+          -69.8,
+          4
+        ],
+        "frame1": [
+          -48.75,
+          5
+        ],
+        "frame2": [
+          -1.45,
+          4
+        ],
+        "frameWait": [
+          -47.8,
+          5
+        ],
+        "layout": [
+          -0.1,
+          3
+        ],
+        "screenshot_received_ms": [
+          -102.081,
+          4
+        ],
+        "first_open_ms": [
+          1.0,
+          2
+        ],
+        "first_viewer_close_ms": [
+          -0.85,
+          5
+        ],
+        "app_exit_ms": [
+          -0.158,
+          3
+        ],
+        "tree_exit_ms": [
+          -3.644,
+          3
+        ],
+        "browser_start_ms": [
+          -99.0,
+          6
+        ],
+        "node_exit_ms": [
+          3.807,
+          2
+        ]
+      }
+    }
+  },
+  "v11fixedRuns": [
+    [1, "preview11", "new", 815.525, 776.7, 1016.6, 1173.2, 154, 2.5, 156.6, 0.1, 1425.435, 39.3, 2.1, 60.776, 233.852, 305.0, 44.928, 96.8, [1184, 761, 1.0000000298023224], [["main", 0.0, 55.928], ["node", 79.0, 44.928], ["webview2.browser", 305.0, 216.928], ["webview2.crashpad-handler", 359.0, 231.928], ["webview2.gpu-process", 530.0, 199.928], ["webview2.utility.NetworkService", 532.0, 166.928], ["webview2.utility.StorageService", 558.0, 173.928], ["webview2.renderer", 611.0, 10.928], ["console", 123.0, 46.928]]],
+    [1, "preview11", "reopened", 607.035, 591.9, 876.9, 995.6, 117, 1.6, 118.7, 0.1, 1343.3, 69.5, 3, 131.253, 405.16, 208.0, 108.192, 99.5, [1184, 761, 1.0000000298023224], [["main", 0.0, 126.192], ["node", 33.0, 108.192], ["webview2.browser", 208.0, 385.192], ["webview2.crashpad-handler", 251.0, 402.192], ["webview2.gpu-process", 409.0, 362.192], ["webview2.utility.NetworkService", 413.0, 285.192], ["webview2.utility.StorageService", 449.0, 305.192], ["webview2.renderer", 490.0, 51.192], ["console", 60.0, 114.192]]],
+    [2, "preview11", "new", 1105.325, 1043.9, 1418.5, 1489.3, 64.5, 6.1, 70.8, 0.2, 1743.343, 80.5, 2.1, 69.327, 590.126, 378.0, 47.924, 99.8, [1184, 761, 1.0000000298023224], [["main", 0.0, 62.924], ["node", 66.0, 47.924], ["webview2.browser", 378.0, 569.924], ["webview2.crashpad-handler", 433.0, 586.924], ["webview2.gpu-process", 630.0, 548.924], ["webview2.utility.NetworkService", 633.0, 190.924], ["webview2.utility.StorageService", 662.0, 207.924], ["webview2.renderer", 843.0, 22.924], ["console", 105.0, 53.924]]],
+    [2, "preview11", "reopened", 666.491, 648.3, 858.4, 1032.8, 170.4, 3.9, 174.4, 0.1, 1275.926, 42.9, 2.1, 64.982, 275.522, 271.0, 43.378, 93.9, [1184, 761, 1.0000000298023224], [["main", 0.0, 60.378], ["node", 59.0, 43.378], ["webview2.browser", 271.0, 255.378], ["webview2.crashpad-handler", 319.0, 273.378], ["webview2.gpu-process", 463.0, 234.378], ["webview2.utility.NetworkService", 465.0, 180.378], ["webview2.utility.StorageService", 506.0, 188.378], ["webview2.renderer", 551.0, 6.378], ["console", 108.0, 48.378]]],
+    [3, "preview11", "new", 648.618, 639.1, 857.7, 1016.2, 155.4, 2.9, 158.5, 0.2, 1250.168, 35, 1.9, 64.761, 241.411, 279.0, 45.71, 85.4, [1184, 761, 1.0000000298023224], [["main", 0.0, 60.71], ["node", 38.0, 45.71], ["webview2.browser", 279.0, 223.71], ["webview2.crashpad-handler", 325.0, 238.71], ["webview2.gpu-process", 467.0, 206.71], ["webview2.utility.NetworkService", 478.0, 171.71], ["webview2.utility.StorageService", 502.0, 179.71], ["webview2.renderer", 545.0, 10.71], ["console", 68.0, 50.71]]],
+    [3, "preview11", "reopened", 560.735, 505.6, 728.2, 896.2, 164.9, 2.8, 168.0, 0.3, 1136.984, 38.2, 2.6, 65.152, 247.155, 190.0, 47.24, 84.5, [1184, 761, 1.0000000298023224], [["main", 0.0, 60.24], ["node", 34.0, 47.24], ["webview2.browser", 190.0, 230.24], ["webview2.crashpad-handler", 226.0, 244.24], ["webview2.gpu-process", 354.0, 211.24], ["webview2.utility.NetworkService", 359.0, 174.24], ["webview2.utility.StorageService", 382.0, 181.24], ["webview2.renderer", 422.0, 15.24], ["console", 60.0, 50.24]]],
+    [4, "preview11", "new", 696.167, 676.3, 964.4, 1069.6, 104, 1.1, 105.2, 0.1, 1413.385, 38.8, 2.2, 61.03, 253.652, 250.0, 45.382, 89.8, [1184, 761, 1.0000000298023224], [["main", 0.0, 57.382], ["node", 44.0, 45.382], ["webview2.browser", 250.0, 239.382], ["webview2.crashpad-handler", 290.0, 251.382], ["webview2.gpu-process", 461.0, 213.382], ["webview2.utility.NetworkService", 466.0, 169.382], ["webview2.utility.StorageService", 494.0, 176.382], ["webview2.renderer", 566.0, 14.382], ["console", 80.0, 48.382]]],
+    [4, "preview11", "reopened", 689.131, 670.9, 897.9, 1080.2, 180.9, 1.2, 182.3, 0.2, 1320.912, 39.1, 3, 51.152, 205.757, 325.0, 37.128, 73.6, [1184, 761, 1.0000000298023224], [["main", 0.0, 48.128], ["node", 31.0, 37.128], ["webview2.browser", 325.0, 190.128], ["webview2.crashpad-handler", 364.0, 203.128], ["webview2.gpu-process", 497.0, 174.128], ["webview2.utility.NetworkService", 500.0, 145.128], ["webview2.utility.StorageService", 525.0, 152.128], ["webview2.renderer", 583.0, 10.128], ["console", 62.0, 40.128]]],
+    [5, "preview11", "new", 554.62, 500.7, 714.0, 809.0, 91.7, 3, 95.0, 0.3, 1080.943, 34.9, 1.7, 68.641, 242.58, 199.0, 52.266, 59.9, [1184, 761, 1.0000000298023224], [["main", 0.0, 64.266], ["node", 28.0, 52.266], ["webview2.browser", 199.0, 229.266], ["webview2.crashpad-handler", 231.0, 241.266], ["webview2.gpu-process", 354.0, 214.266], ["webview2.utility.NetworkService", 357.0, 185.266], ["webview2.utility.StorageService", 377.0, 192.266], ["webview2.renderer", 421.0, 18.266], ["console", 51.0, 54.266]]],
+    [5, "preview11", "reopened", 544.485, 447.8, 628.9, 775.8, 140.5, 6.2, 146.9, 0.2, 956.323, 28.2, 2.2, 59.896, 241.988, 166.0, 42.145, 51.4, [1184, 761, 1.0000000298023224], [["main", 0.0, 56.145], ["node", 27.0, 42.145], ["webview2.browser", 166.0, 227.145], ["webview2.crashpad-handler", 200.0, 240.145], ["webview2.gpu-process", 314.0, 211.145], ["webview2.utility.NetworkService", 317.0, 173.145], ["webview2.utility.StorageService", 336.0, 179.145], ["webview2.renderer", 377.0, 10.145], ["console", 48.0, 45.145]]],
+    [6, "preview11", "new", 542.538, 471.9, 651.3, 797.3, 143.8, 2, 146.0, 0.2, 983.608, 29.1, 2.3, 44.051, 180.839, 171.0, 32.3, 54.8, [1184, 761, 1.0000000298023224], [["main", 0.0, 41.3], ["node", 29.0, 32.3], ["webview2.browser", 171.0, 167.3], ["webview2.crashpad-handler", 206.0, 179.3], ["webview2.gpu-process", 319.0, 154.3], ["webview2.utility.NetworkService", 339.0, 128.3], ["webview2.utility.StorageService", 360.0, 133.3], ["webview2.renderer", 398.0, 9.3], ["console", 53.0, 34.3]]],
+    [6, "preview11", "reopened", 551.924, 385.0, 663.4, 684.7, 2.2, 18.6, 21.3, 0.5, 864.483, 28.3, 1.5, 46.61, 183.617, 145.0, 34.347, 35.3, [1184, 761, 1.0000000298023224], [["main", 0.0, 43.347], ["node", 27.0, 34.347], ["webview2.browser", 145.0, 171.347], ["webview2.crashpad-handler", 174.0, 182.347], ["webview2.gpu-process", 271.0, 157.347], ["webview2.utility.NetworkService", 273.0, 130.347], ["webview2.utility.StorageService", 290.0, 136.347], ["webview2.renderer", 319.0, 9.347], ["console", 47.0, 36.347]]],
+    [1, "preview12", "new", 602.567, 593.3, 1014.9, 1094.8, 73.5, 6.2, 79.9, 0.2, 1318.51, 39, 2.5, 94.882, 358.262, 113.0, 74.265, 97.9, [1184, 761, 1.0000000298023224], [["main", 0.0, 90.265], ["node", 51.0, 74.265], ["webview2.browser", 113.0, 336.265], ["webview2.crashpad-handler", 158.0, 355.265], ["webview2.gpu-process", 323.0, 309.265], ["webview2.utility.NetworkService", 327.0, 234.265], ["webview2.utility.StorageService", 364.0, 251.265], ["webview2.renderer", 480.0, 41.265], ["console", 93.0, 78.265]]],
+    [1, "preview12", "reopened", 614.526, 538.6, 938.0, 1017.0, 72.8, 6.1, 79.0, 0.1, 1265.373, 42.6, 1.8, 63.856, 270.188, 157.0, 47.976, 98.2, [1184, 761, 1.0000000298023224], [["main", 0.0, 59.976], ["node", 76.0, 47.976], ["webview2.browser", 157.0, 248.976], ["webview2.crashpad-handler", 199.0, 267.976], ["webview2.gpu-process", 329.0, 227.976], ["webview2.utility.NetworkService", 334.0, 188.976], ["webview2.utility.StorageService", 369.0, 197.976], ["webview2.renderer", 452.0, 15.976], ["console", 125.0, 50.976]]],
+    [2, "preview12", "new", 522.191, 505.2, 764.8, 913.6, 148, 0.7, 148.8, 0.1, 1154.696, 40.2, 3, 64.791, 323.705, 104.0, 46.707, 98.3, [1184, 761, 1.0000000298023224], [["main", 0.0, 58.707], ["node", 39.0, 46.707], ["webview2.browser", 104.0, 293.707], ["webview2.crashpad-handler", 157.0, 320.707], ["webview2.gpu-process", 279.0, 269.707], ["webview2.utility.NetworkService", 284.0, 190.707], ["webview2.utility.StorageService", 327.0, 199.707], ["webview2.renderer", 405.0, 20.707], ["console", 72.0, 53.707]]],
+    [2, "preview12", "reopened", 639.351, 588.4, 941.8, 1018.4, 75.2, 1.3, 76.6, 0.1, 1365.885, 44.2, 2.5, 95.26, 383.084, 133.0, 77.151, 98.7, [1184, 761, 1.0000000298023224], [["main", 0.0, 90.151], ["node", 40.0, 77.151], ["webview2.browser", 133.0, 353.151], ["webview2.crashpad-handler", 197.0, 376.151], ["webview2.gpu-process", 344.0, 321.151], ["webview2.utility.NetworkService", 348.0, 227.151], ["webview2.utility.StorageService", 377.0, 237.151], ["webview2.renderer", 476.0, 40.151], ["console", 75.0, 80.151]]],
+    [3, "preview12", "new", 541.227, 455.9, 818.5, 890.9, 66, 6.3, 72.4, 0.1, 1083.447, 38.2, 2.5, 62.246, 236.044, 99.0, 46.024, 78.8, [1184, 761, 1.0000000298023224], [["main", 0.0, 58.024], ["node", 41.0, 46.024], ["webview2.browser", 99.0, 219.024], ["webview2.crashpad-handler", 138.0, 234.024], ["webview2.gpu-process", 244.0, 197.024], ["webview2.utility.NetworkService", 260.0, 160.024], ["webview2.utility.StorageService", 302.0, 167.024], ["webview2.renderer", 371.0, 19.024], ["console", 76.0, 49.024]]],
+    [3, "preview12", "reopened", 448.372, 440.2, 683.0, 771.0, 82.9, 5, 88.0, 0.1, 1004.677, 29.4, 1.9, 63.701, 220.608, 88.0, 51.798, 74.0, [1184, 761, 1.0000000298023224], [["main", 0.0, 60.798], ["node", 34.0, 51.798], ["webview2.browser", 88.0, 204.798], ["webview2.crashpad-handler", 125.0, 218.798], ["webview2.gpu-process", 237.0, 182.798], ["webview2.utility.NetworkService", 251.0, 152.798], ["webview2.utility.StorageService", 289.0, 158.798], ["webview2.renderer", 347.0, 28.798], ["console", 60.0, 52.798]]],
+    [4, "preview12", "new", 411.725, 394.7, 661.8, 764.6, 96.6, 6, 102.8, 0.2, 1043.307, 40, 2.6, 43.532, 209.253, 72.0, 32.21, 77.8, [1184, 761, 1.0000000298023224], [["main", 0.0, 40.21], ["node", 27.0, 32.21], ["webview2.browser", 72.0, 191.21], ["webview2.crashpad-handler", 103.0, 207.21], ["webview2.gpu-process", 199.0, 172.21], ["webview2.utility.NetworkService", 203.0, 138.21], ["webview2.utility.StorageService", 230.0, 145.21], ["webview2.renderer", 302.0, 13.21], ["console", 49.0, 34.21]]],
+    [4, "preview12", "reopened", 455.772, 444.5, 709.4, 884.4, 174.1, 0.7, 175.0, 0.2, 1108.002, 40.1, 1.9, 52.288, 225.016, 84.0, 40.184, 75.5, [1184, 761, 1.0000000298023224], [["main", 0.0, 49.184], ["node", 32.0, 40.184], ["webview2.browser", 84.0, 210.184], ["webview2.crashpad-handler", 119.0, 223.184], ["webview2.gpu-process", 234.0, 191.184], ["webview2.utility.NetworkService", 251.0, 155.184], ["webview2.utility.StorageService", 281.0, 162.184], ["webview2.renderer", 337.0, 15.184], ["console", 58.0, 43.184]]],
+    [5, "preview12", "new", 447.735, 419.2, 777.9, 949.5, 61.1, 110.3, 171.6, 0.2, 1068.012, 31.5, 2.3, 42.115, 180.76, 87.0, 31.271, 58.2, [1184, 761, 1.0000000298023224], [["main", 0.0, 39.271], ["node", 31.0, 31.271], ["webview2.browser", 87.0, 167.271], ["webview2.crashpad-handler", 116.0, 179.271], ["webview2.gpu-process", 240.0, 154.271], ["webview2.utility.NetworkService", 244.0, 128.271], ["webview2.utility.StorageService", 285.0, 133.271], ["webview2.renderer", 335.0, 11.271], ["console", 62.0, 32.271]]],
+    [5, "preview12", "reopened", 354.387, 336.3, 498.7, 589.7, 87.2, 3.8, 91.0, 0, 830.087, 29.2, 1.2, 41.845, 188.039, 70.0, 29.36, 42.7, [1184, 761, 1.0000000298023224], [["main", 0.0, 38.36], ["node", 28.0, 29.36], ["webview2.browser", 70.0, 173.36], ["webview2.crashpad-handler", 97.0, 186.36], ["webview2.gpu-process", 183.0, 156.36], ["webview2.utility.NetworkService", 195.0, 126.36], ["webview2.utility.StorageService", 216.0, 132.36], ["webview2.renderer", 269.0, 9.36], ["console", 50.0, 30.36]]],
+    [6, "preview12", "new", 380.217, 365.4, 589.9, 684.8, 92.2, 2.6, 94.9, 0.1, 976.547, 29.1, 2.5, 62.326, 213.178, 78.0, 48.662, 69.2, [1184, 761, 1.0000000298023224], [["main", 0.0, 59.662], ["node", 31.0, 48.662], ["webview2.browser", 78.0, 198.662], ["webview2.crashpad-handler", 110.0, 211.662], ["webview2.gpu-process", 200.0, 184.662], ["webview2.utility.NetworkService", 205.0, 153.662], ["webview2.utility.StorageService", 236.0, 160.662], ["webview2.renderer", 282.0, 24.662], ["console", 53.0, 51.662]]],
+    [6, "preview12", "reopened", 407.002, 397.9, 758.2, 819.4, 55, 6.1, 61.2, 0.1, 976.745, 32.4, 1.4, 60.933, 215.703, 73.0, 49.333, 67.4, [1184, 761, 1.0000000298023224], [["main", 0.0, 58.333], ["node", 29.0, 49.333], ["webview2.browser", 73.0, 202.333], ["webview2.crashpad-handler", 104.0, 214.333], ["webview2.gpu-process", 203.0, 184.333], ["webview2.utility.NetworkService", 221.0, 151.333], ["webview2.utility.StorageService", 242.0, 158.333], ["webview2.renderer", 305.0, 24.333], ["console", 50.0, 51.333]]]
+  ],
+  "electronfixed": {
+    "folder": "electronfixed",
+    "sha256": {
+      "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+      "tauri": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "sidecar_node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "tauri_nsis": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027"
+    },
+    "labels": {
+      "electron": "electron",
+      "tauri": "preview12"
+    },
+    "pairs": 6,
+    "pixelChecks": {
+      "launches_passed_including_warmup": 28,
+      "distinct_painted_color_sets": [
+        [
+          [
+            20,
+            56,
+            100
+          ],
+          [
+            60,
+            55,
+            100
+          ],
+          [
+            100,
+            54,
+            100
+          ],
+          [
+            140,
+            56,
+            100
+          ]
+        ]
+      ]
+    },
+    "medians": {
+      "electron": {
+        "lastExitByTimestamp": {
+          "main": 12
+        },
+        "new": {
+          "attach_ms": 596.674,
+          "navigation_ms": 573.7,
+          "four_decoded_ms": 790.9,
+          "four_after_frames_ms": 818.7,
+          "frame1": 4.55,
+          "frame2": 18.35,
+          "frameWait": 22.95,
+          "layout": 0.1,
+          "screenshot_received_ms": 871.092,
+          "first_open_ms": 31.85,
+          "first_viewer_close_ms": 1.85,
+          "app_exit_ms": 77.59,
+          "tree_exit_ms": 77.607,
+          "machineCpu": 60.75,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            2.8,
+            4.7
+          ]
+        },
+        "reopened": {
+          "attach_ms": 561.146,
+          "navigation_ms": 542.2,
+          "four_decoded_ms": 757.8,
+          "four_after_frames_ms": 768.5,
+          "frame1": 3.9,
+          "frame2": 13.2,
+          "frameWait": 17.6,
+          "layout": 0.1,
+          "screenshot_received_ms": 822.76,
+          "first_open_ms": 31.55,
+          "first_viewer_close_ms": 1.85,
+          "app_exit_ms": 69.922,
+          "tree_exit_ms": 69.938,
+          "machineCpu": 52.55,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            2.7,
+            5.5
+          ]
+        }
+      },
+      "preview12": {
+        "lastExitByTimestamp": {
+          "webview2.crashpad-handler": 12
+        },
+        "new": {
+          "attach_ms": 380.843,
+          "navigation_ms": 343.8,
+          "four_decoded_ms": 535.55,
+          "four_after_frames_ms": 697.55,
+          "frame1": 127.05,
+          "frame2": 4.65,
+          "frameWait": 134.45,
+          "layout": 0.1,
+          "screenshot_received_ms": 861.883,
+          "first_open_ms": 30.75,
+          "first_viewer_close_ms": 2.1,
+          "app_exit_ms": 48.771,
+          "tree_exit_ms": 205.776,
+          "browser_start_ms": 70.0,
+          "node_exit_ms": 37.073,
+          "machineCpu": 48.4,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            3.7,
+            5.1
+          ]
+        },
+        "reopened": {
+          "attach_ms": 381.254,
+          "navigation_ms": 350.25,
+          "four_decoded_ms": 567.35,
+          "four_after_frames_ms": 672.45,
+          "frame1": 94.4,
+          "frame2": 5.25,
+          "frameWait": 98.15,
+          "layout": 0.15,
+          "screenshot_received_ms": 885.519,
+          "first_open_ms": 28.3,
+          "first_viewer_close_ms": 1.7,
+          "app_exit_ms": 48.356,
+          "tree_exit_ms": 199.442,
+          "browser_start_ms": 69.0,
+          "node_exit_ms": 35.105,
+          "machineCpu": 55.45,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            3.8,
+            6.7
+          ]
+        }
+      }
+    },
+    "changes": {
+      "new": {
+        "attach_ms": [
+          -208.41,
+          6
+        ],
+        "navigation_ms": [
+          -238.0,
+          6
+        ],
+        "four_decoded_ms": [
+          -240.8,
+          6
+        ],
+        "four_after_frames_ms": [
+          -141.45,
+          6
+        ],
+        "frame1": [
+          122.75,
+          0
+        ],
+        "frame2": [
+          -14.75,
+          4
+        ],
+        "frameWait": [
+          102.75,
+          0
+        ],
+        "layout": [
+          0.0,
+          2
+        ],
+        "screenshot_received_ms": [
+          -16.626,
+          4
+        ],
+        "first_open_ms": [
+          -0.55,
+          3
+        ],
+        "first_viewer_close_ms": [
+          0.2,
+          1
+        ],
+        "app_exit_ms": [
+          -27.539,
+          6
+        ],
+        "tree_exit_ms": [
+          128.152,
+          0
+        ]
+      },
+      "reopened": {
+        "attach_ms": [
+          -199.125,
+          6
+        ],
+        "navigation_ms": [
+          -201.9,
+          6
+        ],
+        "four_decoded_ms": [
+          -210.45,
+          6
+        ],
+        "four_after_frames_ms": [
+          -121.1,
+          5
+        ],
+        "frame1": [
+          90.45,
+          0
+        ],
+        "frame2": [
+          -4.5,
+          4
+        ],
+        "frameWait": [
+          76.55,
+          0
+        ],
+        "layout": [
+          0.05,
+          2
+        ],
+        "screenshot_received_ms": [
+          59.427,
+          2
+        ],
+        "first_open_ms": [
+          -2.2,
+          6
+        ],
+        "first_viewer_close_ms": [
+          -0.4,
+          4
+        ],
+        "app_exit_ms": [
+          -20.265,
+          6
+        ],
+        "tree_exit_ms": [
+          133.648,
+          0
+        ]
+      }
+    }
+  },
+  "electronfixedRuns": [
+    [1, "electron", "new", 631.313, 605.5, 835.4, 843.0, 5.6, 1.9, 7.6, 0.1, 900.534, 28.6, 2, 91.933, 91.95, null, null, 60.9, [1184, 761, 1], [["main", 0.0, 79.639], ["electron.gpu-process", 237.0, 61.639], ["electron.utility.NetworkService", 256.0, 39.639], ["electron.child", 346.0, 11.639], ["electron.renderer", 609.0, 5.639]]],
+    [1, "electron", "reopened", 577.315, 550.1, 769.7, 773.9, 3.6, 0.6, 4.2, 0, 828.098, 41.2, 2.2, 70.581, 70.596, null, null, 52.9, [1184, 761, 1], [["main", 0.0, 56.319], ["electron.gpu-process", 206.0, 40.319], ["electron.utility.NetworkService", 228.0, 16.319], ["electron.child", 298.0, 12.319], ["electron.renderer", 555.0, 5.319]]],
+    [2, "electron", "new", 697.394, 667.7, 919.7, 941.3, 3.6, 17.9, 21.6, 0.1, 1001.773, 35.6, 1.6, 76.23, 76.245, null, null, 75.9, [1184, 761, 1], [["main", 0.0, 62.173], ["electron.gpu-process", 255.0, 46.173], ["electron.utility.NetworkService", 273.0, 21.173], ["electron.child", 367.0, 12.173], ["electron.renderer", 673.0, 6.173]]],
+    [2, "electron", "reopened", 584.318, 557.8, 785.9, 809.2, 3.6, 19.6, 23.3, 0.1, 863.454, 32.8, 1.7, 74.907, 74.925, null, null, 65.8, [1184, 761, 1], [["main", 0.0, 59.957], ["electron.gpu-process", 215.0, 43.957], ["electron.utility.NetworkService", 231.0, 17.957], ["electron.child", 294.0, 12.957], ["electron.renderer", 564.0, 4.957]]],
+    [3, "electron", "new", 580.363, 558.5, 784.3, 802.4, 3.2, 14.8, 18.1, 0.1, 865.382, 42.7, 2.2, 69.381, 69.395, null, null, 61.3, [1184, 761, 1], [["main", 0.0, 55.37], ["electron.gpu-process", 206.0, 40.37], ["electron.utility.NetworkService", 222.0, 18.37], ["electron.child", 305.0, 10.37], ["electron.renderer", 563.0, 4.37]]],
+    [3, "electron", "reopened", 544.977, 534.3, 745.9, 763.1, 4.2, 12.9, 17.2, 0.1, 817.422, 30.3, 1.5, 65.215, 65.229, null, null, 45.8, [1184, 761, 1], [["main", 0.0, 52.665], ["electron.gpu-process", 200.0, 37.665], ["electron.utility.NetworkService", 216.0, 14.665], ["electron.child", 289.0, 10.665], ["electron.renderer", 539.0, 4.665]]],
+    [4, "electron", "new", 576.529, 546.1, 747.2, 771.5, 5.4, 18.8, 24.3, 0.1, 815.518, 29.3, 1.5, 67.755, 67.773, null, null, 35.2, [1184, 761, 1], [["main", 0.0, 54.862], ["electron.gpu-process", 200.0, 39.862], ["electron.utility.NetworkService", 215.0, 18.862], ["electron.child", 287.0, 11.862], ["electron.renderer", 550.0, 4.862]]],
+    [4, "electron", "reopened", 719.289, 698.7, 948.9, 958.7, 2.1, 7.5, 9.8, 0.2, 1010.39, 35.9, 2, 79.19, 79.207, null, null, 64.8, [1184, 761, 1], [["main", 0.0, 63.569], ["electron.gpu-process", 228.0, 43.569], ["electron.utility.NetworkService", 230.0, 19.569], ["electron.child", 345.0, 12.569], ["electron.renderer", 705.0, 4.569]]],
+    [5, "electron", "new", 557.548, 547.4, 757.1, 796.4, 4.8, 34.4, 39.3, 0.1, 835.925, 33.6, 2.1, 78.951, 78.969, null, null, 46.1, [1184, 761, 1], [["main", 0.0, 66.165], ["electron.gpu-process", 208.0, 49.165], ["electron.utility.NetworkService", 222.0, 22.165], ["electron.child", 298.0, 15.165], ["electron.renderer", 551.0, 7.165]]],
+    [5, "electron", "reopened", 528.053, 519.4, 734.2, 754.3, 4.3, 15.6, 20.1, 0.2, 808.5, 30.3, 2.5, 69.263, 69.28, null, null, 52.2, [1184, 761, 1], [["main", 0.0, 56.141], ["electron.gpu-process", 196.0, 41.141], ["electron.utility.NetworkService", 211.0, 16.141], ["electron.child", 277.0, 12.141], ["electron.renderer", 523.0, 4.141]]],
+    [6, "electron", "new", 612.985, 588.9, 797.5, 835.0, 4.3, 33.1, 37.5, 0.1, 876.803, 30.1, 1.7, 80.665, 80.682, null, null, 60.6, [1184, 761, 1], [["main", 0.0, 68.223], ["electron.gpu-process", 223.0, 53.223], ["electron.utility.NetworkService", 239.0, 30.223], ["electron.child", 310.0, 17.223], ["electron.renderer", 593.0, 10.223]]],
+    [6, "electron", "reopened", 507.243, 492.5, 694.6, 712.6, 4.4, 13.5, 18.0, 0.1, 766.049, 28.2, 1.6, 57.736, 57.749, null, null, 33.6, [1184, 761, 1], [["main", 0.0, 46.551], ["electron.gpu-process", 191.0, 32.551], ["electron.utility.NetworkService", 205.0, 13.551], ["electron.child", 263.0, 9.551], ["electron.renderer", 497.0, 4.551]]],
+    [1, "preview12", "new", 376.026, 345.6, 542.7, 684.2, 137.9, 3.5, 141.5, 0.1, 882.152, 30.6, 2.2, 54.207, 213.784, 70.0, 42.374, 50.7, [1184, 761, 1.0000000298023224], [["main", 0.0, 51.374], ["node", 27.0, 42.374], ["webview2.browser", 70.0, 199.374], ["webview2.crashpad-handler", 111.0, 212.374], ["webview2.gpu-process", 205.0, 182.374], ["webview2.utility.NetworkService", 208.0, 151.374], ["webview2.utility.StorageService", 231.0, 156.374], ["webview2.renderer", 274.0, 19.374], ["console", 50.0, 44.374]]],
+    [1, "preview12", "reopened", 351.882, 328.7, 546.4, 651.4, 100.8, 4, 105.0, 0.2, 890.101, 28.1, 1.8, 57.396, 217.805, 67.0, 44.469, 57.9, [1184, 761, 1.0000000298023224], [["main", 0.0, 54.469], ["node", 26.0, 44.469], ["webview2.browser", 67.0, 204.469], ["webview2.crashpad-handler", 97.0, 216.469], ["webview2.gpu-process", 183.0, 188.469], ["webview2.utility.NetworkService", 186.0, 154.469], ["webview2.utility.StorageService", 207.0, 160.469], ["webview2.renderer", 248.0, 16.469], ["console", 46.0, 46.469]]],
+    [2, "preview12", "new", 379.936, 360.1, 703.8, 765.0, 55.2, 5.8, 61.2, 0.2, 971.85, 47.5, 3.1, 51.142, 211.823, 70.0, 38.416, 67.7, [1184, 761, 1.0000000298023224], [["main", 0.0, 47.416], ["node", 25.0, 38.416], ["webview2.browser", 70.0, 197.416], ["webview2.crashpad-handler", 99.0, 210.416], ["webview2.gpu-process", 191.0, 178.416], ["webview2.utility.NetworkService", 212.0, 148.416], ["webview2.utility.StorageService", 234.0, 154.416], ["webview2.renderer", 281.0, 14.416], ["console", 48.0, 39.416]]],
+    [2, "preview12", "reopened", 388.776, 370.7, 588.3, 693.5, 100.3, 4.7, 105.2, 0.2, 927.974, 31.3, 2, 58.43, 242.189, 77.0, 45.125, 69.5, [1184, 761, 1.0000000298023224], [["main", 0.0, 55.125], ["node", 30.0, 45.125], ["webview2.browser", 77.0, 227.125], ["webview2.crashpad-handler", 110.0, 240.125], ["webview2.gpu-process", 210.0, 204.125], ["webview2.utility.NetworkService", 213.0, 162.125], ["webview2.utility.StorageService", 238.0, 169.125], ["webview2.renderer", 283.0, 20.125], ["console", 53.0, 48.125]]],
+    [3, "preview12", "new", 383.867, 348.8, 521.5, 729.3, 128.2, 79.6, 207.8, 0, 823.31, 30.9, 2.3, 48.582, 204.519, 72.0, 37.202, 46.0, [1184, 761, 1.0000000298023224], [["main", 0.0, 46.202], ["node", 27.0, 37.202], ["webview2.browser", 72.0, 189.202], ["webview2.crashpad-handler", 106.0, 203.202], ["webview2.gpu-process", 201.0, 174.202], ["webview2.utility.NetworkService", 205.0, 139.202], ["webview2.utility.StorageService", 228.0, 145.202], ["webview2.renderer", 273.0, 13.202], ["console", 50.0, 38.202]]],
+    [3, "preview12", "reopened", 342.268, 317.6, 484.9, 643.4, 132.4, 25.9, 158.5, 0.2, 797.979, 27.7, 1.6, 39.41, 190.255, 67.0, 28.213, 35.6, [1184, 761, 1.0000000298023224], [["main", 0.0, 36.213], ["node", 27.0, 28.213], ["webview2.browser", 67.0, 173.213], ["webview2.crashpad-handler", 96.0, 188.213], ["webview2.gpu-process", 186.0, 158.213], ["webview2.utility.NetworkService", 189.0, 129.213], ["webview2.utility.StorageService", 210.0, 135.213], ["webview2.renderer", 249.0, 8.213], ["console", 48.0, 30.213]]],
+    [4, "preview12", "new", 381.751, 339.9, 528.4, 655.8, 125.9, 1.4, 127.4, 0.1, 841.613, 30.3, 1.7, 43.648, 196.013, 72.0, 32.516, 45.4, [1184, 761, 1.0000000298023224], [["main", 0.0, 40.516], ["node", 29.0, 32.516], ["webview2.browser", 72.0, 179.516], ["webview2.crashpad-handler", 107.0, 194.516], ["webview2.gpu-process", 195.0, 162.516], ["webview2.utility.NetworkService", 198.0, 131.516], ["webview2.utility.StorageService", 218.0, 137.516], ["webview2.renderer", 260.0, 13.516], ["console", 52.0, 34.516]]],
+    [4, "preview12", "reopened", 407.956, 376.9, 668.7, 734.4, 59.4, 6.2, 65.7, 0.1, 895.646, 32.1, 1.3, 43.199, 198.864, 75.0, 31.464, 51.2, [1184, 761, 1.0000000298023224], [["main", 0.0, 40.464], ["node", 26.0, 31.464], ["webview2.browser", 75.0, 185.464], ["webview2.crashpad-handler", 109.0, 197.464], ["webview2.gpu-process", 217.0, 170.464], ["webview2.utility.NetworkService", 220.0, 139.464], ["webview2.utility.StorageService", 240.0, 146.464], ["webview2.renderer", 300.0, 11.464], ["console", 47.0, 33.464]]],
+    [5, "preview12", "new", 359.849, 318.3, 487.2, 628.9, 140.7, 1, 141.7, 0, 821.054, 31.5, 1.7, 48.96, 207.033, 69.0, 36.945, 50.7, [1184, 761, 1.0000000298023224], [["main", 0.0, 45.945], ["node", 26.0, 36.945], ["webview2.browser", 69.0, 192.945], ["webview2.crashpad-handler", 98.0, 204.945], ["webview2.gpu-process", 180.0, 177.945], ["webview2.utility.NetworkService", 183.0, 148.945], ["webview2.utility.StorageService", 203.0, 155.945], ["webview2.renderer", 246.0, 14.945], ["console", 48.0, 38.945]]],
+    [5, "preview12", "reopened", 394.835, 353.3, 538.0, 629.3, 88.5, 2.7, 91.3, 0.1, 865.351, 28.5, 2.1, 45.209, 192.946, 67.0, 34.039, 56.6, [1184, 761, 1.0000000298023224], [["main", 0.0, 42.039], ["node", 27.0, 34.039], ["webview2.browser", 67.0, 179.039], ["webview2.crashpad-handler", 96.0, 191.039], ["webview2.gpu-process", 189.0, 165.039], ["webview2.utility.NetworkService", 208.0, 133.039], ["webview2.utility.StorageService", 230.0, 140.039], ["webview2.renderer", 275.0, 13.039], ["console", 48.0, 35.039]]],
+    [6, "preview12", "new", 393.865, 342.0, 650.6, 710.9, 54.4, 5.8, 60.3, 0.1, 890.76, 27, 2, 41.034, 189.051, 68.0, 29.481, 46.1, [1184, 761, 1.0000000298023224], [["main", 0.0, 37.481], ["node", 26.0, 29.481], ["webview2.browser", 68.0, 175.481], ["webview2.crashpad-handler", 96.0, 187.481], ["webview2.gpu-process", 184.0, 161.481], ["webview2.utility.NetworkService", 187.0, 132.481], ["webview2.utility.StorageService", 207.0, 138.481], ["webview2.renderer", 263.0, 9.481], ["console", 47.0, 31.481]]],
+    [6, "preview12", "reopened", 373.731, 347.2, 661.3, 715.8, 48.6, 5.8, 54.5, 0.1, 880.937, 27.4, 1.2, 51.502, 200.019, 71.0, 36.172, 54.3, [1184, 761, 1.0000000298023224], [["main", 0.0, 48.172], ["node", 29.0, 36.172], ["webview2.browser", 71.0, 185.172], ["webview2.crashpad-handler", 102.0, 198.172], ["webview2.gpu-process", 191.0, 169.172], ["webview2.utility.NetworkService", 194.0, 139.172], ["webview2.utility.StorageService", 223.0, 145.172], ["webview2.renderer", 265.0, 15.172], ["console", 52.0, 39.172]]]
+  ],
+  "electronnative": {
+    "folder": "electronnative",
+    "sha256": {
+      "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+      "tauri": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "sidecar_node": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+      "tauri_nsis": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027"
+    },
+    "labels": {
+      "electron": "electron",
+      "tauri": "preview12"
+    },
+    "pairs": 6,
+    "pixelChecks": {
+      "launches_passed_including_warmup": 28,
+      "distinct_painted_color_sets": [
+        [
+          [
+            20,
+            56,
+            100
+          ],
+          [
+            60,
+            55,
+            100
+          ],
+          [
+            100,
+            54,
+            100
+          ],
+          [
+            140,
+            56,
+            100
+          ]
+        ]
+      ]
+    },
+    "medians": {
+      "electron": {
+        "lastExitByTimestamp": {
+          "main": 12
+        },
+        "new": {
+          "attach_ms": 548.531,
+          "navigation_ms": 532.7,
+          "four_decoded_ms": 754.75,
+          "four_after_frames_ms": 766.7,
+          "frame1": 4.35,
+          "frame2": 8.15,
+          "frameWait": 18.75,
+          "layout": 0.1,
+          "screenshot_received_ms": 838.546,
+          "first_open_ms": 33.75,
+          "first_viewer_close_ms": 1.85,
+          "app_exit_ms": 70.689,
+          "tree_exit_ms": 70.706,
+          "machineCpu": 55.35,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            2.9,
+            4.5
+          ]
+        },
+        "reopened": {
+          "attach_ms": 527.834,
+          "navigation_ms": 499.45,
+          "four_decoded_ms": 701.45,
+          "four_after_frames_ms": 724.15,
+          "frame1": 5.9,
+          "frame2": 3.15,
+          "frameWait": 22.7,
+          "layout": 0.1,
+          "screenshot_received_ms": 783.564,
+          "first_open_ms": 31.2,
+          "first_viewer_close_ms": 1.8,
+          "app_exit_ms": 68.216,
+          "tree_exit_ms": 68.244,
+          "machineCpu": 50.05,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            2.6,
+            4.9
+          ]
+        }
+      },
+      "preview12": {
+        "lastExitByTimestamp": {
+          "webview2.crashpad-handler": 12
+        },
+        "new": {
+          "attach_ms": 396.276,
+          "navigation_ms": 356.1,
+          "four_decoded_ms": 551.65,
+          "four_after_frames_ms": 682.85,
+          "frame1": 114.15,
+          "frame2": 3.0,
+          "frameWait": 117.0,
+          "layout": 0.15,
+          "screenshot_received_ms": 788.411,
+          "first_open_ms": 30.75,
+          "first_viewer_close_ms": 2.1,
+          "app_exit_ms": 33.691,
+          "tree_exit_ms": 175.612,
+          "browser_start_ms": 72.0,
+          "node_exit_ms": 22.898,
+          "machineCpu": 57.3,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            3.9,
+            5.2
+          ]
+        },
+        "reopened": {
+          "attach_ms": 351.446,
+          "navigation_ms": 325.6,
+          "four_decoded_ms": 512.35,
+          "four_after_frames_ms": 614.0,
+          "frame1": 99.8,
+          "frame2": 1.5,
+          "frameWait": 101.65,
+          "layout": 0.1,
+          "screenshot_received_ms": 779.717,
+          "first_open_ms": 31.9,
+          "first_viewer_close_ms": 2.05,
+          "app_exit_ms": 35.9,
+          "tree_exit_ms": 185.133,
+          "browser_start_ms": 69.0,
+          "node_exit_ms": 23.679,
+          "machineCpu": 61.15,
+          "readyAtAttach": 0,
+          "repeatOriginalMs": [
+            3.5,
+            5.2
+          ]
+        }
+      }
+    },
+    "changes": {
+      "new": {
+        "attach_ms": [
+          -160.407,
+          6
+        ],
+        "navigation_ms": [
+          -176.6,
+          6
+        ],
+        "four_decoded_ms": [
+          -203.65,
+          6
+        ],
+        "four_after_frames_ms": [
+          -103.6,
+          6
+        ],
+        "frame1": [
+          97.5,
+          0
+        ],
+        "frame2": [
+          -6.35,
+          3
+        ],
+        "frameWait": [
+          99.2,
+          0
+        ],
+        "layout": [
+          0.0,
+          1
+        ],
+        "screenshot_received_ms": [
+          -50.135,
+          6
+        ],
+        "first_open_ms": [
+          -4.1,
+          5
+        ],
+        "first_viewer_close_ms": [
+          0.2,
+          1
+        ],
+        "app_exit_ms": [
+          -39.379,
+          6
+        ],
+        "tree_exit_ms": [
+          109.484,
+          0
+        ]
+      },
+      "reopened": {
+        "attach_ms": [
+          -198.504,
+          6
+        ],
+        "navigation_ms": [
+          -181.75,
+          6
+        ],
+        "four_decoded_ms": [
+          -215.8,
+          6
+        ],
+        "four_after_frames_ms": [
+          -133.45,
+          6
+        ],
+        "frame1": [
+          85.15,
+          0
+        ],
+        "frame2": [
+          -1.35,
+          6
+        ],
+        "frameWait": [
+          82.35,
+          0
+        ],
+        "layout": [
+          0.0,
+          1
+        ],
+        "screenshot_received_ms": [
+          -32.215,
+          5
+        ],
+        "first_open_ms": [
+          -2.65,
+          4
+        ],
+        "first_viewer_close_ms": [
+          0.5,
+          2
+        ],
+        "app_exit_ms": [
+          -30.89,
+          6
+        ],
+        "tree_exit_ms": [
+          117.74,
+          0
+        ]
+      }
+    }
+  },
+  "electronnativeRuns": [
+    [1, "electron", "new", 565.306, 542.1, 774.6, 781.5, 4.4, 2.4, 6.9, 0.1, 860.4, 38.7, 1.9, 67.829, 67.844, null, null, 57.1, [1600, 1000, 1], [["main", 0.0, 55.992], ["electron.gpu-process", 205.0, 38.992], ["electron.utility.NetworkService", 219.0, 16.992], ["electron.child", 288.0, 9.992], ["electron.renderer", 546.0, 3.992]]],
+    [1, "electron", "reopened", 527.492, 499.0, 707.2, 716.0, 2.5, 6.3, 8.8, 0, 783.2, 29.3, 1.8, 87.207, 87.223, null, null, 48.2, [1600, 1000, 1], [["main", 0.0, 71.855], ["electron.gpu-process", 195.0, 47.855], ["electron.utility.NetworkService", 200.0, 15.855], ["electron.child", 265.0, 11.855], ["electron.renderer", 503.0, 5.855]]],
+    [2, "electron", "new", 511.699, 484.3, 689.7, 710.2, 4.3, 16, 20.5, 0.2, 769.233, 28.2, 1.6, 66.531, 66.547, null, null, 34.9, [1600, 1000, 1], [["main", 0.0, 53.926], ["electron.gpu-process", 184.0, 39.926], ["electron.utility.NetworkService", 198.0, 18.926], ["electron.child", 261.0, 10.926], ["electron.renderer", 488.0, 3.926]]],
+    [2, "electron", "reopened", 520.872, 486.9, 692.2, 700.9, 6.2, 2.5, 8.7, 0, 761.594, 27.1, 1.3, 57.998, 58.012, null, null, 38.1, [1600, 1000, 1], [["main", 0.0, 46.684], ["electron.gpu-process", 196.0, 32.684], ["electron.utility.NetworkService", 201.0, 12.684], ["electron.child", 265.0, 8.684], ["electron.renderer", 491.0, 3.684]]],
+    [3, "electron", "new", 499.009, 490.7, 636.1, 677.1, 40, 0.9, 41.0, 0.1, 756.749, 27.7, 1.8, 65.694, 65.708, null, null, 39.6, [1600, 1000, 1], [["main", 0.0, 54.035], ["electron.gpu-process", 183.0, 40.035], ["electron.utility.NetworkService", 199.0, 20.035], ["electron.child", 266.0, 12.035], ["electron.renderer", 494.0, 4.035]]],
+    [3, "electron", "reopened", 522.161, 494.2, 695.7, 732.3, 5.1, 31.4, 36.6, 0.1, 783.853, 29.7, 1.4, 69.926, 69.959, null, null, 40.3, [1600, 1000, 1], [["main", 0.0, 56.837], ["electron.gpu-process", 192.0, 38.837], ["electron.utility.NetworkService", 208.0, 14.837], ["electron.child", 266.0, 10.837], ["electron.renderer", 498.0, 3.837]]],
+    [4, "electron", "new", 696.835, 684.5, 979.1, 984.2, 3.6, 1.4, 5.1, 0.1, 1065.1, 47.3, 2.5, 98.43, 98.448, null, null, 81.0, [1600, 1000, 1], [["main", 0.0, 81.538], ["electron.gpu-process", 211.0, 58.538], ["electron.utility.NetworkService", 218.0, 27.538], ["electron.child", 322.0, 13.538], ["electron.renderer", 690.0, 5.538]]],
+    [4, "electron", "reopened", 697.679, 674.7, 933.4, 941.4, 5.6, 2.3, 8.0, 0.1, 1011.974, 46.8, 2.7, 82.164, 82.182, null, null, 75.1, [1600, 1000, 1], [["main", 0.0, 67.615], ["electron.gpu-process", 248.0, 48.615], ["electron.utility.NetworkService", 267.0, 18.615], ["electron.child", 360.0, 14.615], ["electron.renderer", 680.0, 5.615]]],
+    [5, "electron", "new", 654.522, 639.5, 940.2, 967.5, 7.8, 19.3, 27.3, 0.2, 1049.036, 44.1, 2.2, 95.916, 95.935, null, null, 79.1, [1600, 1000, 1], [["main", 0.0, 78.212], ["electron.gpu-process", 253.0, 59.212], ["electron.utility.NetworkService", 270.0, 29.212], ["electron.child", 343.0, 15.212], ["electron.renderer", 646.0, 7.212]]],
+    [5, "electron", "reopened", 655.703, 629.9, 819.6, 876.5, 54.3, 2.4, 56.9, 0.2, 976.026, 38.7, 2.3, 66.506, 66.529, null, null, 76.6, [1600, 1000, 1], [["main", 0.0, 52.214], ["electron.gpu-process", 246.0, 36.214], ["electron.utility.NetworkService", 263.0, 13.214], ["electron.child", 345.0, 9.214], ["electron.renderer", 635.0, 4.214]]],
+    [6, "electron", "new", 531.756, 523.3, 734.9, 751.9, 3, 13.9, 17.0, 0.1, 816.693, 28.8, 1.6, 73.548, 73.567, null, null, 53.6, [1600, 1000, 1], [["main", 0.0, 60.018], ["electron.gpu-process", 192.0, 38.018], ["electron.utility.NetworkService", 207.0, 18.018], ["electron.child", 287.0, 10.018], ["electron.renderer", 528.0, 5.018]]],
+    [6, "electron", "reopened", 528.176, 499.9, 658.8, 702.5, 39.8, 3.8, 43.7, 0.1, 783.276, 32.7, 1.8, 62.74, 62.756, null, null, 51.9, [1600, 1000, 1], [["main", 0.0, 50.994], ["electron.gpu-process", 189.0, 35.994], ["electron.utility.NetworkService", 203.0, 14.994], ["electron.child", 262.0, 10.994], ["electron.renderer", 504.0, 3.994]]],
+    [1, "preview12", "new", 392.331, 357.0, 560.4, 698.3, 133.7, 4.1, 137.9, 0.1, 796.962, 30.9, 2.4, 35.215, 190.906, 75.0, 23.726, 56.6, [1600, 1000, 1.5], [["main", 0.0, 32.726], ["node", 29.0, 23.726], ["webview2.browser", 75.0, 173.726], ["webview2.crashpad-handler", 108.0, 188.726], ["webview2.gpu-process", 198.0, 157.726], ["webview2.utility.NetworkService", 202.0, 126.726], ["webview2.utility.StorageService", 227.0, 134.726], ["webview2.renderer", 283.0, 1.726], ["console", 52.0, 26.726]]],
+    [1, "preview12", "reopened", 346.482, 326.2, 499.5, 592.5, 91.5, 1.4, 93.0, 0.1, 750.054, 30.1, 1.4, 31.641, 167.787, 71.0, 20.808, 47.0, [1600, 1000, 1.5], [["main", 0.0, 28.808], ["node", 30.0, 20.808], ["webview2.browser", 71.0, 154.808], ["webview2.crashpad-handler", 100.0, 165.808], ["webview2.gpu-process", 180.0, 140.808], ["webview2.utility.NetworkService", 183.0, 115.808], ["webview2.utility.StorageService", 210.0, 120.808], ["webview2.renderer", 254.0, 1.808], ["console", 52.0, 22.808]]],
+    [2, "preview12", "new", 363.86, 336.0, 542.9, 665.3, 121.3, 1, 122.4, 0.1, 760.076, 30.6, 1.6, 30.497, 172.044, 66.0, 19.656, 46.5, [1600, 1000, 1.5], [["main", 0.0, 27.656], ["node", 25.0, 19.656], ["webview2.browser", 66.0, 158.656], ["webview2.crashpad-handler", 93.0, 170.656], ["webview2.gpu-process", 193.0, 145.656], ["webview2.utility.NetworkService", 197.0, 121.656], ["webview2.utility.StorageService", 217.0, 127.656], ["webview2.renderer", 265.0, 1.656], ["console", 45.0, 22.656]]],
+    [2, "preview12", "reopened", 310.271, 303.4, 468.3, 557.5, 87.5, 1.6, 89.2, 0.1, 730.31, 24.7, 2, 35.312, 176.749, 63.0, 22.613, 32.7, [1600, 1000, 1.5], [["main", 0.0, 32.613], ["node", 25.0, 22.613], ["webview2.browser", 63.0, 163.613], ["webview2.crashpad-handler", 92.0, 174.613], ["webview2.gpu-process", 172.0, 150.613], ["webview2.utility.NetworkService", 174.0, 124.613], ["webview2.utility.StorageService", 202.0, 130.613], ["webview2.renderer", 239.0, 1.613], ["console", 45.0, 25.613]]],
+    [3, "preview12", "new", 375.738, 339.4, 519.0, 667.4, 121.5, 26.8, 148.4, 0.1, 750.739, 27.4, 1.7, 33.938, 179.179, 73.0, 23.218, 58.0, [1600, 1000, 1.5], [["main", 0.0, 31.218], ["node", 26.0, 23.218], ["webview2.browser", 73.0, 165.218], ["webview2.crashpad-handler", 104.0, 177.218], ["webview2.gpu-process", 195.0, 151.218], ["webview2.utility.NetworkService", 199.0, 125.218], ["webview2.utility.StorageService", 221.0, 131.218], ["webview2.renderer", 267.0, 2.218], ["console", 51.0, 25.218]]],
+    [3, "preview12", "reopened", 369.042, 358.5, 563.4, 729.9, 162.9, 3.5, 166.5, 0.1, 851.835, 35.9, 2.1, 34.883, 181.078, 73.0, 22.564, 66.1, [1600, 1000, 1.5], [["main", 0.0, 31.564], ["node", 30.0, 22.564], ["webview2.browser", 73.0, 166.564], ["webview2.crashpad-handler", 107.0, 179.564], ["webview2.gpu-process", 203.0, 150.564], ["webview2.utility.NetworkService", 206.0, 122.564], ["webview2.utility.StorageService", 227.0, 130.564], ["webview2.renderer", 270.0, 1.564], ["console", 52.0, 25.564]]],
+    [4, "preview12", "new", 409.384, 385.0, 625.4, 727.0, 99.4, 1.9, 101.6, 0.3, 910.018, 37.6, 3.9, 42.606, 219.15, 78.0, 25.981, 74.9, [1600, 1000, 1.5], [["main", 0.0, 38.981], ["node", 30.0, 25.981], ["webview2.browser", 78.0, 199.981], ["webview2.crashpad-handler", 111.0, 216.981], ["webview2.gpu-process", 216.0, 180.981], ["webview2.utility.NetworkService", 220.0, 148.981], ["webview2.utility.StorageService", 244.0, 155.981], ["webview2.renderer", 298.0, 2.981], ["console", 53.0, 28.981]]],
+    [4, "preview12", "reopened", 429.452, 392.3, 602.5, 737.1, 133.1, 1.4, 134.6, 0.1, 846.557, 33.7, 3, 41.084, 198.926, 86.0, 27.525, 71.9, [1600, 1000, 1.5], [["main", 0.0, 38.525], ["node", 34.0, 27.525], ["webview2.browser", 86.0, 185.525], ["webview2.crashpad-handler", 123.0, 197.525], ["webview2.gpu-process", 226.0, 168.525], ["webview2.utility.NetworkService", 230.0, 141.525], ["webview2.utility.StorageService", 253.0, 148.525], ["webview2.renderer", 306.0, 2.525], ["console", 60.0, 29.525]]],
+    [5, "preview12", "new", 400.221, 372.9, 613.2, 724.8, 107, 4.4, 111.6, 0.2, 922.953, 36, 2.2, 33.443, 171.634, 71.0, 22.579, 65.7, [1600, 1000, 1.5], [["main", 0.0, 30.579], ["node", 27.0, 22.579], ["webview2.browser", 71.0, 156.579], ["webview2.crashpad-handler", 104.0, 169.579], ["webview2.gpu-process", 201.0, 140.579], ["webview2.utility.NetworkService", 205.0, 116.579], ["webview2.utility.StorageService", 230.0, 122.579], ["webview2.renderer", 285.0, 1.579], ["console", 49.0, 24.579]]],
+    [5, "preview12", "reopened", 356.409, 325.0, 503.8, 603.3, 98.4, 1, 99.5, 0.1, 778.471, 35.8, 2, 39.769, 201.031, 64.0, 24.745, 64.7, [1600, 1000, 1.5], [["main", 0.0, 36.745], ["node", 25.0, 24.745], ["webview2.browser", 64.0, 185.745], ["webview2.crashpad-handler", 92.0, 198.745], ["webview2.gpu-process", 177.0, 169.745], ["webview2.utility.NetworkService", 180.0, 138.745], ["webview2.utility.StorageService", 202.0, 144.745], ["webview2.renderer", 243.0, 1.745], ["console", 45.0, 26.745]]],
+    [6, "preview12", "new", 401.777, 355.2, 541.8, 627.9, 85.2, 0.7, 86.1, 0.2, 779.861, 28.4, 2, 30.825, 168.519, 68.0, 20.493, 45.8, [1600, 1000, 1.5], [["main", 0.0, 28.493], ["node", 26.0, 20.493], ["webview2.browser", 68.0, 155.493], ["webview2.crashpad-handler", 98.0, 166.493], ["webview2.gpu-process", 181.0, 141.493], ["webview2.utility.NetworkService", 185.0, 117.493], ["webview2.utility.StorageService", 206.0, 123.493], ["webview2.renderer", 282.0, 1.493], ["console", 47.0, 22.493]]],
+    [6, "preview12", "reopened", 341.77, 319.9, 520.9, 624.7, 101.2, 2.5, 103.8, 0.1, 780.964, 28.6, 2.5, 36.487, 189.189, 67.0, 25.094, 57.6, [1600, 1000, 1.5], [["main", 0.0, 34.094], ["node", 26.0, 25.094], ["webview2.browser", 67.0, 175.094], ["webview2.crashpad-handler", 97.0, 187.094], ["webview2.gpu-process", 186.0, 160.094], ["webview2.utility.NetworkService", 188.0, 132.094], ["webview2.utility.StorageService", 209.0, 139.094], ["webview2.renderer", 247.0, 2.094], ["console", 46.0, 28.094]]]
+  ],
+  "pilotExitColumns": [
+    "viewport",
+    "pair",
+    "profile",
+    "appHandleMs",
+    "allHandlesMs",
+    "exitTimeMsByRole"
+  ],
+  "pilotExit": [
+    ["native", 1, "new", 52.508, 227.661, {"main": 47.843, "node": 35.843, "webview2.browser": 211.843, "webview2.crashpad-handler": 225.843, "webview2.gpu-process": 191.843, "webview2.utility.NetworkService": 157.843, "webview2.utility.StorageService": 163.843, "webview2.renderer": 2.843, "console": 38.843}],
+    ["native", 1, "reopened", 72.3, 263.227, {"main": 57.324, "node": 37.324, "webview2.browser": 245.324, "webview2.crashpad-handler": 261.324, "webview2.gpu-process": 223.324, "webview2.utility.NetworkService": 176.324, "webview2.utility.StorageService": 188.324, "webview2.renderer": 2.324, "console": 40.324}],
+    ["native", 2, "new", 54.321, 265.981, {"main": 48.822, "node": 35.822, "webview2.browser": 246.822, "webview2.crashpad-handler": 263.822, "webview2.gpu-process": 227.822, "webview2.utility.NetworkService": 184.822, "webview2.utility.StorageService": 196.822, "webview2.renderer": 2.822, "console": 40.822}],
+    ["native", 2, "reopened", 46.67, 247.069, {"main": 42.044, "node": 31.044, "webview2.browser": 230.044, "webview2.crashpad-handler": 245.044, "webview2.gpu-process": 211.044, "webview2.utility.NetworkService": 160.044, "webview2.utility.StorageService": 168.044, "webview2.renderer": 2.044, "console": 33.044}],
+    ["native", 3, "new", 53.908, 247.098, {"main": 48.33, "node": 36.33, "webview2.browser": 224.33, "webview2.crashpad-handler": 245.33, "webview2.gpu-process": 206.33, "webview2.utility.NetworkService": 166.33, "webview2.utility.StorageService": 179.33, "webview2.renderer": 9.33, "console": 39.33}],
+    ["native", 3, "reopened", 46.444, 233.37, {"main": 42.882, "node": 32.882, "webview2.browser": 216.882, "webview2.crashpad-handler": 230.882, "webview2.gpu-process": 193.882, "webview2.utility.NetworkService": 161.882, "webview2.utility.StorageService": 173.882, "webview2.renderer": 1.882, "console": 34.882}],
+    ["native", 4, "new", 46.738, 230.122, {"main": 42.805, "node": 32.805, "webview2.browser": 215.805, "webview2.crashpad-handler": 227.805, "webview2.gpu-process": 198.805, "webview2.utility.NetworkService": 165.805, "webview2.utility.StorageService": 172.805, "webview2.renderer": 2.805, "console": 35.805}],
+    ["native", 4, "reopened", 48.692, 237.525, {"main": 44.733, "node": 33.733, "webview2.browser": 220.733, "webview2.crashpad-handler": 234.733, "webview2.gpu-process": 203.733, "webview2.utility.NetworkService": 170.733, "webview2.utility.StorageService": 178.733, "webview2.renderer": 2.733, "console": 35.733}],
+    ["native", 5, "new", 51.738, 231.732, {"main": 46.387, "node": 35.387, "webview2.browser": 214.387, "webview2.crashpad-handler": 229.387, "webview2.gpu-process": 196.387, "webview2.utility.NetworkService": 163.387, "webview2.utility.StorageService": 170.387, "webview2.renderer": 2.387, "console": 37.387}],
+    ["native", 5, "reopened", 51.502, 254.289, {"main": 47.266, "node": 34.266, "webview2.browser": 236.266, "webview2.crashpad-handler": 252.266, "webview2.gpu-process": 217.266, "webview2.utility.NetworkService": 174.266, "webview2.utility.StorageService": 182.266, "webview2.renderer": 3.266, "console": 37.266}],
+    ["native", 6, "new", 58.078, 272.595, {"main": 53.115, "node": 39.115, "webview2.browser": 255.115, "webview2.crashpad-handler": 270.115, "webview2.gpu-process": 236.115, "webview2.utility.NetworkService": 195.115, "webview2.utility.StorageService": 202.115, "webview2.renderer": 3.115, "console": 41.115}],
+    ["native", 6, "reopened", 76.461, 267.855, {"main": 71.135, "node": 54.135, "webview2.browser": 250.135, "webview2.crashpad-handler": 265.135, "webview2.gpu-process": 233.135, "webview2.utility.NetworkService": 195.135, "webview2.utility.StorageService": 203.135, "webview2.renderer": 3.135, "console": 57.135}],
+    ["standard", 1, "new", 99.292, 471.135, {"main": 88.561, "node": 65.561, "webview2.browser": 422.561, "webview2.crashpad-handler": 466.561, "webview2.gpu-process": 398.561, "webview2.utility.NetworkService": 212.561, "webview2.utility.StorageService": 231.561, "webview2.renderer": 19.561, "console": 71.561}],
+    ["standard", 1, "reopened", 67.733, 316.245, {"main": 56.71, "node": 43.71, "webview2.browser": 295.71, "webview2.crashpad-handler": 313.71, "webview2.gpu-process": 271.71, "webview2.utility.NetworkService": 195.71, "webview2.utility.StorageService": 215.71, "webview2.renderer": 2.71, "console": 47.71}],
+    ["standard", 2, "new", 206.976, 482.859, {"main": 198.141, "node": 182.141, "webview2.browser": 459.141, "webview2.crashpad-handler": 480.141, "webview2.gpu-process": 437.141, "webview2.utility.NetworkService": 255.141, "webview2.utility.StorageService": 278.141, "webview2.renderer": 30.141, "console": 195.141}],
+    ["standard", 2, "reopened", 68.918, 325.045, {"main": 62.413, "node": 47.413, "webview2.browser": 304.413, "webview2.crashpad-handler": 322.413, "webview2.gpu-process": 278.413, "webview2.utility.NetworkService": 189.413, "webview2.utility.StorageService": 219.413, "webview2.renderer": 14.413, "console": 53.413}],
+    ["standard", 3, "new", 61.63, 1576.53, {"main": 56.719, "node": 44.719, "webview2.browser": 1479.719, "webview2.crashpad-handler": 1562.719, "webview2.gpu-process": 1036.719, "webview2.utility.NetworkService": 193.719, "webview2.utility.StorageService": 262.719, "webview2.renderer": 10.719, "console": 47.719}],
+    ["standard", 3, "reopened", 88.174, 284.216, {"main": 83.499, "node": 68.499, "webview2.browser": 267.499, "webview2.crashpad-handler": 281.499, "webview2.gpu-process": 247.499, "webview2.utility.NetworkService": 205.499, "webview2.utility.StorageService": 214.499, "webview2.renderer": 17.499, "console": 72.499}],
+    ["standard", 4, "new", 75.741, 559.974, {"main": 68.054, "node": 53.054, "webview2.browser": 538.054, "webview2.crashpad-handler": 556.054, "webview2.gpu-process": 519.054, "webview2.utility.NetworkService": 196.054, "webview2.utility.StorageService": 236.054, "webview2.renderer": 27.054, "console": 60.054}],
+    ["standard", 4, "reopened", 59.104, 279.545, {"main": 54.587, "node": 42.587, "webview2.browser": 254.587, "webview2.crashpad-handler": 275.587, "webview2.gpu-process": 234.587, "webview2.utility.NetworkService": 194.587, "webview2.utility.StorageService": 201.587, "webview2.renderer": 11.587, "console": 45.587}],
+    ["standard", 5, "new", 77.985, 270.708, {"main": 72.285, "node": 58.285, "webview2.browser": 248.285, "webview2.crashpad-handler": 268.285, "webview2.gpu-process": 228.285, "webview2.utility.NetworkService": 186.285, "webview2.utility.StorageService": 194.285, "webview2.renderer": 20.285, "console": 61.285}],
+    ["standard", 5, "reopened", 57.13, 1034.604, {"main": 53.882, "node": 43.882, "webview2.browser": 1012.882, "webview2.crashpad-handler": 1031.882, "webview2.gpu-process": 988.882, "webview2.utility.NetworkService": 218.882, "webview2.utility.StorageService": 306.882, "webview2.renderer": 12.882, "console": 44.882}],
+    ["standard", 6, "new", 54.713, 208.607, {"main": 51.522, "node": 42.522, "webview2.browser": 195.522, "webview2.crashpad-handler": 206.522, "webview2.gpu-process": 180.522, "webview2.utility.NetworkService": 149.522, "webview2.utility.StorageService": 155.522, "webview2.renderer": 12.522, "console": 43.522}],
+    ["standard", 6, "reopened", 65.865, 268.022, {"main": 62.314, "node": 50.314, "webview2.browser": 247.314, "webview2.crashpad-handler": 265.314, "webview2.gpu-process": 226.314, "webview2.utility.NetworkService": 183.314, "webview2.utility.StorageService": 191.314, "webview2.renderer": 19.314, "console": 52.314}]
+  ]
+}

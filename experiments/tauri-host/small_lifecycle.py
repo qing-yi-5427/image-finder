@@ -12,6 +12,7 @@ import json
 import math
 import statistics
 import time
+from functools import partial
 from pathlib import Path
 
 import win32api
@@ -52,9 +53,18 @@ READY = """(async () => {
     const {images, cards} = found || await waitForGalleryTest(ready, 'four visible thumbnails');
     await Promise.all(images.map(img => img.decode()));
     const decoded = performance.now();
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const frames = [], callbacks = [];
+    await new Promise(r => requestAnimationFrame(t => {
+        frames.push(performance.now()); callbacks.push(t);
+        requestAnimationFrame(t2 => { frames.push(performance.now()); callbacks.push(t2); r(); });
+    }));
     if (!ready()) throw Error('Thumbnails left the viewport');
-    return {decoded_epoch:performance.timeOrigin+decoded, after_frames_epoch:performance.timeOrigin+performance.now(),
+    const checked = performance.now();
+    return {decoded_epoch:performance.timeOrigin+decoded, after_frames_epoch:performance.timeOrigin+checked,
+            origin:performance.timeOrigin, frame_gaps:[frames[0]-decoded,frames[1]-frames[0]],
+            callback_delays:frames.map((ts,i)=>ts-callbacks[i]), checked:checked-frames[1],
+            viewport:[innerWidth,innerHeight,devicePixelRatio], visibility:document.visibilityState,
+            fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
             ready_at_attach_check:!!found, ids:cards.map(c=>c.dataset.fileId), centers:images.map(img=>{
                 const r=img.getBoundingClientRect(); return [Math.floor(r.x+r.width/2),Math.floor(r.y+r.height/2)];
             })};
@@ -80,14 +90,42 @@ def elapsed(start):
     return round(1000 * (time.perf_counter() - start), 3)
 
 
-def scenario(port, mode, desktop, pid, run):
+def child_kind(child):
+    # Do not store paths, PIDs or command lines in measurement artifacts.
+    try:
+        name = child.name().lower()
+        if name == "node.exe":
+            return "node"
+        if name == "conhost.exe":
+            return "console"
+        prefix = "webview2" if name == "msedgewebview2.exe" else "electron" if name == "image finder.exe" else "other"
+        args = child.cmdline()
+        kind = next((a[7:] for a in args if a.startswith("--type=")), "browser" if prefix == "webview2" else "child")
+        if kind == "utility":
+            subtype = next((a.split("=", 1)[1] for a in args if a.startswith("--utility-sub-type=")), "")
+            if subtype:
+                kind += "." + subtype.rsplit(".", 1)[-1]
+        return prefix + "." + kind
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        return "unavailable"
+
+
+def process_trace(handle, kind, created, closing):
+    times = win32process.GetProcessTimes(handle)
+    return {"role": kind, "start_ms": round(times["CreationTime"].timestamp() * 1000 - created, 3),
+            "exit_ms": round(times["ExitTime"].timestamp() * 1000 - closing, 3)}
+
+
+def scenario(port, mode, desktop, pid, run, *, trace=False, native_viewport=False):
     process = win32api.OpenProcess(win32con.PROCESS_QUERY_INFORMATION | win32con.SYNCHRONIZE, False, pid)
     descendants = []
+    kinds = []
     try:
         created = win32process.GetProcessTimes(process)["CreationTime"].timestamp() * 1000
         with page_session(port, mode) as (js, cdp):
             attached = time.time_ns() / 1e6 - created
-            cdp("Emulation.setDeviceMetricsOverride", {"width": 1184, "height": 761, "deviceScaleFactor": 1, "mobile": False})
+            if not native_viewport:
+                cdp("Emulation.setDeviceMetricsOverride", {"width": 1184, "height": 761, "deviceScaleFactor": 1, "mobile": False})
             retries = 0
             while True:
                 try:
@@ -102,7 +140,9 @@ def scenario(port, mode, desktop, pid, run):
             screenshot_received = time.time_ns() / 1e6 - created
             with Image.open(io.BytesIO(base64.b64decode(screenshot["data"]))) as image:
                 rgb = image.convert("RGB")
-                pixels = sorted(rgb.getpixel(tuple(point)) for point in gallery["centers"])
+                width, height, _ = gallery["viewport"]
+                pixels = sorted(rgb.getpixel((round(x * rgb.width / width), round(y * rgb.height / height)))
+                                for x, y in gallery["centers"])
             expected = [(20 + 40 * n, 55, 100) for n in range(4)]
             if any(max(abs(a - b) for a, b in zip(pixel, color)) > 12 for pixel, color in zip(pixels, expected)):
                 raise AssertionError(f"Viewport did not paint the four fixture colors: {pixels}")
@@ -117,10 +157,14 @@ def scenario(port, mode, desktop, pid, run):
         assert len(windows) == 1
         for child in psutil.Process(pid).children(recursive=True):
             try:
-                descendants.append(win32api.OpenProcess(win32con.SYNCHRONIZE, False, child.pid))
+                access = win32con.SYNCHRONIZE | (0x1000 if trace else 0)  # PROCESS_QUERY_LIMITED_INFORMATION
+                descendants.append(win32api.OpenProcess(access, False, child.pid))
+                if trace:
+                    kinds.append(child_kind(child))
             except pywintypes.error as error:
                 if error.winerror != 87:
                     raise
+        closing = time.time_ns() / 1e6
         close = time.perf_counter()
         win32gui.PostMessage(windows[0], win32con.WM_CLOSE, 0, 0)
         if win32event.WaitForSingleObject(process, 15000) != win32event.WAIT_OBJECT_0:
@@ -128,13 +172,27 @@ def scenario(port, mode, desktop, pid, run):
         app_exit = elapsed(close)
         if descendants and win32event.WaitForMultipleObjects(descendants, True, 15000) != win32event.WAIT_OBJECT_0:
             raise TimeoutError("Child process remained active against the private profile")
-        return {"closed_via_ui": True, "attach_ms": round(attached, 3), "navigation_retries": retries,
+        tree_exit = elapsed(close)
+        result = {"closed_via_ui": True, "attach_ms": round(attached, 3), "navigation_retries": retries,
                 "four_decoded_ms": round(gallery["decoded_epoch"] - created, 3),
                 "four_after_frames_ms": round(gallery["after_frames_epoch"] - created, 3),
                 "driver_received_ms": round(observed, 3), "ready_at_attach_check": gallery["ready_at_attach_check"],
                 "screenshot_received_ms": round(screenshot_received, 3), "painted_colors": pixels,
-                "first": first, "interactions": interactions, "app_exit_ms": app_exit, "tree_exit_ms": elapsed(close),
+                "first": first, "interactions": interactions, "app_exit_ms": app_exit, "tree_exit_ms": tree_exit,
                 "cache_relative_to_private_run": str(cache.relative_to(run.resolve()))}
+        if trace:
+            fcp = gallery["fcp"]
+            result["trace"] = {
+                "viewport": gallery["viewport"], "visible": gallery["visibility"] == "visible",
+                "navigation_ms": round(gallery["origin"] - created, 3),
+                "first_contentful_paint_ms": None if fcp is None else round(gallery["origin"] + fcp - created, 3),
+                "frame_gaps_ms": [round(ms, 3) for ms in gallery["frame_gaps"]],
+                "callback_delays_ms": [round(ms, 3) for ms in gallery["callback_delays"]],
+                "layout_check_ms": round(gallery["checked"], 3),
+                "processes": [process_trace(process, "main", created, closing)] +
+                    [process_trace(handle, kind, created, closing) for handle, kind in zip(descendants, kinds, strict=True)],
+            }
+        return result
     finally:
         for handle in descendants:
             handle.Close()
@@ -165,10 +223,10 @@ def summarize(rows):
     return summary
 
 
-def report(all_rows, electron, tauri, pairs, installer=None):
+def report(all_rows, baseline, tauri, pairs, installer=None, baseline_name="electron"):
     rows = [r for r in all_rows if r["pair"]]
     assert len(rows) == 4 * pairs and len(all_rows) == 4 * (pairs + 1)
-    hashes = {"electron": digest(electron), "tauri": digest(tauri), "sidecar_node": digest(tauri.parent / "backend/node.exe")}
+    hashes = {baseline_name: digest(baseline), "tauri": digest(tauri), "sidecar_node": digest(tauri.parent / "backend/node.exe")}
     if installer is not None:
         hashes["tauri_nsis"] = digest(installer)
     colors = sorted({tuple(tuple(p) for p in row["painted_colors"]) for row in all_rows})
@@ -190,33 +248,57 @@ def report(all_rows, electron, tauri, pairs, installer=None):
                 "statistics": "All time measurements in milliseconds. Each distribution is [p50, nearest-rank p95]. With six launches per host/profile the lifecycle p95 is the observed maximum. Viewer repeat/remaining-first percentiles pool actions, not per-launch medians."},
             "run_columns": fields, "runs": samples,
             "measurements": {mode: {profile: summarize([r for r in rows if r["host"] == mode and r["profile"] == profile])
-                                    for profile in ("new", "reopened")} for mode in ("electron", "tauri")}}
+                                    for profile in ("new", "reopened")} for mode in (baseline_name, "tauri")}}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("seed", "electron", "tauri", "out"):
+    for key in ("seed", "tauri", "out"):
         parser.add_argument("--" + key, type=lambda s: Path(s).resolve(), required=True)
+    previous = parser.add_mutually_exclusive_group(required=True)
+    previous.add_argument("--electron", type=lambda s: Path(s).resolve())
+    previous.add_argument("--baseline-tauri", type=lambda s: Path(s).resolve())
     parser.add_argument("--installer", type=lambda s: Path(s).resolve(), help="Include the delivered NSIS SHA-256.")
     parser.add_argument("--pairs", type=int, default=6)
+    parser.add_argument("--trace", action="store_true", help="Record startup phases and per-role process exit times.")
+    parser.add_argument("--native-viewport", action="store_true", help="Leave window viewport and device scale unchanged.")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("Use a positive pair count.")
     args.out.mkdir(parents=True, exist_ok=False)
+    baseline_name = "baseline_tauri" if args.baseline_tauri else "electron"
+    observe = partial(scenario, trace=args.trace, native_viewport=args.native_viewport)
     rows = []
     for pair in range(args.pairs + 1):
-        order = ("electron", "tauri") if not pair or pair % 2 else ("tauri", "electron")
-        for mode in order:
-            run = args.out / f"{pair}-{mode}"
+        order = (baseline_name, "tauri") if not pair or pair % 2 else ("tauri", baseline_name)
+        for host in order:
+            mode = "electron" if host == "electron" else "tauri"
+            run = args.out / f"{pair}-{host}"
             for profile in ("new", "reopened"):
-                row = sample(mode, getattr(args, mode), args.seed, run, scenario=scenario,
+                if args.trace:
+                    psutil.cpu_percent(interval=None)
+                row = sample(mode, getattr(args, host), args.seed, run, scenario=observe,
                              resume_test_profile=profile == "reopened", foreground_timing=True)
-                row.update(pair=pair, host=mode, profile=profile)
+                if args.trace:
+                    row["trace"]["machine_cpu_percent"] = psutil.cpu_percent(interval=None)
+                row.update(pair=pair, host=host, profile=profile)
                 with (args.out / "samples.jsonl").open("a", encoding="utf8") as stream:
                     print(json.dumps(row), file=stream)
                 rows.append(row)
-                print(pair, mode, profile, row["four_decoded_ms"], row["app_exit_ms"], flush=True)
-    result = report(rows, args.electron, args.tauri, args.pairs, args.installer)
+                print(pair, host, profile, row["four_decoded_ms"], row["app_exit_ms"], flush=True)
+    result = report(rows, getattr(args, baseline_name), args.tauri, args.pairs, args.installer, baseline_name)
+    result["nativeViewport"] = args.native_viewport
+    if args.trace:
+        result["method"]["trace"] = (
+            "Trace rows align one to one with measured runs. Process start and navigation are ms from host creation. "
+            "Process exit uses GetProcessTimes relative to posting WM_CLOSE, millisecond precision. Handles are "
+            "captured just before closing. Exit timestamps can precede handle notification. app_exit_ms and "
+            "tree_exit_ms use monotonic time to actual signaled handles. Frame gaps are from four-image decode to "
+            "the first requestAnimationFrame entry, then to the second. Callback delays use browser timestamps. "
+            "The layout check follows the second callback. A missing FCP means the browser had not reported one yet. "
+            "CPU percent averages the whole machine through one launch, all interactions, and shutdown."
+        )
+        result["trace"] = [row["trace"] for row in rows if row["pair"]]
     (args.out / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
 
 

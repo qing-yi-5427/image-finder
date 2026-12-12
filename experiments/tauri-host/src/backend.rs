@@ -10,9 +10,9 @@ use std::path::Path;
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
-    Arc, Mutex,
+    Arc, Mutex, OnceLock,
 };
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, oneshot};
 use windows_sys::Win32::{Foundation::WAIT_OBJECT_0, System::Threading::WaitForSingleObject};
 
@@ -122,7 +122,9 @@ fn write_requests(input: ChildStdin, mut queue: mpsc::Receiver<Vec<u8>>) -> std:
 }
 
 pub struct Backend {
-    pub media: MediaEndpoint,
+    media: OnceLock<std::io::Result<MediaEndpoint>>,
+    announcement: Mutex<std::sync::mpsc::Receiver<std::io::Result<MediaEndpoint>>>,
+    deadline: Instant,
     input: Mutex<Option<mpsc::Sender<Vec<u8>>>>,
     child: Mutex<Child>,
     waiters: Waiters,
@@ -166,10 +168,16 @@ impl Backend {
         });
         let pending = Arc::clone(&waiters);
         let (announce, announcement) = std::sync::mpsc::sync_channel(1);
+        let deadline = Instant::now() + Duration::from_secs(15);
         std::thread::spawn(move || {
             let mut reader = BufReader::new(output);
             let mut line = String::new();
             let handshake = read_service_line(&mut reader, &mut line).and_then(|present| {
+                // Browser startup might consume an already queued reply after
+                // the deadline. Only a reply received in time is valid.
+                if Instant::now() > deadline {
+                    return Err(std::io::ErrorKind::TimedOut.into());
+                }
                 if !present {
                     return Err(std::io::Error::new(
                         std::io::ErrorKind::UnexpectedEof,
@@ -205,26 +213,29 @@ impl Backend {
             }
             pending.lock().unwrap().take();
         });
-        let media = announcement
-            .recv_timeout(Duration::from_secs(15))
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::TimedOut, e))
-            .and_then(|reply| reply);
-        let media = match media {
-            Ok(media) => media,
-            Err(error) => {
-                drop(sender);
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(error);
-            }
-        };
         Ok(Self {
-            media,
+            media: OnceLock::new(),
+            announcement: Mutex::new(announcement),
+            deadline,
             input: Mutex::new(Some(sender)),
             child: Mutex::new(child),
             waiters,
             next: AtomicU64::new(1),
         })
+    }
+    // The browser and the catalog can start together. The first HTML request and
+    // setup must agree on one validated endpoint, including a failed handshake.
+    pub fn media(&self) -> std::io::Result<&MediaEndpoint> {
+        self.media
+            .get_or_init(|| {
+                self.announcement
+                    .lock()
+                    .unwrap()
+                    .recv_timeout(self.deadline.saturating_duration_since(Instant::now()))
+                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::TimedOut, e))?
+            })
+            .as_ref()
+            .map_err(|e| std::io::Error::new(e.kind(), e.to_string()))
     }
     pub fn call(&self, request: Value) -> Reply {
         tauri::async_runtime::block_on(self.call_async(request))
@@ -278,8 +289,11 @@ impl Backend {
         // Long-running catalog operations get the same shutdown budget as
         // Electron's ServiceHost. The sidecar cancels work as soon as it gets EOF.
         // Child owns a valid process handle until this guard is dropped.
-        let status = unsafe { WaitForSingleObject(child.as_raw_handle(), 40_000) };
-        if status != WAIT_OBJECT_0 {
+        // A failed startup has no accepted work. Preserve the separate 15 s
+        // handshake deadline instead of adding the normal shutdown timeout.
+        if self.media().is_err()
+            || unsafe { WaitForSingleObject(child.as_raw_handle(), 40_000) } != WAIT_OBJECT_0
+        {
             let _ = child.kill();
         }
         let _ = child.wait();

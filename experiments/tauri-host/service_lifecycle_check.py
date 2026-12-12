@@ -20,7 +20,7 @@ import win32gui
 import win32process
 
 from paired_page import page_session, wait_for
-from paired_run import sample
+from paired_run import browser_for_restart, sample
 from pixiv_flow_check import private_run
 
 
@@ -70,6 +70,8 @@ def run_case(mode, executable, node, seed, run):
             assert Path(worker.exe()).resolve() == python and psutil.Process(host) in worker.parents()
             observed["worker"] = worker
             observed["serviceHandle"] = win32api.OpenProcess(0x101000, False, service.pid)
+            if mode == "tauri":
+                observed["browser"] = browser_for_restart(host)
             observed["start"] = time.monotonic()
             return {}
 
@@ -98,6 +100,8 @@ def run_case(mode, executable, node, seed, run):
     with closing(sqlite3.connect((run/"catalog"/"catalog.sqlite").as_uri()+"?mode=ro",uri=True)) as db:
         assert db.execute("pragma quick_check").fetchone() == ("ok",)
         reason = db.execute("select reason from danbooru_state where id=1").fetchone()[0]
+    if mode == "tauri":
+        observed["browser"].wait(timeout=15)  # Outside the measured close interval.
     restart = sample(mode, executable, seed, run, scenario=reopened, managed_ai=True, resume_test_profile=True)
     return {"closeMs":close_ms,"serviceExitCode":exit_code,"inferenceChildSurvivedClose":worker_survived,
             "danbooruReasonOnDiskBeforeReopen":reason,"waitingAfterRestart":restart["pendingAfterRestart"],"visibleFilesAfterRestart":4}
@@ -136,8 +140,12 @@ def crash_case(mode, exe, seed, run):
                 return {state,ms:performance.now()-start};
             })()""")
             assert result["state"] == "rejected" and not services()
-            return {"idleEventsOver3p4s":events,"readAfterServiceExit":result,"autoRestarted":False}
+            return {"idleEventsOver3p4s":events,"readAfterServiceExit":result,"autoRestarted":False,
+                    "browser":browser_for_restart(host_pid) if mode=="tauri" else None}
     result = sample(mode, exe, seed, run, scenario=target)
+    browser = result.pop("browser")
+    if browser:
+        browser.wait(timeout=15)
     def recover(port, mode, _desktop, _pid, _run):
         with page_session(port, mode) as (js, _):
             wait_for(lambda: js("typeof window.imageFinder?.invoke"), lambda t: t == "function", "renderer")

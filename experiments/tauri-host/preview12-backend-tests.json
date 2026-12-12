@@ -1,0 +1,72 @@
+{
+  "runtime": {
+    "node": "v24.18.0",
+    "modules": "137",
+    "icu": "77.1",
+    "sqlite": "3.53.2",
+    "sharp": "0.35.5",
+    "betterSqlite3": "12.11.1"
+  },
+  "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+  "compiledTestFiles": 45,
+  "totals": {
+    "tests": 294,
+    "pass": 294,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "runnerExit": 0,
+  "inputHashes": {
+    "dist/src": {
+      "files": 118,
+      "treeSha256": "a910d399d424efec58f8bffe74bc0bb883c38e72ffa84725c9b20d9a94ed74ae"
+    },
+    "dist/tests": {
+      "files": 90,
+      "treeSha256": "169699a7872917e85f482b508c01d8cc999c63602375dc406878622f5ab25e93"
+    },
+    "tests": {
+      "files": 45,
+      "treeSha256": "6da6146060e917989a20ca24b73915289a4aeed79341a776959fa9e93f517921"
+    },
+    "src": {
+      "files": 59,
+      "treeSha256": "4a17f147fb2cbc55f9fbdc282ae16d7692ea95b8cbe7f506e6b24d0ea1c60f4d"
+    },
+    "node_modules": {
+      "files": 278,
+      "treeSha256": "9dc72daf164b8b684ef4ec9fc74c42950a35b38c2712960381d7d7df9520f70e"
+    }
+  },
+  "compiledMatchesWorkspace": true,
+  "tapSha256": "18c577dbab3df58e895ce1b87f6ae80e41fca7472cea3d10b0ffd9545bb73a9f",
+  "elapsedSeconds": 37.65,
+  "sha256Installer": "FF18C114B0216B62AD89BD16A7529B42821E67E7AC2366F46F999055661D2027",
+  "validationRound": "r2",
+  "sourceRebuild": {
+    "tscVersion": "5.9.3",
+    "backendFilesIdenticalIncludingMaps": 118,
+    "testFilesIdenticalIncludingMaps": 90
+  },
+  "testCommand": "Extracted backend/node.exe --test --test-concurrency=1 --test-reporter=tap <all dist/tests/*.test.js> using copied application scripts and isolated app, profile and catalog directories.",
+  "treeDigestMethod": "SHA-256 of compact UTF-8 JSON mapping sorted slash-separated relative file names to lowercase content SHA-256.",
+  "rustRelease": {
+    "command": "cargo test --release --locked --offline --jobs 3 -- --test-threads=1",
+    "passed": [
+      "backend::confirmed_storage_moves_get_the_electron_timeout",
+      "image_stream::page_allows_only_the_announced_origin_without_embedding_the_token",
+      "native_files::clipboard::tests::clipboard_payloads_decode_without_writing_the_users_clipboard",
+      "native_files::clipboard::tests::packed_channels_expand_without_overwriting_unread_pixels",
+      "native_files::tests::native_drag_exposes_originals_from_two_directories"
+    ],
+    "failed": 0,
+    "ignoredByDefault": [
+      "native_files::clipboard::tests::received_image",
+      "native_files::tests::default_shell_handler",
+      "tray::tests::explorer_registers_product_icon"
+    ],
+    "testLogSha256": "2b1b04c166c78dbb0f357ac92e05e8b1d802dc3589ed0658dcf5ca6e070a8fab"
+  }
+}

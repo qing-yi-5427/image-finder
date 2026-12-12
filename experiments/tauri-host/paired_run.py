@@ -24,6 +24,15 @@ import win32service
 from paired_page import exercise
 
 
+def browser_for_restart(pid):
+    """Retain this launch's WebView2 process before reusing its profile on a new CDP port."""
+    import psutil
+    browser, = [p for p in psutil.Process(pid).children()
+                if p.name().lower() == "msedgewebview2.exe" and
+                not any(arg.startswith("--type=") for arg in p.cmdline())]
+    return browser
+
+
 def clone_seed(seed, run, expected_files=4):
     catalog = run / "catalog"
     catalog.mkdir()

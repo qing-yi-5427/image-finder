@@ -1,8 +1,7 @@
 use serde_json::Value;
 use std::{borrow::Cow, io};
-use tauri::http::{Request, Response};
+use tauri::http::Response;
 
-#[derive(Clone)]
 pub struct MediaEndpoint {
     origin: String,
     base: String,
@@ -39,23 +38,11 @@ impl MediaEndpoint {
         })
     }
 
-    pub fn bootstrap(&self) -> String {
-        format!(
-            r#"if (window === window.top && location.origin === "http://tauri.localhost") {{
-          Object.defineProperty(window, "imageFinderMediaBase", {{value: {}}});
-        }}"#,
-            serde_json::to_string(&self.base).unwrap()
-        )
+    pub fn base(&self) -> &str {
+        &self.base
     }
 
-    pub fn restrict_images(
-        &self,
-        request: Request<Vec<u8>>,
-        response: &mut Response<Cow<'static, [u8]>>,
-    ) {
-        if !matches!(request.uri().path(), "/" | "/index.html") {
-            return;
-        }
+    pub fn restrict_images(&self, response: &mut Response<Cow<'static, [u8]>>) {
         if let Ok(html) = std::str::from_utf8(response.body()) {
             if html.contains("http://ifimage.localhost") {
                 let updated = html.replace("http://ifimage.localhost", &self.origin);
@@ -68,4 +55,36 @@ impl MediaEndpoint {
             }
         }
     }
+}
+
+#[test]
+fn page_allows_only_the_announced_origin_without_embedding_the_token() {
+    let origin = "http://127.0.0.1:3218";
+    let token = "ac".repeat(32);
+    let msg = serde_json::json!({"event":"media-ready", "origin":origin, "base":format!("{origin}/{token}/image/")});
+    let endpoint = MediaEndpoint::handshake(&msg.to_string()).unwrap();
+    assert_eq!(endpoint.base(), msg["base"]);
+    let mut page = Response::builder()
+        .header("ETag", "old")
+        .header("Content-Length", "38")
+        .body(Cow::Borrowed(
+            b"img-src 'self' http://ifimage.localhost" as &[u8],
+        ))
+        .unwrap();
+    endpoint.restrict_images(&mut page);
+    assert_eq!(
+        page.body().as_ref(),
+        format!("img-src 'self' {origin}").as_bytes()
+    );
+    assert_eq!(page.headers()["Cache-Control"], "no-store");
+    assert!(!page.headers().contains_key("ETag"));
+    assert!(!page.headers().contains_key("Content-Length"));
+    for invalid in [
+        "http://localhost:3218",
+        "http://127.0.0.1:0",
+        "http://127.0.0.1:03218",
+    ] {
+        assert!(MediaEndpoint::handshake(&msg.to_string().replace(origin, invalid)).is_err());
+    }
+    assert!(MediaEndpoint::handshake(&msg.to_string().replace(&token, "short")).is_err());
 }

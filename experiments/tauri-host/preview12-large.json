@@ -1,0 +1,75 @@
+{
+  "sha256": {
+    "preview11": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+    "preview12": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "installer": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027"
+  },
+  "method": "large_gallery.py with four synthetic originals. Rotate three hosts through six rounds, after one excluded warmup per host. Verify image ID and dimensions and await decode in ten steps per run. First and repeated medians pool 24 and 36 actions per host. CPU and sampled private peak are whole process tree medians across six runs.",
+  "images": [
+    {"width": 5760, "height": 3840, "bytes": 18224477},
+    {"width": 6048, "height": 4032, "bytes": 20093543},
+    {"width": 4096, "height": 3072, "bytes": 39874484},
+    {"width": 4096, "height": 4096, "bytes": 53166296}
+  ],
+  "summary": {
+    "electron": {
+      "firstMs": 342.6,
+      "repeatMs": 223.4,
+      "cpuMs": 4078.13,
+      "peakPrivateBytes": 1427765248.0,
+      "processCpuMs": {
+        "gpu": 500.0,
+        "host": 585.94,
+        "other": 46.88,
+        "renderer": 2929.685
+      }
+    },
+    "preview11": {
+      "firstMs": 239.95,
+      "repeatMs": 198.3,
+      "cpuMs": 4804.685,
+      "peakPrivateBytes": 1425860608.0,
+      "processCpuMs": {
+        "gpu": 867.185,
+        "host": 281.25,
+        "node": 281.25,
+        "other": 656.25,
+        "renderer": 2679.69
+      }
+    },
+    "preview12": {
+      "firstMs": 246.6,
+      "repeatMs": 201.2,
+      "cpuMs": 4828.125,
+      "peakPrivateBytes": 1361475584.0,
+      "processCpuMs": {
+        "gpu": 835.935,
+        "host": 320.31,
+        "node": 281.25,
+        "other": 617.19,
+        "renderer": 2601.56
+      }
+    }
+  },
+  "runs": [
+    {"host": "preview11", "pair": 1, "decodeMs": [183.8, 228.6, 228.6, 249.6, 31.4, 204.7, 167.6, 47.1, 163.3, 55.4], "cpuMs": 3953.13, "peakPrivateBytes": 1287004160, "samples": 65, "longestGapMs": 47.0, "processCpuMs": {"host": 250.0, "node": 203.12, "other": 593.75, "gpu": 843.75, "renderer": 2062.5}},
+    {"host": "preview12", "pair": 1, "decodeMs": [219.6, 221.8, 188, 271.2, 36.4, 248.2, 193.9, 208.1, 188.1, 260.2], "cpuMs": 4937.5, "peakPrivateBytes": 1391730688, "samples": 83, "longestGapMs": 46.6, "processCpuMs": {"host": 265.62, "node": 359.38, "other": 734.38, "gpu": 656.25, "renderer": 2921.88}},
+    {"host": "electron", "pair": 1, "decodeMs": [201.1, 337.8, 323.7, 302.9, 252.5, 225.8, 315.3, 300.6, 270.1, 289.6], "cpuMs": 4234.37, "peakPrivateBytes": 1540820992, "samples": 107, "longestGapMs": 47.2, "processCpuMs": {"host": 609.38, "gpu": 500.0, "other": 78.12, "renderer": 3046.88}},
+    {"host": "preview12", "pair": 2, "decodeMs": [198.8, 248.3, 211.6, 290.6, 42, 211.2, 173.7, 31.4, 44.1, 49.6], "cpuMs": 3968.76, "peakPrivateBytes": 1298042880, "samples": 60, "longestGapMs": 59.5, "processCpuMs": {"host": 296.88, "node": 250.0, "other": 484.38, "gpu": 890.62, "renderer": 2046.88}},
+    {"host": "electron", "pair": 2, "decodeMs": [232.5, 351.8, 339.2, 292.9, 111.7, 192.3, 336.5, 143.7, 8.1, 239.3], "cpuMs": 3390.63, "peakPrivateBytes": 1522798592, "samples": 90, "longestGapMs": 48.5, "processCpuMs": {"host": 421.88, "gpu": 390.62, "other": 31.25, "renderer": 2546.88}},
+    {"host": "preview11", "pair": 2, "decodeMs": [196.8, 253.5, 207.5, 267.2, 31, 223.4, 191.2, 34.2, 45, 41.2], "cpuMs": 3859.38, "peakPrivateBytes": 1206894592, "samples": 57, "longestGapMs": 60.9, "processCpuMs": {"host": 296.88, "node": 250.0, "other": 453.12, "gpu": 734.38, "renderer": 2125.0}},
+    {"host": "electron", "pair": 3, "decodeMs": [232.3, 450.5, 519.1, 424.5, 8.4, 202.9, 316.8, 194.6, 313.8, 462.5], "cpuMs": 3906.25, "peakPrivateBytes": 1355341824, "samples": 97, "longestGapMs": 61.0, "processCpuMs": {"host": 609.38, "gpu": 343.75, "other": 46.88, "renderer": 2906.25}},
+    {"host": "preview11", "pair": 3, "decodeMs": [217.8, 312.7, 221.2, 422.5, 35.2, 255.6, 215.8, 34.7, 217.5, 269], "cpuMs": 4875.0, "peakPrivateBytes": 1359544320, "samples": 75, "longestGapMs": 61.9, "processCpuMs": {"host": 250.0, "node": 281.25, "other": 718.75, "gpu": 953.12, "renderer": 2671.88}},
+    {"host": "preview12", "pair": 3, "decodeMs": [210.4, 264.9, 217, 444.5, 44.3, 275, 281.4, 85.9, 245.8, 313.7], "cpuMs": 4859.37, "peakPrivateBytes": 1391214592, "samples": 69, "longestGapMs": 63.2, "processCpuMs": {"host": 453.12, "node": 312.5, "other": 656.25, "gpu": 1062.5, "renderer": 2375.0}},
+    {"host": "preview11", "pair": 4, "decodeMs": [211, 414.3, 250.5, 451.1, 242.1, 310.4, 447.7, 27.9, 262.3, 436.3], "cpuMs": 5250.0, "peakPrivateBytes": 1549713408, "samples": 92, "longestGapMs": 75.0, "processCpuMs": {"host": 265.62, "node": 343.75, "other": 781.25, "gpu": 781.25, "renderer": 3078.12}},
+    {"host": "preview12", "pair": 4, "decodeMs": [214.2, 244.9, 254.4, 285.4, 30.8, 356.1, 298, 43.3, 268, 355.6], "cpuMs": 5093.75, "peakPrivateBytes": 1604411392, "samples": 63, "longestGapMs": 82.0, "processCpuMs": {"host": 328.12, "node": 343.75, "other": 515.62, "gpu": 843.75, "renderer": 3062.5}},
+    {"host": "electron", "pair": 4, "decodeMs": [249.1, 412.1, 346, 325.4, 127.3, 243.3, 437.7, 8.5, 221, 437.5], "cpuMs": 4140.63, "peakPrivateBytes": 1469997056, "samples": 94, "longestGapMs": 60.4, "processCpuMs": {"host": 671.88, "gpu": 500.0, "other": 15.62, "renderer": 2953.12}},
+    {"host": "preview12", "pair": 5, "decodeMs": [224.4, 236.5, 288.3, 382.9, 194.3, 229.2, 272.4, 32.4, 51, 53.5], "cpuMs": 4046.87, "peakPrivateBytes": 1331736576, "samples": 61, "longestGapMs": 77.7, "processCpuMs": {"host": 312.5, "node": 203.12, "other": 625.0, "gpu": 562.5, "renderer": 2343.75}},
+    {"host": "electron", "pair": 5, "decodeMs": [251.7, 353.4, 380.6, 488.9, 9, 220.9, 440.4, 157.4, 191.6, 480.7], "cpuMs": 4156.26, "peakPrivateBytes": 1385533440, "samples": 96, "longestGapMs": 48.1, "processCpuMs": {"host": 562.5, "gpu": 546.88, "other": 46.88, "renderer": 3000.0}},
+    {"host": "preview11", "pair": 5, "decodeMs": [230.8, 222.9, 212.7, 293.7, 36.5, 281.1, 591.5, 336, 353.5, 493.5], "cpuMs": 6390.63, "peakPrivateBytes": 1576951808, "samples": 85, "longestGapMs": 73.7, "processCpuMs": {"host": 406.25, "node": 453.12, "other": 906.25, "gpu": 1156.25, "renderer": 3468.75}},
+    {"host": "electron", "pair": 6, "decodeMs": [298, 513.1, 488.6, 550.7, 8, 199.5, 343.2, 150.9, 213.4, 487], "cpuMs": 4015.63, "peakPrivateBytes": 1384824832, "samples": 85, "longestGapMs": 96.5, "processCpuMs": {"host": 515.62, "other": 109.38, "gpu": 531.25, "renderer": 2859.38}},
+    {"host": "preview11", "pair": 6, "decodeMs": [210.3, 249.1, 397.4, 440.9, 191.9, 262.5, 216.1, 41.8, 46.2, 158.2], "cpuMs": 4734.37, "peakPrivateBytes": 1492176896, "samples": 68, "longestGapMs": 72.4, "processCpuMs": {"host": 328.12, "node": 281.25, "other": 546.88, "gpu": 890.62, "renderer": 2687.5}},
+    {"host": "preview12", "pair": 6, "decodeMs": [228.3, 322.9, 256.8, 361.2, 42.8, 315.5, 330.2, 41.6, 250.6, 328.9], "cpuMs": 4796.88, "peakPrivateBytes": 1236389888, "samples": 69, "longestGapMs": 76.5, "processCpuMs": {"host": 359.38, "node": 171.88, "other": 609.38, "gpu": 828.12, "renderer": 2828.12}}
+  ]
+}

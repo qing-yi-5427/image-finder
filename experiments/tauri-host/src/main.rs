@@ -20,6 +20,31 @@ fn json_reply(value: Value) -> Result<InvokeResponseBody, String> {
     value.body().map_err(|e| e.to_string())
 }
 
+fn authorize_main(window: &WebviewWindow) -> Result<(), String> {
+    let url = window.url().map_err(|e| e.to_string())?;
+    if window.label() != "main"
+        || url.scheme() != "http"
+        || url.host_str() != Some("tauri.localhost")
+        || url.port().is_some()
+        || !matches!(url.path(), "/" | "/index.html")
+    {
+        return Err("Unauthorized window".into());
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn image_base(
+    window: WebviewWindow,
+    backend: tauri::State<'_, Arc<Backend>>,
+) -> Result<String, String> {
+    authorize_main(&window)?;
+    backend
+        .media()
+        .map(|media| media.base().to_owned())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 async fn dispatch(
     window: WebviewWindow,
@@ -27,10 +52,7 @@ async fn dispatch(
     payload: Value,
     backend: tauri::State<'_, Arc<Backend>>,
 ) -> Result<InvokeResponseBody, String> {
-    let url = window.url().map_err(|e| e.to_string())?;
-    if window.label() != "main" || url.host_str() != Some("tauri.localhost") {
-        return Err("Unauthorized window".into());
-    }
+    authorize_main(&window)?;
     let service = Arc::clone(backend.inner());
     use tauri::async_runtime::spawn_blocking;
     if matches!(
@@ -98,6 +120,28 @@ fn directory_argument(prefix: &str) -> Option<PathBuf> {
     })
 }
 
+const WEBVIEW_ERROR: &str =
+    "无法启动 Microsoft Edge WebView2。请安装或修复 WebView2 运行时后重试。";
+const SERVICE_ERROR: &str =
+    "无法启动本地图片服务。请检查程序文件是否完整，或重新安装 Image Finder。";
+
+fn startup_error(message: &str) -> ! {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        MessageBoxW, MB_ICONERROR, MB_OK, MB_TASKMODAL,
+    };
+    let message: Vec<_> = message.encode_utf16().chain([0]).collect();
+    let title: Vec<_> = "Image Finder".encode_utf16().chain([0]).collect();
+    unsafe {
+        MessageBoxW(
+            std::ptr::null_mut(),
+            message.as_ptr(),
+            title.as_ptr(),
+            MB_OK | MB_ICONERROR | MB_TASKMODAL,
+        );
+    }
+    std::process::exit(1)
+}
+
 fn main() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--read-electron-ui")) {
         std::process::exit(storage_import::read_preferences());
@@ -152,43 +196,76 @@ fn main() {
     else {
         return;
     };
+    // A stale installer registration need not mean a usable browser is present.
+    if !matches!(tauri::webview_version(), Ok(version) if !version.is_empty()) {
+        startup_error(WEBVIEW_ERROR);
+    }
     let activation = Arc::clone(&instance);
     let service = Arc::new(
-        Backend::start(&runtime, &data, &profile, &catalog).expect("Cannot start catalog service"),
+        Backend::start(&runtime, &data, &profile, &catalog)
+            .unwrap_or_else(|_| startup_error(SERVICE_ERROR)),
     );
     let desktop = Arc::new(desktop::Desktop::default());
     let application = tauri::Builder::default()
         .manage(sauce::SauceStore::new(catalog))
         .manage(Arc::clone(&service))
         .manage(Arc::clone(&desktop))
-        .invoke_handler(tauri::generate_handler![dispatch])
+        .invoke_handler(tauri::generate_handler![dispatch, image_base])
         .setup(move |app| {
-            let media = app.state::<Arc<Backend>>().media.clone();
-            let media_bootstrap = media.bootstrap();
+            let backend = app.state::<Arc<Backend>>().inner().clone();
+            let images = Arc::clone(&backend);
+            let fail = |message: &str| -> ! {
+                backend.stop();
+                startup_error(message)
+            };
             let main_window =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                     .title("Image Finder")
                     .inner_size(1600.0, 1000.0)
                     .min_inner_size(800.0, 600.0)
                     .decorations(false)
+                    // A stalled service must not leave a blank, unresponsive window.
+                    .visible(false)
                     .data_directory(data.join("webview"))
                     .on_web_resource_request(move |request, response| {
-                        media.restrict_images(request, response)
+                        if matches!(request.uri().path(), "/" | "/index.html") {
+                            match images.media() {
+                                Ok(media) => media.restrict_images(response),
+                                Err(_) => {
+                                    *response.status_mut() =
+                                        tauri::http::StatusCode::SERVICE_UNAVAILABLE;
+                                    *response.body_mut() = std::borrow::Cow::Borrowed(&[]);
+                                    response.headers_mut().remove("Content-Length");
+                                }
+                            }
+                        }
                     })
-                    .initialization_script(media_bootstrap)
                     .initialization_script(storage_import::bootstrap(&profile))
                     .initialization_script(include_str!("bridge.js"))
-                    .build()?;
-            for guard in activation.iter() {
-                guard.bind(&main_window)?;
+                    .build()
+                    .unwrap_or_else(|_| fail(WEBVIEW_ERROR));
+            if backend.media().is_err() {
+                fail(SERVICE_ERROR);
             }
-            tray::install(app)?;
+            for guard in activation.iter() {
+                guard
+                    .bind(&main_window)
+                    .unwrap_or_else(|_| fail("无法注册窗口激活事件，请重新启动 Image Finder。"));
+            }
+            tray::install(app)
+                .unwrap_or_else(|_| fail("无法创建托盘图标，请重新启动 Image Finder。"));
+            main_window
+                .show()
+                .unwrap_or_else(|_| fail("无法显示主窗口，请重新启动 Image Finder。"));
             app.state::<Arc<desktop::Desktop>>()
-                .poll(main_window, app.state::<Arc<Backend>>().inner().clone());
+                .poll(main_window, backend);
             Ok(())
         })
         .build(app_context())
-        .expect("Windows host initialization failed");
+        .unwrap_or_else(|_| {
+            service.stop();
+            startup_error("无法初始化 Image Finder 窗口，请检查系统环境并重试。")
+        });
     application.run(move |_, event| {
         if matches!(event, tauri::RunEvent::Exit) {
             desktop.close();

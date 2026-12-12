@@ -1,0 +1,307 @@
+{
+  "sha256": {
+    "preview11": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+    "preview12": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "installer": "ff18c114b0216b62ad89bd16a7529b42821e67e7ac2366f46f999055661d2027"
+  },
+  "driverSha256LF": {
+    "bridge-startup-check.mjs": "9deea5fbdb2d75c013aaf483bd971f78005b2060369d386c557eeab20d6ce46f",
+    "startup_overlap_check.py": "149d42be8862fbfea270981586422563892e3f376fb00a44a62f8694b89bf2e7",
+    "rapid_reopen_check.py": "0778470f088387f9f3c53dbf75ee962dee9417914f9d5d34c6464cedfe28a89e",
+    "media_check.py": "c8cba722a6d2144bcba52a592a34fac3209ef36955f5427f8c8644baba27c810",
+    "instance_check.py": "9f213d1dbf250dac3bb41a3f2536417047f8960708bbbd90d31944bbe4f834b9",
+    "desktop_check.py": "ea7d3c12fbd3c299b967f6deabdd4f11aa5a3beaf4b4360fbecf23a8746eb8ac",
+    "service_lifecycle_check.py": "7f225bf40ab0ac24756ade8f6312450b78db3a89e7a62caa1d0512267e6ca6bc",
+    "transport_check.py": "15c249270bd4bcabfe929839e8a9729be05724e3db073b0cb6191896eca1c017"
+  },
+  "notes": [
+    "Isolated synthetic four-image catalog and separate application data. No production library, clipboard or WebView2 installation changed.",
+    "startup_overlap_check.py delays the private sidecar's validated response by 1750 ms to test event ordering. Relative values are not normal launch times.",
+    "rapid_reopen_check.py uses one desktop per host, no CDP port, and the same profile for every launch. Count distinct IDs in an instrumented copy of the Node media server after pipeline completion. These are stream checks, not pixel checks.",
+    "desktop_check.py and service_lifecycle_check.py wait for the previous browser before opening a different private desktop with a different debugging port. In the latter legacy CLI, preview2 is mapped to the Preview 11 executable. The simulated worker runs no model.",
+    "transport_check.py --check-bulk --check-disconnect. Rows are batch medians from 24 parallel detail request batches per width, six pairs after a warmup. baseline is Preview 11, candidate Preview 12. closed_ms is full run time, not shutdown latency."
+  ],
+  "overlap": {
+    "previous": {
+      "delayedMs": 1758,
+      "browserStartRelativeToAnnouncementMs": 39,
+      "fourImagesBeforeAndAfterReload": true,
+      "restrictedCsp": true,
+      "immutableBase": true,
+      "visible": true,
+      "focusBeforeAfterReload": [
+        true,
+        true
+      ],
+      "hostSha256": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+      "modifiedSidecarSha256": "8ce5fe4f2b387b40a3822e065d5b39b1ed81b7c86822e355cd0e9d284177693c"
+    },
+    "candidate": {
+      "delayedMs": 1751,
+      "browserStartRelativeToAnnouncementMs": -1832,
+      "fourImagesBeforeAndAfterReload": true,
+      "restrictedCsp": true,
+      "immutableBase": true,
+      "visible": true,
+      "focusBeforeAfterReload": [
+        true,
+        true
+      ],
+      "hostSha256": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+      "modifiedSidecarSha256": "8ce5fe4f2b387b40a3822e065d5b39b1ed81b7c86822e355cd0e9d284177693c"
+    }
+  },
+  "rapid11": {
+    "hostSha256": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+    "observedServerSha256": "45b2b995526ddd652a04a84b16986cec7c232c5418f6b8d980af6c34afe75404",
+    "runs": [
+      {
+        "launch": 0,
+        "beforeLaunchLiveBrowsers": 0,
+        "afterPreviousExitMs": null,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 1,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 1.275,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 2,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.21,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 3,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.224,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 4,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.129,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 5,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.21,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 6,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.203,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 7,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.19,
+        "distinctThumbnails": 4
+      }
+    ],
+    "catalogIntact": true
+  },
+  "rapid12": {
+    "hostSha256": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95",
+    "observedServerSha256": "45b2b995526ddd652a04a84b16986cec7c232c5418f6b8d980af6c34afe75404",
+    "runs": [
+      {
+        "launch": 0,
+        "beforeLaunchLiveBrowsers": 0,
+        "afterPreviousExitMs": null,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 1,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.044,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 2,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.122,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 3,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.357,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 4,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.114,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 5,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.159,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 6,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.028,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 7,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.118,
+        "distinctThumbnails": 4
+      }
+    ],
+    "catalogIntact": true
+  },
+  "media": {
+    "bytes": 280,
+    "sha256": "bf8a5fd47687484bda173382a5a3fcd136d6f0369d16f2c3d1c2374eee5cd312",
+    "range_and_validators": true,
+    "revalidated_index": true,
+    "closed_ms": 1061.757,
+    "endpoint_closed": true
+  },
+  "desktop": [
+    {"nativeWindowStates": ["maximized", "restored", "minimized"], "progressEvent": true, "preferenceSaved": true, "nativePowerAcquiredAndReleased": true, "closed_ms": 3637.311},
+    {"preferenceRestored": true, "writeFailureAndRecovery": true, "closed_via_ui": true, "closed_ms": 1174.404}
+  ],
+  "instance": {
+    "shortcut_default_catalog": true,
+    "ambient_electron_catalog_unchanged": true,
+    "shortcut_private_ai_worker": true,
+    "ambient_electron_ai_home_unchanged": true,
+    "cold_launch_owners": 1,
+    "same_catalog_junction_case_alias": true,
+    "duplicate_exited_without_runtime": true,
+    "restored_same_window_and_sidecar": true,
+    "same_profile_different_catalog_reused": true,
+    "explicit_catalog_locations": 2,
+    "independent_concurrent_backends": 2,
+    "reopened_after_exit": true
+  },
+  "service": {
+    "hostSha256": {
+      "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+      "preview2": "b11ed4421b6dd33a9a7d4d44c39f1621d21349bac9cc5372212ebcde7ecdef48",
+      "candidate": "b8ba6996b7300fe2742f7095d9c54d21e02d813ae595dd1a93923cb8e5809c95"
+    },
+    "normalClose": {
+      "electron": {
+        "closeMs": 179.46,
+        "serviceExitCode": 1,
+        "inferenceChildSurvivedClose": false,
+        "danbooruReasonOnDiskBeforeReopen": "shutdown",
+        "waitingAfterRestart": 1,
+        "visibleFilesAfterRestart": 4
+      },
+      "preview2": {
+        "closeMs": 96.78,
+        "serviceExitCode": 0,
+        "inferenceChildSurvivedClose": false,
+        "danbooruReasonOnDiskBeforeReopen": "shutdown",
+        "waitingAfterRestart": 1,
+        "visibleFilesAfterRestart": 4
+      },
+      "candidate": {
+        "closeMs": 55.23,
+        "serviceExitCode": 0,
+        "inferenceChildSurvivedClose": false,
+        "danbooruReasonOnDiskBeforeReopen": "shutdown",
+        "waitingAfterRestart": 1,
+        "visibleFilesAfterRestart": 4
+      }
+    },
+    "serviceLoss": {
+      "electron": {
+        "idleEventsOver3p4s": {
+          "progress": 3,
+          "power": 3
+        },
+        "readAfterServiceExit": {
+          "state": "rejected",
+          "ms": 2
+        },
+        "autoRestarted": false,
+        "closed_ms": 4211.321,
+        "reopened": true
+      },
+      "preview2": {
+        "idleEventsOver3p4s": {
+          "progress": 3,
+          "power": 3
+        },
+        "readAfterServiceExit": {
+          "state": "rejected",
+          "ms": 2.1000000089406967
+        },
+        "autoRestarted": false,
+        "closed_ms": 4109.826,
+        "reopened": true
+      },
+      "candidate": {
+        "idleEventsOver3p4s": {
+          "progress": 3,
+          "power": 3
+        },
+        "readAfterServiceExit": {
+          "state": "rejected",
+          "ms": 2
+        },
+        "autoRestarted": false,
+        "closed_ms": 4820.861,
+        "reopened": true
+      }
+    },
+    "stalledService": {
+      "closed_via_ui": true,
+      "serviceExitMs": 40077.1,
+      "serviceExitCode": 1,
+      "closed_ms": 40643.09
+    }
+  },
+  "transportMs": {
+    "preview11": {
+      "1": 1.775,
+      "8": 4.7,
+      "32": 12.375
+    },
+    "preview12": {
+      "1": 2.025,
+      "8": 5.3,
+      "32": 14.35
+    }
+  },
+  "transport": [
+    {"pair": 1, "build": "candidate", "threads_before": 18, "1": 2.1, "threads_after_1": 18, "8": 5.4, "threads_after_8": 18, "32": 14.25, "threads_after_32": 18, "host_peak_private_bytes": 10731520, "closed_ms": 1297.14},
+    {"pair": 1, "build": "baseline", "threads_before": 28, "1": 1.85, "threads_after_1": 28, "8": 4.8, "threads_after_8": 28, "32": 12.3, "threads_after_32": 28, "host_peak_private_bytes": 13242368, "closed_ms": 1256.216},
+    {"pair": 2, "build": "baseline", "threads_before": 27, "1": 1.75, "threads_after_1": 27, "8": 4.6, "threads_after_8": 27, "32": 12.45, "threads_after_32": 27, "host_peak_private_bytes": 12574720, "closed_ms": 1203.33},
+    {"pair": 2, "build": "candidate", "threads_before": 18, "1": 1.9, "threads_after_1": 18, "8": 4.8, "threads_after_8": 18, "32": 13.0, "threads_after_32": 18, "host_peak_private_bytes": 11034624, "closed_ms": 1136.235},
+    {"pair": 3, "build": "candidate", "threads_before": 18, "1": 2.1, "threads_after_1": 18, "8": 5.9, "threads_after_8": 18, "32": 15.35, "threads_after_32": 18, "host_peak_private_bytes": 9826304, "closed_ms": 1317.418},
+    {"pair": 3, "build": "baseline", "threads_before": 27, "1": 1.6, "threads_after_1": 27, "8": 3.9, "threads_after_8": 27, "32": 10.55, "threads_after_32": 27, "host_peak_private_bytes": 13201408, "closed_ms": 1147.455},
+    {"pair": 4, "build": "baseline", "threads_before": 28, "1": 1.6, "threads_after_1": 28, "8": 4.3, "threads_after_8": 28, "32": 11.35, "threads_after_32": 28, "host_peak_private_bytes": 13557760, "closed_ms": 1103.022},
+    {"pair": 4, "build": "candidate", "threads_before": 18, "1": 2.05, "threads_after_1": 18, "8": 5.2, "threads_after_8": 18, "32": 18.6, "threads_after_32": 18, "host_peak_private_bytes": 10780672, "closed_ms": 1325.485},
+    {"pair": 5, "build": "candidate", "threads_before": 18, "1": 1.95, "threads_after_1": 18, "8": 5.0, "threads_after_8": 18, "32": 13.65, "threads_after_32": 18, "host_peak_private_bytes": 11063296, "closed_ms": 1187.355},
+    {"pair": 5, "build": "baseline", "threads_before": 28, "1": 1.85, "threads_after_1": 28, "8": 5.7, "threads_after_8": 28, "32": 14.35, "threads_after_32": 28, "host_peak_private_bytes": 13291520, "closed_ms": 1356.489},
+    {"pair": 6, "build": "baseline", "threads_before": 27, "1": 1.8, "threads_after_1": 27, "8": 5.45, "threads_after_8": 27, "32": 14.5, "threads_after_32": 27, "host_peak_private_bytes": 13434880, "closed_ms": 1330.222},
+    {"pair": 6, "build": "candidate", "threads_before": 18, "1": 2.0, "threads_after_1": 18, "8": 5.45, "threads_after_8": 18, "32": 14.45, "threads_after_32": 18, "host_peak_private_bytes": 11067392, "closed_ms": 1213.484}
+  ],
+  "loss": {
+    "rejected": 64,
+    "closed_ms": 622.131
+  },
+  "bulk": {
+    "ratedAndRestored": 2000,
+    "requestBytes": 78024,
+    "pageBytes": 804047,
+    "closed_ms": 1098.785
+  }
+}

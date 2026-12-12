@@ -9,7 +9,7 @@ import win32gui
 import win32process
 
 from paired_page import page_session, wait_for
-from paired_run import sample
+from paired_run import browser_for_restart, sample
 
 
 def main_window(desktop, pid):
@@ -80,7 +80,7 @@ def first_launch(port, mode, desktop, pid, run):
                 db.execute("DELETE FROM jobs WHERE id=?", ("test-power-request",))
         wait_for(lambda: js(GET_POWER), lambda status: status["enabled"] and not status["active"], "release power request")
         js("window.desktopEvidence.offPower(); window.desktopEvidence.offProgress(); true")
-        return {"nativeWindowStates": physical, "progressEvent": True, "preferenceSaved": True,
+        return {"browser": browser_for_restart(pid), "nativeWindowStates": physical, "progressEvent": True, "preferenceSaved": True,
                 "nativePowerAcquiredAndReleased": True}
 
 
@@ -113,6 +113,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=False)
     run = args.out / "run"
     first = sample("tauri", args.exe, args.seed, run, scenario=first_launch)
+    # The next sample uses a new private desktop and a different debugging port.
+    # Rapid reopen on the same desktop is exercised by rapid_reopen_check.py.
+    first.pop("browser").wait(timeout=15)
     second = sample("tauri", args.exe, args.seed, run, scenario=restart, resume_test_profile=True)
     print(json.dumps([first, second], ensure_ascii=False))
 
