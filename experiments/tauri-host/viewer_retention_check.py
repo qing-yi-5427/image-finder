@@ -5,6 +5,7 @@ only, never during performance measurements. These are JS wrapper counts,
 not measurements of the browser's decoded image cache.
 """
 import argparse
+from functools import partial
 import json
 from pathlib import Path
 import time
@@ -32,7 +33,7 @@ WATCH = """(() => {
 })()"""
 
 
-def check(port, mode, desktop, pid, run):
+def check(port, mode, desktop, pid, run, *, scan=False):
     with page_session(port, mode) as (js, cdp):
         wait_for(lambda:js("""document.querySelector('.if-gallery-card img')?.naturalWidth"""), bool, "gallery")
         ids = js("window.imageFinder.invoke('files.query',{}).then(r=>r.items.map(i=>i.id))")
@@ -68,12 +69,21 @@ def check(port, mode, desktop, pid, run):
             else:
                 assert not refs["live"]
             rows.append(refs["live"])
-        advance(5,5)
+        reverse = []
+        if scan:
+            for index in [7,8,9,10,11,*range(10,-1,-1),1,0]:
+                advance(index,4)
+                refs = collect()
+                assert refs["created"] == 4 and refs["live"] == 0
+                reverse.append(refs["live"])
+            advance(1,5)
+        else:
+            advance(5,5)
         assert collect()["live"]==1
         time.sleep(5.25)
         expired=wait_for(collect,lambda v:not v["live"],"idle release",timeout=3)
         assert js("!!document.querySelector('.if-viewer-image-area img')?.naturalWidth")
-        advance(6,6)
+        advance(2 if scan else 6,6)
         assert collect()["live"]==1
         js("document.querySelector('.if-viewer-exit').click()")
         wait_for(lambda:js("!document.querySelector('.if-viewer')"),bool,"viewer closed")
@@ -81,7 +91,8 @@ def check(port, mode, desktop, pid, run):
         closed=wait_for(collect,lambda v:not v["live"],"close release",timeout=3)
         assert time.perf_counter()-start < 4
         js("endWatch()")
-        return {"liveAfterEachOpen":rows,"liveAfterReversal":1,"liveAfterIdle":expired["live"],
+        recovery = {"scanLive":reverse,"liveInLoop":1} if scan else {"liveAfterReversal":1}
+        return {"liveAfterEachOpen":rows,**recovery,"liveAfterIdle":expired["live"],
                 "idleSeconds":5.25,"liveAfterExit":closed["live"],"created":closed["created"]}
 
 
@@ -89,9 +100,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("tauri","seed","out"):
         parser.add_argument("--"+key, required=True,type=lambda p:Path(p).resolve())
+    parser.add_argument("--scan",action="store_true",help="Expect retention to stay off during a full reverse scan.")
     args=parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=False)
-    info=sample("tauri",args.tauri,args.seed,args.out/"run",scenario=check,
+    info=sample("tauri",args.tauri,args.seed,args.out/"run",scenario=partial(check,scan=args.scan),
                 expected_files=12,foreground_timing=True)
     info.pop("closed_ms")
     info["sha256"]=digest(args.tauri)

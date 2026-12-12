@@ -123,10 +123,23 @@ timers.get(timer)();
 assert.equal(touch("b"),1);
 recent.clear();
 for (const id of "abcd") assert.equal(touch(id),1);
-for (const id of "efgh") assert.equal(touch(id),0);
+for (const id of "efghgh") assert.equal(touch(id),0);
 assert.equal(touch("g"),1);
 assert.equal(touch("h"),1);
 assert.equal(touch("g"),0);
+recent.clear();
+for (const id of "abcd") assert.equal(touch(id),1);
+for (const id of "efghijklkjihgfedcba") assert.equal(touch(id),0);
+// One reversal is still a scan. A second short loop resumes retention.
+for (const id of "ba") assert.equal(touch(id),0);
+assert.equal(touch("b"),1);
+assert.equal(touch("a"),1);
+assert.equal(touch("b"),0);
+recent.clear();
+for (const id of "abcd") assert.equal(touch(id),1);
+assert.equal(touch("e"),0);
+timers.get(timer)();
+assert.equal(touch("e"),1);
 recent.clear();
 assert.equal(timers.size,0);
 for (const id of "xyz") assert.equal(touch(id,60),1);
@@ -145,6 +158,7 @@ console.log(JSON.stringify({
   mediaSha256:hash(await readFile(moduleUrl)), bridgeSha256:hash(bridge),
   handlesClosed:handles.length, sameIdentitySizeAndMtimeRewriteInvalidated:true,
   changedIdentityRejected:true, conditionalAndRange:true, accessLossRejected:true,
-  countByteAndPixelLimits:true, suspendOnSequentialWalk:true, resumeOnReturn:true,
+  countByteAndPixelLimits:true, suspendOnSequentialWalk:true, reverseWalkUnpinned:true,
+  resumeInShortLoop:true, expiryResetsScan:true,
   expiryAndClear:true, invalidInputsIgnored:true,
 }));

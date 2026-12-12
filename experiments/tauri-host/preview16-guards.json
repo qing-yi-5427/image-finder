@@ -1,0 +1,175 @@
+{
+  "guards": {
+    "mediaSha256": "e56e25d1bf911e53c9db3113fd5f61a32faddb92d59c8c1609e22a3a8126207c",
+    "bridgeSha256": "725193b8fddbcaeefc39322433b9a1685d0c6836f6f569ad449093d14c0f9b94",
+    "handlesClosed": 15,
+    "sameIdentitySizeAndMtimeRewriteInvalidated": true,
+    "changedIdentityRejected": true,
+    "conditionalAndRange": true,
+    "accessLossRejected": true,
+    "countByteAndPixelLimits": true,
+    "suspendOnSequentialWalk": true,
+    "reverseWalkUnpinned": true,
+    "resumeInShortLoop": true,
+    "expiryResetsScan": true,
+    "expiryAndClear": true,
+    "invalidInputsIgnored": true
+  },
+  "protocol": {
+    "bytes": 53166296,
+    "sha256": "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10",
+    "range_and_validators": true,
+    "revalidated_index": true,
+    "concurrent": {
+      "simultaneous": 24,
+      "cancelled": 8,
+      "reopened": 4
+    },
+    "resize": {
+      "grow": {
+        "received": 53166296,
+        "closed": "eof"
+      },
+      "shrink": {
+        "received": 26583148,
+        "closed": "eof"
+      }
+    },
+    "originals": [
+      [
+        18224477,
+        "bd51736e2005d8e14d039d7f7a429e3d613ea0597ece1ab70b429bb5171a86d6"
+      ],
+      [
+        20093543,
+        "197126fa3f25869e438d37674b5e5706e08fc845670d2255030d3e3eacf5007a"
+      ],
+      [
+        39874484,
+        "21d2393c8451c890248a611caf9e78029622a60e41cb575cc8fd9f99b65449e6"
+      ],
+      [
+        53166296,
+        "d3b4168096b3ac4ec536ff29f0c95c416899f660a970744ad19409951c787b10"
+      ]
+    ],
+    "thumbnails": [
+      [
+        9320,
+        "1690601f36e1db9c65be43a3f03f4367a9602be688d5c1b7a198a923517619bf"
+      ],
+      [
+        11816,
+        "af383159014700d74a55f3cc297a9f8aebc64571aa26a7758b532d10b3ed0b77"
+      ],
+      [
+        28210,
+        "c6b50c6bc1222d25f7eb53d1d7130ac152efab5c6daf7be4c49e95147a8b1844"
+      ],
+      [
+        36350,
+        "1e850fe57676381265a662fd845fe4e34d9aa4f344018ca3df9a36ef312e5bca"
+      ]
+    ],
+    "closed_ms": 4545.665,
+    "endpoint_closed": true,
+    "host_sha256": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f",
+    "server_sha256": "e56e25d1bf911e53c9db3113fd5f61a32faddb92d59c8c1609e22a3a8126207c"
+  },
+  "shortReads": {
+    "serverSha256": "e56e25d1bf911e53c9db3113fd5f61a32faddb92d59c8c1609e22a3a8126207c",
+    "maxReadBytes": 997,
+    "cases": [
+      {
+        "id": "size-0",
+        "reads": 0,
+        "streams": 0
+      },
+      {
+        "id": "size-1",
+        "reads": 1,
+        "streams": 0
+      },
+      {
+        "id": "size-65535",
+        "reads": 66,
+        "streams": 0
+      },
+      {
+        "id": "size-65536",
+        "reads": 66,
+        "streams": 0
+      },
+      {
+        "id": "size-65537",
+        "reads": 0,
+        "streams": 1
+      },
+      {
+        "id": "range",
+        "reads": 0,
+        "streams": 1
+      },
+      {
+        "id": "original",
+        "reads": 0,
+        "streams": 1
+      },
+      {
+        "id": "early-eof",
+        "reads": 2,
+        "streams": 0
+      },
+      {
+        "id": "read-error",
+        "reads": 2,
+        "streams": 0
+      },
+      {
+        "id": "recovered",
+        "reads": 66,
+        "streams": 0
+      }
+    ],
+    "failuresWithoutBody": 2,
+    "handlesClosed": 10
+  },
+  "retention": {
+    "liveAfterEachOpen": [
+      1,
+      2,
+      3,
+      3,
+      0,
+      0,
+      0
+    ],
+    "scanLive": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "liveInLoop": 1,
+    "liveAfterIdle": 0,
+    "idleSeconds": 5.25,
+    "liveAfterExit": 0,
+    "created": 6,
+    "sha256": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f"
+  },
+  "method": "viewer_guards_check.mjs tests the packaged media-server.mjs on real files using a local opener and executes the bridge source in a fresh JS context with a test Image constructor and timers. media_check.py --check-resize and media_read_check.mjs exercise the candidate. viewer_retention_check.py counts detached image wrappers through WeakRef in a private --large-walk viewer after forced GC. Browser backing storage and OS reclamation are not asserted."
+}

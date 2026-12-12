@@ -55,7 +55,7 @@ def memory(root, roles, cpu):
 
 
 def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False, session=page_session,
-             observe_frame=None):
+             observe_frame=None, track_memory=False, prepare_viewer=None):
     process = psutil.Process(pid)
     with session(port, mode) as (js, cdp):
         cdp("Emulation.setDeviceMetricsOverride",
@@ -101,6 +101,8 @@ def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False, s
           window.flipStage='decoded';
           return performance.now()-start;
         }; true""")
+        if prepare_viewer is not None:
+            prepare_viewer(js, cdp)
         if settled:
             # Earlier thumbnails can move startup CPU into the viewer window.
             time.sleep(.5)
@@ -118,6 +120,7 @@ def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False, s
         worker = threading.Thread(target=record, daemon=True)
         worker.start()
         steps = []
+        boundaries = []
         try:
             path = [("open",0),("下一张",1),("下一张",2),("下一张",3),
                     ("上一张",2),("上一张",1),("上一张",0),("下一张",1),("下一张",2),("下一张",3)]
@@ -139,6 +142,8 @@ def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False, s
                 else:
                     observed = observe_frame(js, cdp, cards[index], started)
                     steps.append({"index": index, "load_ms": round(elapsed, 2), **observed})
+                if track_memory:
+                    boundaries.append(time.perf_counter())
             js("document.querySelector('.if-viewer-exit').click(); true")
             wait_for(lambda: js("!document.querySelector('.if-viewer')"), bool, "viewer close")
             time.sleep(.5)
@@ -146,6 +151,22 @@ def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False, s
             stop.set()
             worker.join()
         after = memory(process, roles, cpu)
+        if track_memory:
+            # Keep totals and their simultaneous contributors, not independent
+            # per-process maxima. Use the same sampler as the regular timing run.
+            cursor = 0
+            for step, end in zip(steps, boundaries):
+                start = cursor
+                while cursor < len(readings) and readings[cursor][0] <= end:
+                    cursor += 1
+                window = readings[start:cursor]
+                if not window:
+                    raise RuntimeError("No memory sample during a viewer step")
+                step["sampleCount"] = len(window)
+                for key, sample in (("peak",max(window,key=lambda r:r[1]["private"])),
+                                    ("last",window[-1])):
+                    step[key] = {role: values["private"] for role,values in sample[1]["groups"].items()}
+                    assert sum(step[key].values()) == sample[1]["private"]
         current = {process, *process.children(recursive=True)}
         peak = {key: max(r[key] for _, r in readings) for key in ("private", "working_set", "host_private")}
         groups = {k for _,r in readings for k in r["groups"]}

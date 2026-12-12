@@ -1,0 +1,216 @@
+{
+  "installerBytes": 28187559,
+  "sha256": "35B60C6427F3C57A5B3AF0BF9AEBAA7275FF9DE15CB667A80B0E735D7A8709FD",
+  "preview15Sha256": "0C44A686DCBD5BB3A818BDF7D8B8507CAB510451557D52609EB997DE0DA2A8DC",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview16",
+        "programFiles": 442,
+        "programBytes": 100167891,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100252819,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0,
+        "installerExit": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview15ToPreview16AndBack": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview15",
+        "programFiles": 442,
+        "programBytes": 100167379,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100252307,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0,
+        "installerExit": 0
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview16",
+        "programFiles": 442,
+        "programBytes": 100167891,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100252819,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4,
+        "installerExit": 0
+      },
+      {
+        "stage": "rollback",
+        "app": "Preview15",
+        "programFiles": 442,
+        "programBytes": 100167379,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100252307,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4,
+        "installerExit": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Preview15 starred an initially unstarred item, enabled power protection and switched the UI to light. Preview16 retained the gallery IDs, favorite and preferences, then changed the rating. Restored Preview15 read all four IDs, favorite, new rating and preferences.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "sourceCommitBeforeChanges": "3cde821e36b89d74554d29c932a379c1d04851f0",
+  "changedSourcesSha256": {
+    "experiments/tauri-host/src/bridge.js": "725193b8fddbcaeefc39322433b9a1685d0c6836f6f569ad449093d14c0f9b94"
+  },
+  "changedSourceGitBlobs": {
+    "experiments/tauri-host/src/bridge.js": "f2cdf5938a924edb7d113f88b30fe45ea5d8f44c"
+  },
+  "distributionComparison": {
+    "samePathSet": true,
+    "programFilesPerRelease": 442,
+    "byteIdenticalProgramFiles": 441,
+    "byteIdenticalBackendFiles": 440,
+    "unchangedFileManifestSha256": "5ca15428c747054ba5cad53217d0ab1a3820f3007183a09c088ee2ca0fc763fe",
+    "rawHostSha256": "3678fd0c5e8763ec44786e4404bcd997b119ddf1ca642600b4a255dbf857018d",
+    "changed": [
+      {
+        "path": "image-finder-tauri-probe.exe",
+        "preview15Sha256": "6ea609e87f4b50cd7830e0bc5bd7581e983414bb58066b61f16f50360b0d3e5b",
+        "preview16Sha256": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f"
+      }
+    ],
+    "rawToInstallerStamp": "Exactly one BUNDLE_TYPE_VAR_UNK to BUNDLE_TYPE_VAR_NSS replacement. All 441 non-host files match the trial."
+  },
+  "build": {
+    "target": "x86_64-pc-windows-msvc",
+    "rustc": "1.99.0 (b940084d7)",
+    "cargo": "1.99.0 (5f94df478)",
+    "tauri": "2.12.5",
+    "tauriBuild": "2.7.4",
+    "tauriCli": "2.13.0",
+    "visualCpp": "14.44.35207",
+    "windowsSdk": "10.0.26100.0",
+    "cargoLockSha256": "7d4ea592fd6c03f5b83c4b67ab10b5690dca549254477ce92efa4cb81c5be32a",
+    "npmLockSha256": "82dd2a9d0b2d54685465879bf9b78ef0b4edfbc091c2715279decfb113952ab2",
+    "commands": [
+      "npm ci --offline --ignore-scripts --no-audit --no-fund --no-update-notifier --logs-max=0",
+      "npm run build",
+      "python prepare-ui.py",
+      "cargo build --release --locked --offline --jobs 2",
+      "python prepare-bundle.py <independently extracted Preview15 backend>",
+      "tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci"
+    ],
+    "validationRound": "r1",
+    "inputVerification": "A fresh offline build rebuilt TypeScript, Vite and the Rust host. Only bridge.js changed. The new bridge occurred once in the host and the previous bridge was absent. All four Brotli UI blocks matched Preview15 byte for byte and decompressed to the same prepared UI assets. All 441 non-host files matched Preview15 by path, size and SHA-256, including all 118 rebuilt backend files and maps."
+  },
+  "embeddedAssets": [
+    {
+      "path": "assets/image-finder-titlebar-CzqZr6mZ.png",
+      "preparedSha256": "40158589b867d17c6eff32bb593e9c7cd330adcee0fb1fbc360cc9e8d077dc6b",
+      "storedBytes": 38969,
+      "storedSha256": "4f5606759b52fa28baba1c03c0e6177e4312761736e4048352d2998cb3033959"
+    },
+    {
+      "path": "assets/index-DB_GFU92.css",
+      "preparedSha256": "9b26a06c4389236743cd6b417a4682ea6baa158665b3e00583b5707c33def0e8",
+      "storedBytes": 20567,
+      "storedSha256": "17902b6e380dc24b10f1c0f0a824a6dc4cbac43f5bfb83075c0e25d2152f9081"
+    },
+    {
+      "path": "assets/index-EmfXLAiD.js",
+      "preparedSha256": "db67d671090e65a1acb59e9b45cda3939ebf67511d8d4ce389957724386becfd",
+      "storedBytes": 122703,
+      "storedSha256": "38eff7d60548d3bf87a021d1960755567c70f8a40d70a4f52bb9cf620aee52a4"
+    },
+    {
+      "path": "index.html",
+      "preparedSha256": "7cd8a73ef5337bbc728cdf21eb91cbe77c9a5fdd68c32f35c35ab60c8c169b5a",
+      "storedBytes": 313,
+      "storedSha256": "704b2f5d96ef3eca8488984aad0a99552589885c88a74abb3c48d388ccfb6d7c"
+    }
+  ],
+  "reusedBackendSuite": {
+    "report": "preview15-backend-tests.json",
+    "reportSha256": "b3044c1e9f737eb79cf4c1611ba065ae9e703f2ab76c65b8b61cd14d4b6e4f34",
+    "passed": 295,
+    "failed": 0,
+    "rerun": false,
+    "verification": "The same Node binary and all five input trees match the Preview15 test record by SHA-256, covering src, tests, dist/src, dist/tests and runtime node_modules. All 440 packaged backend files are byte-identical to Preview15. The inherited Node tests do not cover the WebView2 bridge."
+  },
+  "rustRelease": {
+    "command": "cargo test --release --locked --offline --jobs 2 -- --test-threads=1",
+    "passed": [
+      "backend::confirmed_storage_moves_get_the_electron_timeout",
+      "image_stream::page_allows_only_the_announced_origin_without_embedding_the_token",
+      "native_files::clipboard::tests::clipboard_payloads_decode_without_writing_the_users_clipboard",
+      "native_files::clipboard::tests::packed_channels_expand_without_overwriting_unread_pixels",
+      "native_files::tests::native_drag_exposes_originals_from_two_directories"
+    ],
+    "failed": 0,
+    "ignoredByDefault": [
+      "native_files::clipboard::tests::received_image",
+      "native_files::tests::default_shell_handler",
+      "tray::tests::explorer_registers_product_icon"
+    ],
+    "testLogSha256": "fca9f7204ef1ac5f34b7800d4753e5312716d0da3c74198475fd0662518960e9"
+  },
+  "stages": [
+    {
+      "stage": "fresh",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "previous",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "upgrade",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "rollback",
+      "exit": 0,
+      "registrationCorrect": true
+    }
+  ]
+}

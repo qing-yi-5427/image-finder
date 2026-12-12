@@ -44,11 +44,13 @@
   // navigation always validates the original before assigning its URL.
   const recent = new Map();
   const visits = new Set();
+  let repeatsNeeded = 0;
   let expiry;
   function clearOriginals() {
     clearTimeout(expiry);
     recent.clear();
     visits.clear();
+    repeatsNeeded = 0;
   }
   const originals = Object.freeze({
     version: fileId => invoke("viewer.originalVersion", {fileId}),
@@ -61,15 +63,20 @@
       if (!pixels || pixels > 32 * 1024 * 1024 || bytes > 64 * 1024 * 1024) return;
       clearTimeout(expiry);
       expiry = setTimeout(clearOriginals, 5000);
-      // Once four large files have gone by without a repeat, stop keeping
-      // images on a sequential walk. Resume when the user doubles back.
-      if (visits.has(src)) visits.clear();
+      // A long walk straight back through the gallery is still a scan. The
+      // first revisit starts a fresh window. Wait for a repeat within that
+      // window before retaining images again. Short loops never suspend.
+      if (visits.has(src)) {
+        visits.clear();
+        if (repeatsNeeded) repeatsNeeded--;
+      }
       visits.add(src);
       if (visits.size > 4) {
         visits.delete(visits.values().next().value);
         recent.clear();
-        return;
+        repeatsNeeded = 2;
       }
+      if (repeatsNeeded) return;
       const hit = recent.get(src);
       recent.delete(src);
       const image = hit?.image ?? new Image();
