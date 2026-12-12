@@ -123,6 +123,8 @@ def main():
     for key in ("seed","baseline","candidate","electron","out"):
         parser.add_argument("--"+key, type=lambda s: Path(s).resolve(), required=key!="electron")
     parser.add_argument("--pairs",type=int,default=6)
+    parser.add_argument("--reopen",action="store_true",
+                        help="Reuse each host's own private profile after its first full walk in pair 0.")
     parser.add_argument("--settled",action="store_true",
                         help="Wait for mounted thumbnails, then 500 ms. Count CPU only for the walk.")
     args=parser.parse_args()
@@ -134,7 +136,10 @@ def main():
     if args.electron:
         hosts["electron"]=args.electron
     report = {
-        "method":"Rotate hosts, exclude pair 0. Fresh preindexed profiles. Scroll 85% of client height per step "
+        "method":"Rotate hosts, exclude pair 0. " +
+                 ("Reopen the preindexed profile used by the same host in pair 0. " if args.reopen else
+                  "Fresh preindexed profiles. ") +
+                 "Scroll 85% of client height per step "
                  "after loading 120 catalog entries. Check ID, thumbnail key, dimensions and decode every visible card "
                  "after two frame callbacks per step. Walk includes CDP. No physical display measurements. " +
                  ("Require mounted cards to have loaded images and wait another 500 ms. Count CPU from this point "
@@ -147,8 +152,9 @@ def main():
         for name in names[shift:]+names[:shift]:
             mode = "electron" if name=="electron" else "tauri"
             psutil.cpu_percent()
-            info = sample(mode,hosts[name],args.seed,args.out/f"{pair}-{name}",scenario=observe(expected,args.settled),
-                          expected_files=120,foreground_timing=True)
+            run = args.out/f"{0 if args.reopen else pair}-{name}"
+            info = sample(mode,hosts[name],args.seed,run,scenario=observe(expected,args.settled),
+                          expected_files=120,foreground_timing=True,resume_test_profile=args.reopen and pair>0)
             info.pop("closed_ms")
             info.update(pair=pair,host=name,machineCpuPercent=psutil.cpu_percent())
             print(pair,name,info["walkMs"],info["treeMs"],len(info["stepsMs"]),flush=True)

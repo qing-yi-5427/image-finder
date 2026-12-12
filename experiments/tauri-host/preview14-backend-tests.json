@@ -1,0 +1,72 @@
+{
+  "runtime": {
+    "node": "v24.18.0",
+    "modules": "137",
+    "icu": "77.1",
+    "sqlite": "3.53.2",
+    "sharp": "0.35.5",
+    "betterSqlite3": "12.11.1"
+  },
+  "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+  "compiledTestFiles": 45,
+  "totals": {
+    "tests": 295,
+    "pass": 295,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "runnerExit": 0,
+  "inputHashes": {
+    "dist/src": {
+      "files": 118,
+      "treeSha256": "d3e0631c9b907e21c5a38d47370d4e446549821594d186bf45acea8bb2ccaf53"
+    },
+    "dist/tests": {
+      "files": 90,
+      "treeSha256": "a0530bd6c7aa1dec34e791ddf79737e5e475b889977fa2898762017be31e14f4"
+    },
+    "tests": {
+      "files": 45,
+      "treeSha256": "2408b7f3924efe374cf3148d3d4741e5ad0de84eeef285709d034ea6be9033f5"
+    },
+    "src": {
+      "files": 59,
+      "treeSha256": "546b0742807a94d3b8a7e579ff413ba061139d6aea1f3e8476943cd9629a5fde"
+    },
+    "node_modules": {
+      "files": 278,
+      "treeSha256": "9dc72daf164b8b684ef4ec9fc74c42950a35b38c2712960381d7d7df9520f70e"
+    }
+  },
+  "compiledMatchesWorkspace": true,
+  "tapSha256": "c147c53b8216606c16e2258a2578ac97ea9b8d73d7192ae7e75c0a4007a3da5e",
+  "elapsedSeconds": 26.27,
+  "validationRound": "r1",
+  "sourceRebuild": {
+    "tscVersion": "5.9.3",
+    "backendFilesIdenticalIncludingMaps": 118,
+    "testFilesIdenticalIncludingMaps": 90
+  },
+  "testCommand": "Preview13 extracted backend/node.exe --test --test-concurrency=1 --test-reporter=tap <all dist/tests/*.test.js> using the rebuilt backend and tests, copied application scripts and isolated app, profile and catalog directories. Node, application backend and dependencies verified byte-identical in the Preview14 installer after packaging. This suite does not exercise the standalone HTTP media server or WebView2.",
+  "treeDigestMethod": "SHA-256 of compact UTF-8 JSON mapping sorted slash-separated relative file names to lowercase content SHA-256.",
+  "sha256Installer": "6823256BDCCDC0724024F8923550D1F2378C8FB9084AB015086022661A351757",
+  "rustRelease": {
+    "command": "cargo test --release --locked --offline --jobs 2 -- --test-threads=1",
+    "passed": [
+      "backend::confirmed_storage_moves_get_the_electron_timeout",
+      "image_stream::page_allows_only_the_announced_origin_without_embedding_the_token",
+      "native_files::clipboard::tests::clipboard_payloads_decode_without_writing_the_users_clipboard",
+      "native_files::clipboard::tests::packed_channels_expand_without_overwriting_unread_pixels",
+      "native_files::tests::native_drag_exposes_originals_from_two_directories"
+    ],
+    "failed": 0,
+    "ignoredByDefault": [
+      "native_files::clipboard::tests::received_image",
+      "native_files::tests::default_shell_handler",
+      "tray::tests::explorer_registers_product_icon"
+    ],
+    "testLogSha256": "471883ae2d2f6ded240c1fd21bd22fcba65d599e7e29474953766566c97bba40"
+  }
+}

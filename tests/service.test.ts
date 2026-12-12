@@ -309,6 +309,52 @@ test("concurrent thumbnail requests decode once and cached hits do not interrupt
     await s.close();
   }
 });
+test("one prepared thumbnail lookup follows live visibility and cache keys across rollback, restore and clear", async (t) => {
+  const { service: s, file, root, base, source } = await fixture();
+  const db = s.catalog.db;
+  const resolve = () => s.invoke("images.resolve", { fileId: file.id, variant: "thumbnail" });
+  try {
+    await s.invoke("local.pause", { kind: "scan" });
+    const prepare = t.mock.method(db, "prepare");
+    const original = await resolve();
+    const bytes = await readFile(original.path);
+    const key = "a".repeat(64) + ".webp";
+    const alternate = path.join(s.catalog.cacheDirectory, key);
+    await writeFile(alternate, bytes);
+    const changeKey = db.prepare("UPDATE files SET thumbnail_key=? WHERE id=?");
+    const changeRoot = db.prepare("UPDATE roots SET path=? WHERE id=?");
+
+    db.exec("BEGIN");
+    try {
+      changeKey.run(key, file.id);
+      assert.equal((await resolve()).path, alternate);
+      changeRoot.run(path.join(base, ".hidden"), root.id);
+      await assert.rejects(resolve(), /FILE_NOT_FOUND/);
+      changeRoot.run(source, root.id);
+      assert.equal((await resolve()).path, alternate);
+      db.prepare("UPDATE files SET relative_path=? WHERE id=?").run(".hidden/image.png", file.id);
+      await assert.rejects(resolve(), /FILE_NOT_FOUND/);
+    } finally {
+      db.exec("ROLLBACK");
+    }
+    assert.deepEqual(await resolve(), original);
+
+    const backup = path.join(base, "thumbnails.sqlite");
+    await s.invoke("system.backup", { destination: backup });
+    for (const method of ["system.restore", "system.clearCache"]) {
+      changeKey.run(key, file.id);
+      assert.equal((await resolve()).path, alternate);
+      await s.invoke(method, method === "system.restore" ? { source: backup } : {});
+      // Keep the old path readable so stat alone cannot mask a stale lookup.
+      await writeFile(alternate, bytes);
+      assert.deepEqual(await resolve(), original);
+    }
+    assert.equal(prepare.mock.calls.filter(call =>
+      /^SELECT thumbnail_key\b/i.test(call.arguments[0])).length, 1);
+  } finally {
+    await s.close();
+  }
+});
 test("public jobs page counts follows the renderer array contract", async () => {
   const { service: s } = await fixture();
   try {

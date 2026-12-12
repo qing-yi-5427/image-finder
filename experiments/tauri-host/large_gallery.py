@@ -6,6 +6,7 @@ compare its whole-file response against the file-backed stream.
 """
 
 import argparse
+from functools import partial
 import json
 from pathlib import Path
 import threading
@@ -53,7 +54,7 @@ def memory(root, roles, cpu):
             "cpu_ms": round(1000*sum(cpu.values()), 2), "processes": sorted(names)}
 
 
-def scenario(port, mode, desktop, pid, run, long_walk=False):
+def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False):
     process = psutil.Process(pid)
     with page_session(port, mode) as (js, cdp):
         cdp("Emulation.setDeviceMetricsOverride",
@@ -98,6 +99,9 @@ def scenario(port, mode, desktop, pid, run, long_walk=False):
           window.flipStage='decoded';
           return performance.now()-start;
         }; true""")
+        if settled:
+            # Earlier thumbnails can move startup CPU into the viewer window.
+            time.sleep(.5)
         roles, cpu = {}, {}
         baseline = memory(process, roles, cpu)
         initial = set(cpu)
@@ -157,6 +161,8 @@ def main():
     for name in ("seed", "electron", "stream", "buffered", "candidate", "out"):
         parser.add_argument("--"+name, type=lambda s: Path(s).resolve(), required=name not in ("buffered","candidate"))
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--settled", action="store_true",
+                        help="Wait another 500 ms after gallery readiness before measuring the viewer.")
     args=parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     hosts=["electron","stream"]
@@ -168,8 +174,11 @@ def main():
         shift=pair%len(hosts)
         for host in hosts[shift:]+hosts[:shift]:
             mode="electron" if host=="electron" else "tauri"
-            result=sample(mode,getattr(args,host),args.seed,args.out/f"{pair}-{host}",scenario=scenario,foreground_timing=True)
-            result.update(host=host,pair=pair,warmup=pair==0)
+            psutil.cpu_percent()
+            result=sample(mode,getattr(args,host),args.seed,args.out/f"{pair}-{host}",
+                          scenario=partial(scenario, settled=args.settled),foreground_timing=True)
+            result.update(host=host,pair=pair,warmup=pair==0,settled=args.settled,
+                          machine_cpu_percent=psutil.cpu_percent())
             with (args.out/"samples.jsonl").open("a",encoding="utf8") as records:
                 print(json.dumps(result,ensure_ascii=False),file=records)
             print(pair,host,"first",result["steps"][0]["decode_ms"],"peak private",result["peak"]["private"],flush=True)

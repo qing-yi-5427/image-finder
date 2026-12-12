@@ -1,4 +1,5 @@
 import { DatabaseReadCache, databaseRevision } from "./database-read-cache.js";
+import type Database from "better-sqlite3";
 import {AutoNewImages} from "./auto-new-images.js";
 import {ThumbnailCache} from "./thumbnail-cache.js";
 import { taskOverview } from "./task-overview.js";
@@ -34,6 +35,7 @@ export class ImageFinderService {
   private closing = false;
   autoNew!: AutoNewImages;
   private exclusivePending=0;
+  private thumbnailLookup?: Database.Statement<[string], { thumbnailKey: string | null }>;
   private thumbnailTasks = new Map<string, Promise<{ path: string }>>();
   private cancellation = new AbortController();
   private localCancellation = new AbortController();
@@ -175,7 +177,10 @@ export class ImageFinderService {
   private async cachedThumbnail(
     fileId: string,
   ): Promise<{ path: string } | null> {
-    const file = this.catalog.db.prepare("SELECT thumbnail_key thumbnailKey FROM files_visible WHERE id=?").get(fileId) as {thumbnailKey: string | null} | undefined;
+    this.thumbnailLookup ??= this.catalog.db.prepare(
+      "SELECT thumbnail_key thumbnailKey FROM files_visible WHERE id=?",
+    );
+    const file = this.thumbnailLookup.get(fileId);
     if (!file) throw new Error("FILE_NOT_FOUND");
     if (!file.thumbnailKey || !/^[a-f0-9]{64}\.webp$/.test(file.thumbnailKey))
       return null;

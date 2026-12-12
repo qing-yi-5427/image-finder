@@ -1,0 +1,59 @@
+{
+  "pairs": 3,
+  "clicksPerSample": 96,
+  "files": 240,
+  "viewport": [
+    2304,
+    1296,
+    1
+  ],
+  "layout": "grid",
+  "thumbnailSize": 140,
+  "sha256": {
+    "baseline": "650394824173318c2e379ea4d03d12697ca12943dba25738335e179ec4c92514",
+    "candidate": "5aa97ef1f60ad9919fed5df0af9fe6cc50ed14695fb28fecc2bd60ceba0d8c9e"
+  },
+  "method": "Warmup pair 0 excluded. Alternate baseline/candidate order. After functional checks, each run warms 24 selections. Diagnostic counts thumbnail URL constructions per click over 16 separate clicks. Timed clicks use DOM click and one MessageChannel task per committed selection; clickMs ends on the last check. CPU and CDP TaskDuration include two final animation frames. CPU includes user and kernel time in stable processes. No physical screen timings or native drag. File IDs are checked before and after multi-select, right-click, synthetic drag, favorite/undo and gallery navigation.",
+  "summary": {
+    "clickMs": {
+      "baseline": 58.8,
+      "candidate": 63.9,
+      "pairedDelta": 5.1,
+      "lower": 0
+    },
+    "taskMs": {
+      "baseline": 60.673,
+      "candidate": 65.397,
+      "pairedDelta": 4.724,
+      "lower": 1
+    },
+    "rendererCpuMs": {
+      "baseline": 93.75,
+      "candidate": 78.125,
+      "pairedDelta": -15.625,
+      "lower": 2
+    },
+    "treeCpuMs": {
+      "baseline": 140.625,
+      "candidate": 93.75,
+      "pairedDelta": -46.875,
+      "lower": 2
+    },
+    "rendererCycles": {
+      "baseline": 428661244,
+      "candidate": 452106386,
+      "pairedDelta": 23471406,
+      "lower": 0
+    }
+  },
+  "runs": [
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 15.3, "clickMs": 59.1, "taskMs": 60.97, "rendererCpuMs": 93.75, "treeCpuMs": 93.75, "rendererCycles": 431575287, "pair": 0, "host": "candidate"},
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 18.8, "clickMs": 69.7, "taskMs": 69.744, "rendererCpuMs": 93.75, "treeCpuMs": 93.75, "rendererCycles": 448205824, "pair": 0, "host": "baseline"},
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 28.4, "clickMs": 58.8, "taskMs": 60.673, "rendererCpuMs": 109.375, "treeCpuMs": 140.625, "rendererCycles": 428661244, "pair": 1, "host": "baseline"},
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 26.8, "clickMs": 63.9, "taskMs": 65.397, "rendererCpuMs": 125.0, "treeCpuMs": 156.25, "rendererCycles": 452132650, "pair": 1, "host": "candidate"},
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 25.0, "clickMs": 63.7, "taskMs": 63.923, "rendererCpuMs": 62.5, "treeCpuMs": 78.125, "rendererCycles": 449137912, "pair": 2, "host": "candidate"},
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 24.4, "clickMs": 63.3, "taskMs": 65.274, "rendererCpuMs": 93.75, "treeCpuMs": 140.625, "rendererCycles": 445540854, "pair": 2, "host": "baseline"},
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 24.7, "clickMs": 58.8, "taskMs": 60.535, "rendererCpuMs": 93.75, "treeCpuMs": 140.625, "rendererCycles": 417181418, "pair": 3, "host": "baseline"},
+    {"actions": {"ctrlShift": true, "menus": [5, 1], "interceptedDragSizes": [5, 1], "favoriteAndUndo": [3, 1], "viewer": [3, 4, 3]}, "cards": 187, "diagnostic": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "machineCpuPct": 26.0, "clickMs": 63.9, "taskMs": 65.72, "rendererCpuMs": 78.125, "treeCpuMs": 93.75, "rendererCycles": 452106386, "pair": 3, "host": "candidate"}
+  ]
+}

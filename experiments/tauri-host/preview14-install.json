@@ -1,0 +1,208 @@
+{
+  "installerBytes": 28180795,
+  "sha256": "6823256BDCCDC0724024F8923550D1F2378C8FB9084AB015086022661A351757",
+  "preview13Sha256": "623AD6BF4B5D63D3152CC683F714F2C4E92B7B54ABD897106511772FC4A17AFE",
+  "installMode": "Silent current-user experimental registration and private Windows desktop. Both WebView2 data and catalog data use explicit synthetic test roots.",
+  "freshInstall": {
+    "rounds": [
+      {
+        "stage": "fresh",
+        "app": "Preview14",
+        "programFiles": 442,
+        "programBytes": 100164216,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100249144,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0,
+        "installerExit": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "installedPreview13ToPreview14AndBack": {
+    "rounds": [
+      {
+        "stage": "previous",
+        "app": "Preview13",
+        "programFiles": 442,
+        "programBytes": 100164077,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100249005,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 0,
+        "installerExit": 0
+      },
+      {
+        "stage": "upgrade",
+        "app": "Preview14",
+        "programFiles": 442,
+        "programBytes": 100164216,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100249144,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4,
+        "installerExit": 0
+      },
+      {
+        "stage": "rollback",
+        "app": "Preview13",
+        "programFiles": 442,
+        "programBytes": 100164077,
+        "generatedUninstallerBytes": 84928,
+        "filesIncludingUninstaller": 443,
+        "installedBytes": 100249005,
+        "fileAllocationBytes": 101094616,
+        "allPathsAndSha256Matched": true,
+        "unexpectedInstalledFiles": 0,
+        "galleryCount": 4,
+        "favorite": true,
+        "powerEnabled": true,
+        "displayTheme": "light",
+        "rating": 4,
+        "installerExit": 0
+      }
+    ],
+    "uninstallExit": 0,
+    "experimentalNamespaceAbsent": true
+  },
+  "manifestComparison": "Independent full 7-Zip extraction of each shipping installer. All relative program file paths, lengths and SHA-256 must match. The generated uninstall.exe is counted separately in the whole installed totals.",
+  "allocationMeasure": "Sum of FileStandardInfo.AllocationSize for all installed files, including uninstall.exe. Excludes directory and filesystem metadata.",
+  "readback": "Preview13 starred an initially unstarred item, enabled power protection and switched the UI to light. Preview14 retained the gallery IDs, favorite and preferences, then changed the rating. Restored Preview13 read all four IDs, favorite, new rating and preferences.",
+  "webview2": {
+    "name": "Microsoft Edge WebView2 Runtime",
+    "installedVersion": "158.0.4370.61",
+    "machineRegistered": true
+  },
+  "sourceCommitBeforeChanges": "047fb90badca4475c3869938606e7bce611a98e5",
+  "changedSourcesSha256": {
+    "renderer/Art.tsx": "da579eb86d1662919a06aec6753e9beba2977c5a5f46a71f22d78aef09d5de38",
+    "renderer/Gallery.tsx": "b6d889ddf81824eb810c6ada4e15c899459e68c4a12361f606dab0fd40fb8e4e",
+    "src/core/service.ts": "e00762863da0f8c1a70aab41f91375f0aee478d7c41ea3b78b066100f43977ee",
+    "tests/service.test.ts": "6f656e879de780e9170b02b801361361c0a2967124046fd933fadfaded32b4b1"
+  },
+  "changedSourceGitBlobs": {
+    "renderer/Art.tsx": "c4ea4439d13a60fcbeb3050a42704ca17a0a7c5d",
+    "renderer/Gallery.tsx": "ba152494f9d505b7d7d25f81843ebe3862a34fd7",
+    "src/core/service.ts": "7b1660bc33447ac4b23ed3fa87456715b4090be0",
+    "tests/service.test.ts": "cc8cae47cc08840dd01614379ce238bbc7b47d89"
+  },
+  "distributionComparison": {
+    "samePathSet": true,
+    "programFilesPerRelease": 442,
+    "byteIdenticalProgramFiles": 439,
+    "byteIdenticalBackendFiles": 438,
+    "unchangedFileManifestSha256": "b8787e6a4315d6ab6b61401f5837b85e73ddd5da02e9364afca45cd17f3a4224",
+    "rawHostSha256": "87b6155570f69cd5917a1faa7098a6fe2fb4e099103d16bd69bfb2af46ca4975",
+    "changed": [
+      {
+        "path": "backend/dist/src/core/service.js",
+        "preview13Sha256": "1a70386c2f97b49a98e9ac2c2905f5d6e27653eaa4d73223ff26008b24b40538",
+        "preview14Sha256": "1d96799849c337f706c7e2faa304e426abe31aed8efffd72b121b07b680fd30d"
+      },
+      {
+        "path": "backend/dist/src/core/service.js.map",
+        "preview13Sha256": "a96076b26d96940770fa4a5b2f1ed327ee2b21e201914984949c541b334fb5ad",
+        "preview14Sha256": "403aa52192fe1ce57edf68c83c4ad2d65d367d3b04c42df1b26a79b1cf145cec"
+      },
+      {
+        "path": "image-finder-tauri-probe.exe",
+        "preview13Sha256": "650394824173318c2e379ea4d03d12697ca12943dba25738335e179ec4c92514",
+        "preview14Sha256": "5aa97ef1f60ad9919fed5df0af9fe6cc50ed14695fb28fecc2bd60ceba0d8c9e"
+      }
+    ],
+    "rawToInstallerStamp": "Exactly one BUNDLE_TYPE_VAR_UNK to BUNDLE_TYPE_VAR_NSS replacement. All 441 non-host files match the trial."
+  },
+  "build": {
+    "target": "x86_64-pc-windows-msvc",
+    "rustc": "1.99.0 (b940084d7)",
+    "cargo": "1.99.0 (5f94df478)",
+    "tauri": "2.12.5",
+    "tauriBuild": "2.7.4",
+    "tauriCli": "2.13.0",
+    "visualCpp": "14.44.35207",
+    "windowsSdk": "10.0.26100.0",
+    "cargoLockSha256": "7d4ea592fd6c03f5b83c4b67ab10b5690dca549254477ce92efa4cb81c5be32a",
+    "npmLockSha256": "82dd2a9d0b2d54685465879bf9b78ef0b4edfbc091c2715279decfb113952ab2",
+    "commands": [
+      "npm ci --offline --ignore-scripts --no-audit --no-fund",
+      "npm run build",
+      "python prepare-ui.py",
+      "cargo build --release --locked --offline --jobs 2",
+      "python prepare-bundle.py <independently extracted Preview13 backend>",
+      "tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci"
+    ],
+    "validationRound": "r1",
+    "inputVerification": "The frozen renderer and service were rebuilt after adding the final test. All 118 catalog outputs and four Vite assets were identical across both passes. Each Brotli block was found exactly once in the installed host payload and decompressed to the exact prepared UI bytes. All 439 unchanged files matched Preview13 by relative path, byte count and SHA-256.",
+    "dependencyWarmup": "cargo build --release --locked --offline --jobs 2 -p tauri -p rusty-leveldb -p png -p windows -p sha2"
+  },
+  "embeddedAssets": [
+    {
+      "path": "assets/image-finder-titlebar-CzqZr6mZ.png",
+      "preparedSha256": "40158589b867d17c6eff32bb593e9c7cd330adcee0fb1fbc360cc9e8d077dc6b",
+      "storedBytes": 38969,
+      "storedSha256": "4f5606759b52fa28baba1c03c0e6177e4312761736e4048352d2998cb3033959"
+    },
+    {
+      "path": "assets/index-DB_GFU92.css",
+      "preparedSha256": "9b26a06c4389236743cd6b417a4682ea6baa158665b3e00583b5707c33def0e8",
+      "storedBytes": 20567,
+      "storedSha256": "17902b6e380dc24b10f1c0f0a824a6dc4cbac43f5bfb83075c0e25d2152f9081"
+    },
+    {
+      "path": "assets/index-DpqvG9l3.js",
+      "preparedSha256": "19cea72ff2f178ed6c40802b6bc8c4150a52c7875636ee6bd1411ee161ba1ec9",
+      "storedBytes": 122225,
+      "storedSha256": "6015333649dc8932e401c719214f96af2359aa48dcaa4a8ba573c3425b9829ed"
+    },
+    {
+      "path": "index.html",
+      "preparedSha256": "31d07ff4d1ea6b255e0c898f1d4d9daf5134d9c0629e139d1119852e3e04d765",
+      "storedBytes": 312,
+      "storedSha256": "7b0f7588b7436b9e74223d7f11af1aab8f19584a7af6f2ef4bb38036ce4789d8"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "fresh",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "previous",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "upgrade",
+      "exit": 0,
+      "registrationCorrect": true
+    },
+    {
+      "stage": "rollback",
+      "exit": 0,
+      "registrationCorrect": true
+    }
+  ]
+}

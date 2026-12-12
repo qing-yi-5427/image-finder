@@ -5,10 +5,12 @@ import { Icon } from "./ui";
 export function Art({
   item,
   original = false,
+  loading = original ? "eager" : "lazy",
   style,
 }: {
   item: FileItem;
   original?: boolean;
+  loading?: "eager" | "lazy";
   style?: React.CSSProperties;
 }) {
   const [failed, setFailed] = useState(false),
@@ -42,7 +44,7 @@ export function Art({
         </div>
       ) : (
         <img
-          loading={original ? "eager" : "lazy"}
+          loading={loading}
           src={`${imageUrl(item.id, original)}&v=${encodeURIComponent(`${item.mtimeMs}-${item.bytes}-${item.thumbnailKey ?? "pending"}-${retry}`)}`}
           alt={titleOf(item)}
           draggable={false}

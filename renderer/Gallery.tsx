@@ -76,14 +76,21 @@ export function Gallery({
     if (!el || !inner) return;
     const update = () => {
       const style = getComputedStyle(inner);
-      setViewport({
+      const next = {
         width:
           inner.clientWidth -
           parseFloat(style.paddingLeft) -
           parseFloat(style.paddingRight),
         height: el.clientHeight,
         top: el.scrollTop,
-      });
+      };
+      setViewport((value) =>
+        value.width === next.width &&
+        value.height === next.height &&
+        value.top === next.top
+          ? value
+          : next,
+      );
     };
     const scroll = () => {
       const top = el.scrollTop;
@@ -375,7 +382,13 @@ const GalleryCard = memo(function GalleryCard({
         onClick={(e) => handlers.current.onSelect(b.item, e)}
         onDoubleClick={() => handlers.current.onOpen(b.item.id)}
       >
-        <Art item={b.item} style={{ width: "100%", height: "100%" }} />
+        {/* The virtual gallery already bounds the set of mounted images.
+            Leave missing thumbnails lazy so scrolling won't force generation. */}
+        <Art
+          item={b.item}
+          loading={b.item.thumbnailKey ? "eager" : "lazy"}
+          style={{ width: "100%", height: "100%" }}
+        />
         {(b.item.localCount ?? 1) > 1 && (
           <span className="if-stack-badge">
             <Icon name="layers" size={11} />
