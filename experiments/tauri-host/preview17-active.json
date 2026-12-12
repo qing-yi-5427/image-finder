@@ -1,0 +1,105 @@
+{
+  "sha256": {
+    "baseline": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f",
+    "candidate": "85497d08b9d4ef66acb4ee4dccbed7c33c1380e935d6a0db3e5ba5e474ff6113"
+  },
+  "installerSha256": "3dd9e0a17dad4bf2759bb2245e7a9e4f05fedeaef82376b56db6af08801397c6",
+  "method": "viewer_frame_check.py. Rotate hosts, exclude warmup pair 0, use private profiles. For each ID verify the loaded dimensions, wait two frame callbacks and sample a 128 x 128 center crop on the composited surface, retrying blank crops. Timings include the CDP round trip and screenshot. No explicit img.decode(). A nonblank crop is checked independently of the DOM identity and is not a pixel equivalence claim. Task CPU in ms from gallery ready to 500 ms after closing viewer. throughCloseCpuMs counts tracked processes since creation. Memory in bytes. Individual operations pooled by phase. Machine CPU is a percentage.",
+  "firstOpens": 4,
+  "summary": {
+    "baseline": {
+      "machineCpuPercent": 41.4,
+      "totalMs": 1673.425,
+      "cpuMs": 3085.94,
+      "throughCloseCpuMs": 5062.5,
+      "beforePrivate": 287137792.0,
+      "peakPrivate": 862750720.0,
+      "afterClosePrivate": 608589824.0,
+      "firstMs": 275.15,
+      "repeatMs": 73.955,
+      "repeatOver150": 4,
+      "extraCrops": 0,
+      "byRoleMs": {
+        "browser": 234.375,
+        "console": 0.0,
+        "crashpad-handler": 0.0,
+        "gpu": 1062.5,
+        "host": 343.75,
+        "node": 179.69,
+        "renderer": 1046.87,
+        "utility.NetworkService": 226.565,
+        "utility.StorageService": 0.0
+      }
+    },
+    "candidate": {
+      "machineCpuPercent": 32.45,
+      "totalMs": 1661.305,
+      "cpuMs": 2968.75,
+      "throughCloseCpuMs": 4953.12,
+      "beforePrivate": 280377344.0,
+      "peakPrivate": 850800640.0,
+      "afterClosePrivate": 579139584.0,
+      "firstMs": 275.165,
+      "repeatMs": 72.925,
+      "repeatOver150": 4,
+      "extraCrops": 0,
+      "byRoleMs": {
+        "browser": 195.31,
+        "console": 0.0,
+        "crashpad-handler": 0.0,
+        "gpu": 1046.875,
+        "host": 296.875,
+        "node": 265.62,
+        "renderer": 1023.435,
+        "utility.NetworkService": 210.935,
+        "utility.StorageService": 0.0
+      }
+    }
+  },
+  "pairedWith": {
+    "baseline": {
+      "totalMs": {
+        "base": 1673.425,
+        "candidate": 1661.305,
+        "pairedDelta": -18.38,
+        "lower": 2
+      },
+      "cpuMs": {
+        "base": 3085.94,
+        "candidate": 2968.75,
+        "pairedDelta": -171.88,
+        "lower": 3
+      },
+      "peakPrivate": {
+        "base": 862750720.0,
+        "candidate": 850800640.0,
+        "pairedDelta": -6320128.0,
+        "lower": 2
+      },
+      "throughCloseCpuMs": {
+        "base": 5062.5,
+        "candidate": 4953.12,
+        "pairedDelta": -109.38,
+        "lower": 4
+      },
+      "afterClosePrivate": {
+        "base": 608589824.0,
+        "candidate": 579139584.0,
+        "pairedDelta": -29450240.0,
+        "lower": 3
+      }
+    }
+  },
+  "runs": [
+    {"host": "baseline", "pair": 0, "machineCpuPercent": 34.2, "beforePrivate": 291143680, "afterClosePrivate": 555806720, "byRoleMs": {"host": 312.5, "node": 234.38, "browser": 156.25, "crashpad-handler": 0.0, "gpu": 843.75, "utility.NetworkService": 171.88, "utility.StorageService": 0.0, "renderer": 1062.5, "console": 0.0}, "cpuMs": 2781.25, "peakPrivate": 827875328, "throughCloseCpuMs": 4437.5, "frames": [363.0, 245.64, 249.7, 218.36, 186.77, 74.61, 74.71, 67.76, 65.16, 71.01], "load": [66.3, 62.8, 124, 114.4, 27, 26.3, 24.1, 25.9, 25.7, 26], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1616.72},
+    {"host": "candidate", "pair": 0, "machineCpuPercent": 48.4, "beforePrivate": 292777984, "afterClosePrivate": 574681088, "byRoleMs": {"host": 296.88, "node": 312.5, "browser": 234.38, "crashpad-handler": 0.0, "gpu": 843.75, "utility.NetworkService": 187.5, "utility.StorageService": 0.0, "renderer": 1203.12, "console": 0.0}, "cpuMs": 3078.12, "peakPrivate": 846704640, "throughCloseCpuMs": 5062.5, "frames": [343.43, 314.7, 269.87, 209.76, 174.19, 74.58, 73.67, 68.39, 65.98, 66.8], "load": [82.6, 89.6, 145.4, 106.8, 31.1, 26.5, 28.2, 24.7, 26.7, 26], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1661.37},
+    {"host": "candidate", "pair": 1, "machineCpuPercent": 29.9, "beforePrivate": 280084480, "afterClosePrivate": 626266112, "byRoleMs": {"host": 281.25, "node": 187.5, "browser": 187.5, "crashpad-handler": 0.0, "gpu": 1156.25, "utility.NetworkService": 218.75, "utility.StorageService": 0.0, "renderer": 953.12, "console": 0.0}, "cpuMs": 2984.38, "peakPrivate": 898494464, "throughCloseCpuMs": 4671.88, "frames": [342.0, 266.01, 253.83, 278.63, 159.78, 80.5, 74.54, 80.49, 69.7, 67.03], "load": [77.5, 67.5, 128.1, 95, 24.6, 29.2, 28.1, 28.9, 27.3, 25.6], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "329c3645914c830a", "8430bddb347c4f2a", "38da52bb5d690c8a", "3529362ab7de443e", "38da52bb5d690c8a", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1672.51},
+    {"host": "baseline", "pair": 1, "machineCpuPercent": 43.0, "beforePrivate": 284315648, "afterClosePrivate": 570552320, "byRoleMs": {"host": 343.75, "node": 171.88, "browser": 156.25, "crashpad-handler": 0.0, "gpu": 1296.88, "utility.NetworkService": 171.88, "utility.StorageService": 0.0, "renderer": 968.75, "console": 0.0}, "cpuMs": 3109.38, "peakPrivate": 842342400, "throughCloseCpuMs": 5187.5, "frames": [307.54, 286.35, 252.39, 231.14, 183.74, 69.64, 83.44, 73.12, 81.24, 73.88], "load": [76.6, 78.3, 128.8, 130.2, 29.4, 27.7, 28.1, 32, 28, 30.8], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1642.48},
+    {"host": "baseline", "pair": 2, "machineCpuPercent": 50.4, "beforePrivate": 289959936, "afterClosePrivate": 629121024, "byRoleMs": {"host": 234.38, "node": 140.62, "browser": 250.0, "crashpad-handler": 0.0, "gpu": 1203.12, "utility.NetworkService": 218.75, "utility.StorageService": 0.0, "renderer": 1015.62, "console": 0.0}, "cpuMs": 3062.5, "peakPrivate": 900919296, "throughCloseCpuMs": 5000.0, "frames": [339.3, 280.09, 258.56, 225.18, 185.35, 77.87, 74.36, 118.34, 74.03, 71.29], "load": [73.8, 73, 128.1, 108.5, 30.3, 30.7, 28.3, 26.3, 27.9, 30], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1704.37},
+    {"host": "candidate", "pair": 2, "machineCpuPercent": 47.5, "beforePrivate": 277807104, "afterClosePrivate": 566276096, "byRoleMs": {"host": 328.12, "node": 265.62, "browser": 203.12, "crashpad-handler": 0.0, "gpu": 1171.88, "utility.NetworkService": 250.0, "utility.StorageService": 0.0, "renderer": 1203.12, "console": 0.0}, "cpuMs": 3421.88, "peakPrivate": 838328320, "throughCloseCpuMs": 4984.38, "frames": [383.96, 308.03, 246.8, 261.96, 178.12, 68.66, 82.89, 70.97, 84.31, 93.03], "load": [66.8, 79, 116.8, 154.3, 25.6, 27.1, 28.4, 27.8, 26.2, 35.3], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1778.73},
+    {"host": "candidate", "pair": 3, "machineCpuPercent": 30.8, "beforePrivate": 293064704, "afterClosePrivate": 576868352, "byRoleMs": {"host": 312.5, "node": 296.88, "browser": 234.38, "crashpad-handler": 0.0, "gpu": 890.62, "utility.NetworkService": 203.12, "utility.StorageService": 0.0, "renderer": 1015.62, "console": 0.0}, "cpuMs": 2953.12, "peakPrivate": 848502784, "throughCloseCpuMs": 4953.12, "frames": [286.92, 274.0, 250.26, 224.01, 160.0, 61.15, 58.24, 64.84, 65.18, 68.43], "load": [67.6, 67.5, 128.5, 127.5, 22.5, 22.7, 23.3, 23, 22.4, 22.6], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1513.03},
+    {"host": "baseline", "pair": 3, "machineCpuPercent": 39.8, "beforePrivate": 335462400, "afterClosePrivate": 605876224, "byRoleMs": {"host": 375.0, "node": 187.5, "browser": 265.62, "crashpad-handler": 0.0, "gpu": 843.75, "utility.NetworkService": 250.0, "utility.StorageService": 0.0, "renderer": 1375.0, "console": 0.0}, "cpuMs": 3296.88, "peakPrivate": 831082496, "throughCloseCpuMs": 5000.0, "frames": [370.47, 270.21, 255.61, 207.9, 160.27, 64.74, 61.82, 61.17, 65.52, 62.11], "load": [86.8, 63.4, 125.6, 95.3, 25.2, 26.9, 23.2, 24.3, 25.3, 26.9], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["75432e5e1a4f9c6a", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "75432e5e1a4f9c6a", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1579.82},
+    {"host": "baseline", "pair": 4, "machineCpuPercent": 39.8, "beforePrivate": 282480640, "afterClosePrivate": 611303424, "byRoleMs": {"host": 343.75, "node": 250.0, "browser": 218.75, "crashpad-handler": 0.0, "gpu": 921.88, "utility.NetworkService": 234.38, "utility.StorageService": 0.0, "renderer": 1078.12, "console": 0.0}, "cpuMs": 3046.88, "peakPrivate": 883159040, "throughCloseCpuMs": 5125.0, "frames": [356.75, 284.68, 312.66, 248.71, 202.72, 68.99, 58.77, 64.01, 98.29, 85.78], "load": [71.7, 75.1, 104.9, 132.7, 37.8, 29.7, 22, 25.8, 45.7, 34.9], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["3529362ab7de443e", "782388048153c011", "8381c81a78266929", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "3529362ab7de443e", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1781.36},
+    {"host": "candidate", "pair": 4, "machineCpuPercent": 34.1, "beforePrivate": 280670208, "afterClosePrivate": 581410816, "byRoleMs": {"host": 218.75, "node": 265.62, "browser": 171.88, "crashpad-handler": 0.0, "gpu": 937.5, "utility.NetworkService": 203.12, "utility.StorageService": 0.0, "renderer": 1031.25, "console": 0.0}, "cpuMs": 2828.12, "peakPrivate": 853098496, "throughCloseCpuMs": 4953.12, "frames": [314.52, 284.31, 276.33, 222.85, 182.18, 71.94, 83.56, 71.77, 68.73, 73.91], "load": [83.1, 70.9, 139.4, 109.5, 26.6, 30.6, 29.6, 26.2, 24, 24.1], "captures": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "pixelHashPrefixes": ["75432e5e1a4f9c6a", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596", "8430bddb347c4f2a", "782388048153c011", "75432e5e1a4f9c6a", "782388048153c011", "8430bddb347c4f2a", "50d5d06f7f9e2596"], "totalMs": 1650.1}
+  ]
+}

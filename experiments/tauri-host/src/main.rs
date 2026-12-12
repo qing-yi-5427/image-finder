@@ -12,6 +12,7 @@ mod storage_import;
 mod tray;
 use backend::Backend;
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::{fs, path::PathBuf, sync::Arc};
 use tauri::ipc::{InvokeResponseBody, IpcResponse};
 use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
@@ -142,6 +143,166 @@ fn startup_error(message: &str) -> ! {
     std::process::exit(1)
 }
 
+// The UI thread advances on each transition: odd generations are minimized.
+// A timer or a DOM reply from a previous minimize cannot apply to a later one.
+#[derive(Default)]
+struct MainMemory {
+    generation: AtomicU64,
+    low: AtomicBool,
+}
+
+impl MainMemory {
+    fn transition(&self, minimized: bool) -> Option<u64> {
+        let previous = self.generation.load(Relaxed);
+        if (previous % 2 == 1) == minimized {
+            // Retry a failed Normal hint on a subsequent resize or focus.
+            return (!minimized && self.low.load(Relaxed)).then_some(previous);
+        }
+        let next = previous.wrapping_add(1);
+        self.generation.store(next, Relaxed);
+        Some(next)
+    }
+
+    fn current(&self, generation: u64, minimized: bool) -> bool {
+        (generation % 2 == 1) == minimized && self.generation.load(Relaxed) == generation
+    }
+
+    fn accepts_gallery(&self, generation: u64, reply: &str) -> bool {
+        reply == "true" && self.current(generation, true)
+    }
+
+    fn apply(self: &Arc<Self>, window: &WebviewWindow, generation: u64, hwnd: isize) {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+        };
+        use windows::core::Interface;
+
+        let state = self.clone();
+        let _ = window.with_webview(move |view| unsafe {
+            let minimized = iconic(hwnd);
+            if !state.current(generation, minimized) || state.low.load(Relaxed) == minimized {
+                return;
+            }
+            let Ok(core) = view
+                .controller()
+                .CoreWebView2()
+                .and_then(|v| v.cast::<ICoreWebView2_19>())
+            else {
+                return; // Older runtimes do not expose the memory hint.
+            };
+            let target = if minimized {
+                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+            } else {
+                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+            };
+            if core.SetMemoryUsageTargetLevel(target).is_ok() {
+                state.low.store(minimized, Relaxed);
+            }
+        });
+    }
+}
+
+fn iconic(hwnd: isize) -> bool {
+    unsafe { windows_sys::Win32::UI::WindowsAndMessaging::IsIconic(hwnd as _) != 0 }
+}
+
+fn track_main_memory(window: &WebviewWindow) {
+    // Restoring a zoomed original after trimming can require a full redraw.
+    const GALLERY: &str = r#"window === window.top && location.origin === "http://tauri.localhost" &&
+        (location.pathname === "/" || location.pathname === "/index.html") &&
+        !!document.querySelector(".if-virtual-canvas") &&
+        !document.querySelector('.if-viewer, [role="dialog"], .if-modal-overlay')"#;
+
+    let Ok(hwnd) = window.hwnd() else { return };
+    let hwnd = hwnd.0 as isize;
+    let app = window.app_handle().clone();
+    let state = Arc::new(MainMemory::default());
+    window.on_window_event(move |event| {
+        if matches!(event, tauri::WindowEvent::Destroyed) {
+            let _ = state.transition(false);
+            return;
+        }
+        if !matches!(
+            event,
+            tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(true)
+        ) {
+            return;
+        }
+        let minimized = iconic(hwnd);
+        let Some(generation) = state.transition(minimized) else {
+            return;
+        };
+        let Some(main) = app.get_webview_window("main") else {
+            return;
+        };
+        if !minimized {
+            if state.low.load(Relaxed) {
+                state.apply(&main, generation, hwnd);
+            }
+            return;
+        }
+        let state = state.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+            if !state.current(generation, true) {
+                return;
+            }
+            let owner = main.clone();
+            let _ = main.run_on_main_thread(move || {
+                if !state.current(generation, iconic(hwnd)) || authorize_main(&owner).is_err() {
+                    return;
+                }
+                let main = owner.clone();
+                let _ = owner.eval_with_callback(GALLERY, move |reply| {
+                    if state.accepts_gallery(generation, &reply) && authorize_main(&main).is_ok() {
+                        state.apply(&main, generation, hwnd);
+                    }
+                });
+            });
+        });
+    });
+}
+
+#[test]
+fn only_minimize_and_restore_advance_the_memory_generation() {
+    let state = MainMemory::default();
+    assert_eq!(state.transition(false), None);
+    let minimized = state.transition(true).unwrap();
+    assert_eq!(state.transition(true), None);
+    assert!(state.current(minimized, true));
+    assert!(!state.current(minimized, false));
+    let restored = state.transition(false).unwrap();
+    assert!(state.current(restored, false));
+    assert_eq!(state.transition(false), None);
+}
+
+#[test]
+fn late_gallery_reply_cannot_trim_a_second_minimize() {
+    let state = MainMemory::default();
+    let first = state.transition(true).unwrap();
+    let restored = state.transition(false).unwrap();
+    assert!(!state.accepts_gallery(first, "true"));
+    let second = state.transition(true).unwrap();
+    assert!(!state.accepts_gallery(first, "true"));
+    assert!(!state.current(restored, false));
+    assert!(state.accepts_gallery(second, "true"));
+    for reply in ["", "false", "null", r#""true""#] {
+        assert!(!state.accepts_gallery(second, reply));
+    }
+}
+
+#[test]
+fn failed_normal_hint_is_retried_until_restored() {
+    let state = MainMemory::default();
+    state.transition(true).unwrap();
+    state.low.store(true, Relaxed);
+    let restored = state.transition(false).unwrap();
+    assert_eq!(state.transition(false), Some(restored));
+    state.low.store(false, Relaxed);
+    assert_eq!(state.transition(false), None);
+}
+
 fn main() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--read-electron-ui")) {
         std::process::exit(storage_import::read_preferences());
@@ -254,6 +415,7 @@ fn main() {
             }
             tray::install(app)
                 .unwrap_or_else(|_| fail("无法创建托盘图标，请重新启动 Image Finder。"));
+            track_main_memory(&main_window);
             main_window
                 .show()
                 .unwrap_or_else(|_| fail("无法显示主窗口，请重新启动 Image Finder。"));

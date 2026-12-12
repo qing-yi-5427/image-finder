@@ -1,0 +1,172 @@
+{
+  "trial": "Preview17",
+  "version": "0.2.28",
+  "round": "r2",
+  "installed": false,
+  "published": false,
+  "decision": "Rejected after the isolated application experiment. Switching WebView2 to LOW immediately on minimization slowed window restoration. Preview16 remains the baseline.",
+  "scope": "Extracted x64 NSIS program files only. No installation, upgrade, rollback or uninstall was performed for this trial.",
+  "preview16": {
+    "installerName": "Image-Finder-Tauri-Preview16-0.2.28-x64.exe",
+    "installerBytes": 28187559,
+    "installerSha256": "35B60C6427F3C57A5B3AF0BF9AEBAA7275FF9DE15CB667A80B0E735D7A8709FD",
+    "hostBytes": 4419072,
+    "hostSha256": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f",
+    "programFiles": 442,
+    "extractedProgramBytes": 100167891,
+    "programManifestSha256": "a7e6a62278a055f452ad978c63e4cfc0c82414005634631fe5d8bcd74831cf6d"
+  },
+  "preview17": {
+    "installerName": "Image-Finder-Tauri-Preview17-0.2.28-x64.exe",
+    "installerBytes": 28184880,
+    "installerSha256": "FEC128594ADA7D522F694BBD0A2C2405E591EEFE23E4A84794D5C98EB51A8D2F",
+    "hostBytes": 4420608,
+    "hostSha256": "08ff6f1c6912b0281a936bd00585f2e777dd22ffdb8081be512b4ce59b08e649",
+    "programFiles": 442,
+    "extractedProgramBytes": 100169427,
+    "programManifestSha256": "9d2cb78d90ba389cd83ba5aadb78f788f85a4a72b4928139242658ba3cac50ba"
+  },
+  "discardedR1": {
+    "reason": "Cargo reused the empty dependency warmup build script for the same package. The host lacked its Windows .rsrc section and the release test runner failed to load with 0xc0000139 (STATUS_ENTRYPOINT_NOT_FOUND). R1 was excluded before performance testing and installation.",
+    "hostSha256": "813dc3823f8c2d889aac7715e2db5042dee7178ddad1d1efaf15ac6c960573b2",
+    "installerSha256": "1DA733CF6ABF6C508CC78702BA3EC12B94EAA0138A1998D19E966A199E8DBD50",
+    "testLogSha256": "e4a5280795be78a3b6d41eda7983c3c4f8d19333be364bc750b93be0eca708d8",
+    "recovery": "Ran cargo clean -p image-finder-tauri-probe --release --locked --offline for both manifests and verified that no host fingerprints or binaries remained. R2 rebuilt the Tauri build script, host and release tests using the cached dependencies."
+  },
+  "sourceCommitBeforeChanges": "993c355da635dccbe5544c6e82de27edfc9a7ba7",
+  "changedSourcesSha256": {
+    "experiments/tauri-host/src/main.rs": "16f205bd8ecdf4639b631ef3feb9777419c4e7d485c2fa07ee5ec332673ca09e"
+  },
+  "changedSourceGitBlobs": {
+    "experiments/tauri-host/src/main.rs": "94a1f96304132d723a532e1f21abf48181ea7a2e"
+  },
+  "distributionComparison": {
+    "samePathSet": true,
+    "programFilesPerRelease": 442,
+    "byteIdenticalProgramFiles": 441,
+    "byteIdenticalBackendFiles": 440,
+    "unchangedFileManifestSha256": "5ca15428c747054ba5cad53217d0ab1a3820f3007183a09c088ee2ca0fc763fe",
+    "rawHostSha256": "15dbf21483b0c40b5199a3da2a31aab0e3b8907366c0c87e006b05d2ff9fca0b",
+    "changed": [
+      {
+        "path": "image-finder-tauri-probe.exe",
+        "preview16Sha256": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f",
+        "preview17Sha256": "08ff6f1c6912b0281a936bd00585f2e777dd22ffdb8081be512b4ce59b08e649"
+      }
+    ],
+    "rawToInstallerStamp": "Exactly one BUNDLE_TYPE_VAR_UNK to BUNDLE_TYPE_VAR_NSS replacement. All 441 non-host files match the trial.",
+    "manifestHashMethod": "SHA-256 of compact sorted UTF-8 JSON keyed by slash-separated relative paths. Each value contains bytes and lowercase sha256. Excludes NSIS plugin files in $PLUGINSDIR.",
+    "installerByteDelta": -2679,
+    "extractedProgramByteDelta": 1536
+  },
+  "build": {
+    "target": "x86_64-pc-windows-msvc",
+    "rustc": "1.99.0 (b940084d7)",
+    "cargo": "1.99.0 (5f94df478)",
+    "tauri": "2.12.5",
+    "tauriBuild": "2.7.4",
+    "tauriCli": "2.13.0",
+    "visualCpp": "14.44.35207",
+    "windowsSdk": "10.0.26100.0",
+    "cargoLockSha256": "7d4ea592fd6c03f5b83c4b67ab10b5690dca549254477ce92efa4cb81c5be32a",
+    "npmLockSha256": "82dd2a9d0b2d54685465879bf9b78ef0b4edfbc091c2715279decfb113952ab2",
+    "commands": [
+      "npm ci --offline --ignore-scripts --no-audit --no-fund --no-update-notifier --logs-max=0",
+      "npm run build",
+      "python prepare-ui.py",
+      "cargo build --release --locked --offline --jobs 2",
+      "python prepare-bundle.py <independently extracted Preview16 backend>",
+      "tauri bundle --bundles nsis --config artifacts/bundle.json --no-sign --ci"
+    ],
+    "validationRound": "r2",
+    "inputVerification": "A fresh offline build rebuilt TypeScript, Vite and the Rust host. Only src/main.rs changed. The reviewed change added no diagnostic options. The unchanged bridge occurred once in both hosts. All four Brotli UI blocks matched Preview16 byte for byte and decompressed to the same prepared UI assets. All 441 non-host files matched Preview16 by path, size and SHA-256, including all 118 rebuilt backend files and maps.",
+    "dependencyWarmup": "cargo build --lib --release --offline --locked --jobs 2 with a placeholder library and empty build script using the same Cargo.toml and Cargo.lock in a separate directory.",
+    "priority": "Idle",
+    "cargoJobs": 2,
+    "sourceSelection": "P16 commit archive with only the frozen main.rs overlaid. The uncommitted diagnostic scripts were excluded."
+  },
+  "embeddedAssets": [
+    {
+      "path": "assets/image-finder-titlebar-CzqZr6mZ.png",
+      "preparedSha256": "40158589b867d17c6eff32bb593e9c7cd330adcee0fb1fbc360cc9e8d077dc6b",
+      "storedBytes": 38969,
+      "storedSha256": "4f5606759b52fa28baba1c03c0e6177e4312761736e4048352d2998cb3033959"
+    },
+    {
+      "path": "assets/index-DB_GFU92.css",
+      "preparedSha256": "9b26a06c4389236743cd6b417a4682ea6baa158665b3e00583b5707c33def0e8",
+      "storedBytes": 20567,
+      "storedSha256": "17902b6e380dc24b10f1c0f0a824a6dc4cbac43f5bfb83075c0e25d2152f9081"
+    },
+    {
+      "path": "assets/index-EmfXLAiD.js",
+      "preparedSha256": "db67d671090e65a1acb59e9b45cda3939ebf67511d8d4ce389957724386becfd",
+      "storedBytes": 122703,
+      "storedSha256": "38eff7d60548d3bf87a021d1960755567c70f8a40d70a4f52bb9cf620aee52a4"
+    },
+    {
+      "path": "index.html",
+      "preparedSha256": "7cd8a73ef5337bbc728cdf21eb91cbe77c9a5fdd68c32f35c35ab60c8c169b5a",
+      "storedBytes": 313,
+      "storedSha256": "704b2f5d96ef3eca8488984aad0a99552589885c88a74abb3c48d388ccfb6d7c"
+    }
+  ],
+  "reusedBackendSuite": {
+    "report": "preview15-backend-tests.json",
+    "reportSha256": "b3044c1e9f737eb79cf4c1611ba065ae9e703f2ab76c65b8b61cd14d4b6e4f34",
+    "passed": 295,
+    "failed": 0,
+    "rerun": false,
+    "verification": "The same Node binary and all five input trees match the Preview15 test record by SHA-256, covering src, tests, dist/src, dist/tests and runtime node_modules. All 440 packaged backend files are byte-identical to Preview16. The inherited Node tests do not cover the WebView2 memory policy."
+  },
+  "windowsResources": {
+    "virtualBytes": 197728,
+    "rawBytes": 198144,
+    "rawSha256": "4d35c5ef25f4435924a922eef085eedd99d6bcc4312315dcae1c40dcd1c2af05",
+    "normalizedSha256": "410741635937e4fe2c993a8c467b03f4627eb3f88282c394ef6aa44714eb648a",
+    "matchesRawSection": true,
+    "previousRawSha256": "4d35c5ef25f4435924a922eef085eedd99d6bcc4312315dcae1c40dcd1c2af05",
+    "normalization": "Subtract the .rsrc section RVA from resource data entry RVAs. Each keyed resource payload was also compared directly without normalization.",
+    "resources": {
+      "RT_ICON": {
+        "count": 7,
+        "manifestSha256": "4ca20e6eca4250075afcac5611cbc9f92f7e8784a4ab45ecd4497998cc1e147d"
+      },
+      "RT_GROUP_ICON": {
+        "count": 1,
+        "manifestSha256": "8a610713882e2a3a60a1300ff696a6dcd82c4994fca572e3d9c0bd00b6469053"
+      },
+      "RT_VERSION": {
+        "count": 1,
+        "manifestSha256": "0e7a2cb978f49ba2a6b09e343f0447cd3f2a5ebee8063570cb4a0d458bbc8823"
+      },
+      "RT_MANIFEST": {
+        "count": 1,
+        "manifestSha256": "11a267374894035096c0fec592324dd30e38c0bbd89f8387d02ca256260068c1"
+      }
+    },
+    "matchesPreview16": true
+  },
+  "rustRelease": {
+    "command": "cargo test --release --locked --offline --jobs 2 -- --test-threads=1",
+    "passed": [
+      "backend::confirmed_storage_moves_get_the_electron_timeout",
+      "image_stream::page_allows_only_the_announced_origin_without_embedding_the_token",
+      "native_files::clipboard::tests::clipboard_payloads_decode_without_writing_the_users_clipboard",
+      "native_files::clipboard::tests::packed_channels_expand_without_overwriting_unread_pixels",
+      "native_files::tests::native_drag_exposes_originals_from_two_directories"
+    ],
+    "failed": 0,
+    "ignoredByDefault": [
+      "native_files::clipboard::tests::received_image",
+      "native_files::tests::default_shell_handler",
+      "tray::tests::explorer_registers_product_icon"
+    ],
+    "testLogSha256": "f86433da5c1ff5b6745ab063f6862a6e504f2ae000d4f90676e0ab34beb46096",
+    "totals": {
+      "passed": 5,
+      "failed": 0,
+      "ignoredByDefault": 3
+    }
+  }
+}

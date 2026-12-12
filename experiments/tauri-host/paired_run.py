@@ -78,7 +78,7 @@ def clone_seed(seed, run, expected_files=4):
 
 def sample(mode, executable, seed, run, measure_interactions=False, scenario=None, resume_test_profile=False,
            managed_ai=False, start_paused=True, foreground_timing=False, expected_files=4,
-           test_disk_cache_mib=None):
+           test_disk_cache_mib=None, test_without_graphite=False):
     if not resume_test_profile:
         run.mkdir()
         clone_seed(seed, run, expected_files)
@@ -112,6 +112,10 @@ def sample(mode, executable, seed, run, measure_interactions=False, scenario=Non
         if mode != "tauri" or not isinstance(test_disk_cache_mib, int) or test_disk_cache_mib <= 0:
             raise ValueError("Expected a positive private WebView2 cache size in MiB")
         common_flags.append(f"--disk-cache-size={test_disk_cache_mib * 1024 * 1024}")
+    if test_without_graphite:
+        if mode != "tauri":
+            raise ValueError("This diagnostic only applies to the private WebView2 process")
+        common_flags.append("--disable-skia-graphite")
     env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = " ".join(common_flags)
     env["WEBVIEW2_USER_DATA_FOLDER"] = str(run / "webview")
     args = [str(executable)]

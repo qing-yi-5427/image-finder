@@ -1,0 +1,120 @@
+{
+  "method": "viewer_gpu_resources.py, separate P16 diagnostics, 12 files forward and back on fresh profiles, two runs in opposite orders for each viewport. Sample the GPU process after the gallery is restored and another 500 ms have elapsed. gpuPrivate is the process private size immediately before starting the diagnostic. Use the earliest detailed Chromium memory-infra sample, retaining only the named byte counters. They may overlap. Do not sum them or infer physical GPU memory. Null means counter not exposed.",
+  "hosts": {
+    "tauri": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f",
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459",
+    "classic": "f71595f20a04feda7da402f8be16ad8f3b4cd9e9e2298a31f9a2a256a3f9ab9f"
+  },
+  "graphics": {
+    "tauri": {
+      "browser": "Edg/158.0.4370.61",
+      "backend": "GraphiteDawnD3D11",
+      "display": "ANGLE_D3D11",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5090 D (0x00002B87) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1742)",
+      "sandboxed": true,
+      "graphite": "enabled_on",
+      "compositor": "enabled",
+      "raster": "enabled"
+    },
+    "classic": {
+      "browser": "Edg/158.0.4370.61",
+      "backend": "GaneshGL",
+      "display": "ANGLE_D3D11",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5090 D (0x00002B87) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1742)",
+      "sandboxed": true,
+      "graphite": "disabled_off",
+      "compositor": "enabled",
+      "raster": "enabled"
+    },
+    "electron": {
+      "browser": "Chrome/146.0.7680.216",
+      "backend": "GaneshGL",
+      "display": "ANGLE_D3D11",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5090 D (0x00002B87) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1742)",
+      "sandboxed": true,
+      "graphite": "disabled_off",
+      "compositor": "enabled",
+      "raster": "enabled"
+    }
+  },
+  "summary": {
+    "resources": {
+      "tauri": {
+        "skia/gpu_resources": 553945183.5,
+        "gpu/dawn": 596403819.5,
+        "gpu/transfer_cache": 261461672.0,
+        "gpu/transfer_memory": 53870592.0,
+        "gpu/shared_images": 46152192.0,
+        "shared_memory": 54157312.0,
+        "malloc": 35504994.0,
+        "gpuPrivate": 728098816.0
+      },
+      "classic": {
+        "skia/gpu_resources": 349358539.0,
+        "gpu/dawn": null,
+        "gpu/transfer_cache": 258665469.0,
+        "gpu/transfer_memory": 50724864.0,
+        "gpu/shared_images": 42416640.0,
+        "shared_memory": 50991104.0,
+        "malloc": 31181060.0,
+        "gpuPrivate": 551876608.0
+      },
+      "electron": {
+        "skia/gpu_resources": 284476021.0,
+        "gpu/dawn": null,
+        "gpu/transfer_cache": 263807825.0,
+        "gpu/transfer_memory": 26607616.0,
+        "gpu/shared_images": 20850688.0,
+        "shared_memory": 26750976.0,
+        "malloc": 44415652.5,
+        "gpuPrivate": 443506688.0
+      }
+    },
+    "nativeresources": {
+      "tauri": {
+        "skia/gpu_resources": 606314571.0,
+        "gpu/dawn": 682868703.0,
+        "gpu/transfer_cache": 258350933.0,
+        "gpu/transfer_memory": 95813632.0,
+        "gpu/shared_images": 81361408.0,
+        "shared_memory": 96098304.0,
+        "malloc": 37939920.0,
+        "gpuPrivate": 1067407360.0
+      },
+      "classic": {
+        "skia/gpu_resources": 391255672.0,
+        "gpu/dawn": null,
+        "gpu/transfer_cache": 258350933.0,
+        "gpu/transfer_memory": 70647808.0,
+        "gpu/shared_images": 81361408.0,
+        "shared_memory": 70907904.0,
+        "malloc": 27973443.0,
+        "gpuPrivate": 1017899008.0
+      },
+      "electron": {
+        "skia/gpu_resources": 321801419.0,
+        "gpu/dawn": null,
+        "gpu/transfer_cache": 253459879.0,
+        "gpu/transfer_memory": 41287680.0,
+        "gpu/shared_images": 29894656.0,
+        "shared_memory": 41431040.0,
+        "malloc": 43872124.0,
+        "gpuPrivate": 518899712.0
+      }
+    }
+  },
+  "runs": [
+    {"dpr": 1, "gpuPrivate": 735297536, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 560850214, "gpu/dawn": 603308814, "gpu/transfer_cache": 258665470, "gpu/transfer_memory": 60162048, "gpu/shared_images": 46152192, "shared_memory": 60448768, "malloc": 34774338}, "viewport": [1184, 761, 1.0000000298023224, 1], "captures": 23, "pair": 0, "host": "tauri", "batch": "resources"},
+    {"dpr": 1, "gpuPrivate": 544493568, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 343655541, "gpu/dawn": null, "gpu/transfer_cache": 253073063, "gpu/transfer_memory": 41287680, "gpu/shared_images": 42416640, "shared_memory": 41558016, "malloc": 31176498}, "viewport": [1184, 761, 1.0000000298023224, 1], "captures": 23, "pair": 0, "host": "classic", "batch": "resources"},
+    {"dpr": 1, "gpuPrivate": 442445824, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 282270837, "gpu/dawn": null, "gpu/transfer_cache": 267065681, "gpu/transfer_memory": 26607616, "gpu/shared_images": 20850688, "shared_memory": 26750976, "malloc": 43316192}, "viewport": [1184, 761, 1, 1], "captures": 23, "pair": 0, "host": "electron", "batch": "resources"},
+    {"dpr": 1, "gpuPrivate": 444567552, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 286681205, "gpu/dawn": null, "gpu/transfer_cache": 260549969, "gpu/transfer_memory": 26607616, "gpu/shared_images": 20850688, "shared_memory": 26750976, "malloc": 45515113}, "viewport": [1184, 761, 1, 1], "captures": 23, "pair": 1, "host": "electron", "batch": "resources"},
+    {"dpr": 1, "gpuPrivate": 559259648, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 355061537, "gpu/dawn": null, "gpu/transfer_cache": 264257875, "gpu/transfer_memory": 60162048, "gpu/shared_images": 42416640, "shared_memory": 60424192, "malloc": 31185622}, "viewport": [1184, 761, 1.0000000298023224, 1], "captures": 23, "pair": 1, "host": "classic", "batch": "resources"},
+    {"dpr": 1, "gpuPrivate": 720900096, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 547040153, "gpu/dawn": 589498825, "gpu/transfer_cache": 264257874, "gpu/transfer_memory": 47579136, "gpu/shared_images": 46152192, "shared_memory": 47865856, "malloc": 36235650}, "viewport": [1184, 761, 1.0000000298023224, 1], "captures": 23, "pair": 1, "host": "tauri", "batch": "resources"},
+    {"dpr": 1.5, "gpuPrivate": 1041674240, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 607525519, "gpu/dawn": 684079651, "gpu/transfer_cache": 258350933, "gpu/transfer_memory": 95813632, "gpu/shared_images": 81361408, "shared_memory": 96096256, "malloc": 37114611}, "viewport": [1600, 1000, 1.5, 1], "captures": 23, "pair": 0, "host": "tauri", "batch": "nativeresources"},
+    {"dpr": 1.5, "gpuPrivate": 1030873088, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 512760439, "gpu/dawn": null, "gpu/transfer_cache": 258350933, "gpu/transfer_memory": 89522176, "gpu/shared_images": 81361408, "shared_memory": 89784320, "malloc": 28378643}, "viewport": [1600, 1000, 1.5, 1], "captures": 23, "pair": 0, "host": "classic", "batch": "nativeresources"},
+    {"dpr": 1, "gpuPrivate": 516476928, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 330478027, "gpu/dawn": null, "gpu/transfer_cache": 253747879, "gpu/transfer_memory": 41287680, "gpu/shared_images": 29894656, "shared_memory": 41431040, "malloc": 43813346}, "viewport": [1600, 1000, 1, 1], "captures": 23, "pair": 0, "host": "electron", "batch": "nativeresources"},
+    {"dpr": 1, "gpuPrivate": 521322496, "firstType": "periodic_interval", "samples": 2, "resources": {"skia/gpu_resources": 313124811, "gpu/dawn": null, "gpu/transfer_cache": 253171879, "gpu/transfer_memory": 41287680, "gpu/shared_images": 29894656, "shared_memory": 41431040, "malloc": 43930902}, "viewport": [1600, 1000, 1, 1], "captures": 23, "pair": 1, "host": "electron", "batch": "nativeresources"},
+    {"dpr": 1.5, "gpuPrivate": 1004924928, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 269750905, "gpu/dawn": null, "gpu/transfer_cache": 258350933, "gpu/transfer_memory": 51773440, "gpu/shared_images": 81361408, "shared_memory": 52031488, "malloc": 27568243}, "viewport": [1600, 1000, 1.5, 1], "captures": 23, "pair": 1, "host": "classic", "batch": "nativeresources"},
+    {"dpr": 1.5, "gpuPrivate": 1093140480, "firstType": "periodic_interval", "samples": 1, "resources": {"skia/gpu_resources": 605103623, "gpu/dawn": 681657755, "gpu/transfer_cache": 258350933, "gpu/transfer_memory": 95813632, "gpu/shared_images": 81361408, "shared_memory": 96100352, "malloc": 38765229}, "viewport": [1600, 1000, 1.5, 1], "captures": 23, "pair": 1, "host": "tauri", "batch": "nativeresources"}
+  ]
+}

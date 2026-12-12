@@ -1,0 +1,132 @@
+{
+  "sha256": "85497d08b9d4ef66acb4ee4dccbed7c33c1380e935d6a0db3e5ba5e474ff6113",
+  "methods": "viewer_minimize_race.py checks DOM queries on an instrumented private page after successive OS minimize/restore pairs. Timer observations start just before the OS message. Queries detect eligibility and do not measure memory. desktop_check.py checks titlebar controls and settings in its own profile. rapid_reopen_check.py adds an HTTP response log to a private media service to verify 4 distinct thumbnails on each relaunch.",
+  "race": {
+    "checks": [
+      {
+        "case": "short",
+        "minimizedSeconds": 1.65,
+        "queries": [],
+        "exclusions": []
+      },
+      {
+        "case": "newShort",
+        "minimizedSeconds": 1.95,
+        "queries": [],
+        "exclusions": []
+      },
+      {
+        "case": "gallery",
+        "minimizedSeconds": 4.2,
+        "queries": [
+          {
+            "elapsed": 3014,
+            "gallery": true,
+            "viewer": false,
+            "modal": false,
+            "dialog": false
+          }
+        ],
+        "exclusions": [
+          false
+        ]
+      },
+      {
+        "case": "viewer",
+        "minimizedSeconds": 4.2,
+        "queries": [
+          {
+            "elapsed": 3020,
+            "gallery": true,
+            "viewer": true,
+            "modal": false,
+            "dialog": true
+          }
+        ],
+        "exclusions": [
+          true
+        ]
+      },
+      {
+        "case": "help",
+        "minimizedSeconds": 4.2,
+        "queries": [
+          {
+            "elapsed": 3022,
+            "gallery": true,
+            "viewer": false,
+            "modal": true,
+            "dialog": true
+          }
+        ],
+        "exclusions": [
+          true
+        ]
+      }
+    ],
+    "restored": true,
+    "sha256": "85497d08b9d4ef66acb4ee4dccbed7c33c1380e935d6a0db3e5ba5e474ff6113"
+  },
+  "desktop": [
+    {
+      "nativeWindowStates": [
+        "maximized",
+        "restored",
+        "minimized"
+      ],
+      "progressEvent": true,
+      "preferenceSaved": true,
+      "nativePowerAcquiredAndReleased": true,
+      "closed_ms": 3423.047
+    },
+    {
+      "preferenceRestored": true,
+      "writeFailureAndRecovery": true,
+      "closed_via_ui": true,
+      "closed_ms": 545.083
+    }
+  ],
+  "rapid": {
+    "hostSha256": "85497d08b9d4ef66acb4ee4dccbed7c33c1380e935d6a0db3e5ba5e474ff6113",
+    "observedServerSha256": "2035937eabf062356a3a8c480e2f0b32bf9fa4b0f5c35ce9eec212b277bd1290",
+    "runs": [
+      {
+        "launch": 0,
+        "beforeLaunchLiveBrowsers": 0,
+        "afterPreviousExitMs": null,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 1,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.1,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 2,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.017,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 3,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.02,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 4,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.019,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 5,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.137,
+        "distinctThumbnails": 4
+      }
+    ],
+    "catalogIntact": true
+  }
+}

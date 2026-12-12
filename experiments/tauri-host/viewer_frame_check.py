@@ -19,7 +19,7 @@ from large_gallery import scenario
 from paired_run import sample
 
 
-def capture(js, cdp, file, started, *, phases=False, skip_capture=False):
+def capture(js, cdp, file, started, *, phases=False, skip_capture=False, pixel_ratio=1):
     # Give the compositor an opportunity to present, then require nonblank pixels.
     loaded = time.perf_counter()
     locate = """(async id => {
@@ -44,7 +44,7 @@ def capture(js, cdp, file, started, *, phases=False, skip_capture=False):
         image = cdp("Page.captureScreenshot", {"format":"png", "fromSurface":True, "clip":clip})
         elapsed = (time.perf_counter()-started)*1000
         with Image.open(io.BytesIO(base64.b64decode(image["data"]))) as screen:
-            assert screen.size == (128, 128)
+            assert screen.size == (round(128*pixel_ratio),)*2, (screen.size,pixel_ratio)
             stats = ImageStat.Stat(screen.convert("L"))
             if 100 < stats.mean[0] < 155 and stats.stddev[0] > 2:
                 stages = {}

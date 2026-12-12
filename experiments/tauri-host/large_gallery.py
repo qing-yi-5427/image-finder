@@ -55,11 +55,12 @@ def memory(root, roles, cpu):
 
 
 def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False, session=page_session,
-             observe_frame=None, track_memory=False, prepare_viewer=None):
+             observe_frame=None, track_memory=False, prepare_viewer=None, viewport=(1184,761)):
     process = psutil.Process(pid)
     with session(port, mode) as (js, cdp):
-        cdp("Emulation.setDeviceMetricsOverride",
-            {"width": 1184, "height": 761, "deviceScaleFactor": 1, "mobile": False})
+        if viewport:
+            cdp("Emulation.setDeviceMetricsOverride",
+                {"width": viewport[0], "height": viewport[1], "deviceScaleFactor": 1, "mobile": False})
         file_count = 12 if long_walk else 4
         wait_for(lambda: js("""(() => { const grid=document.querySelector('.if-virtual-canvas');
             const imgs=grid?.querySelectorAll('.if-art img');

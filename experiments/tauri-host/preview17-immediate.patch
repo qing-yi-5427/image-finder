@@ -1,0 +1,67 @@
+diff --git a/experiments/tauri-host/src/main.rs b/experiments/tauri-host/src/main.rs
+index 97b5575..94a1f96 100644
+--- a/experiments/tauri-host/src/main.rs
++++ b/experiments/tauri-host/src/main.rs
+@@ -143,4 +143,56 @@ fn startup_error(message: &str) -> ! {
+ }
+
++fn track_main_memory(window: &WebviewWindow) {
++    use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
++    use webview2_com::Microsoft::Web::WebView2::Win32::{
++        ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
++        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
++    };
++    use windows::core::Interface;
++    use windows_sys::Win32::UI::WindowsAndMessaging::IsIconic;
++
++    let Ok(hwnd) = window.hwnd() else { return };
++    let hwnd = hwnd.0 as isize;
++    let app = window.app_handle().clone();
++    let low = Arc::new(AtomicBool::new(false));
++    window.on_window_event(move |event| {
++        // WM_SIZE also fires during ordinary resizing. Check the real top-level
++        // window before touching COM; a dialog taking focus is not minimization.
++        if !matches!(
++            event,
++            tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(true)
++        ) || low.load(Relaxed) == unsafe { IsIconic(hwnd as _) != 0 }
++        {
++            return;
++        }
++        let Some(main) = app.get_webview_window("main") else {
++            return;
++        };
++        let low = Arc::clone(&low);
++        let _ = main.with_webview(move |view| unsafe {
++            // Read the current state on the UI thread, even on fast restores.
++            let minimized = IsIconic(hwnd as _) != 0;
++            if low.load(Relaxed) == minimized {
++                return;
++            }
++            let Ok(core) = view
++                .controller()
++                .CoreWebView2()
++                .and_then(|v| v.cast::<ICoreWebView2_19>())
++            else {
++                return; // Older runtimes do not expose the memory hint.
++            };
++            let target = if minimized {
++                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
++            } else {
++                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
++            };
++            if core.SetMemoryUsageTargetLevel(target).is_ok() {
++                low.store(minimized, Relaxed);
++            }
++        });
++    });
++}
++
+ fn main() {
+     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--read-electron-ui")) {
+@@ -255,4 +307,5 @@ fn main() {
+             tray::install(app)
+                 .unwrap_or_else(|_| fail("无法创建托盘图标，请重新启动 Image Finder。"));
++            track_main_memory(&main_window);
+             main_window
+                 .show()
