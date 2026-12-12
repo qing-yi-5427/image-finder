@@ -1,0 +1,128 @@
+{
+  "method": "small_lifecycle.py --native-viewport --trace. Six pairs per profile. Pair 0 is warmup. Each launch verifies four screenshot colors and 12 viewer interactions with original dimensions. Four decoded and two frame callbacks are browser observations, not physical display times. Exit times are from WM_CLOSE. Lower counts compare the candidate with the baseline in each pair.",
+  "hosts": {
+    "baseline": "5aa97ef1f60ad9919fed5df0af9fe6cc50ed14695fb28fecc2bd60ceba0d8c9e",
+    "candidate": "6ea609e87f4b50cd7830e0bc5bd7581e983414bb58066b61f16f50360b0d3e5b"
+  },
+  "installer": "0c44a686dcbd5bb3a818bdf7d8b8507cab510451557d52609eb997de0da2a8dc",
+  "summary": {
+    "new": {
+      "four_decoded_ms": {
+        "base": 676.3,
+        "candidate": 637.7,
+        "pairedDelta": -40.3,
+        "lower": 5
+      },
+      "four_after_frames_ms": {
+        "base": 836.8,
+        "candidate": 802.2,
+        "pairedDelta": -83.85,
+        "lower": 4
+      },
+      "screenshot_received_ms": {
+        "base": 1034.2875,
+        "candidate": 995.742,
+        "pairedDelta": -50.1875,
+        "lower": 4
+      },
+      "app_exit_ms": {
+        "base": 43.911,
+        "candidate": 43.0,
+        "pairedDelta": -1.624,
+        "lower": 4
+      },
+      "tree_exit_ms": {
+        "base": 221.592,
+        "candidate": 250.6555,
+        "pairedDelta": 27.1185,
+        "lower": 2
+      },
+      "firstOpenMs": {
+        "base": 42.2,
+        "candidate": 42.3,
+        "pairedDelta": 3.75,
+        "lower": 2
+      },
+      "machineCpuPercent": {
+        "base": 89.25,
+        "candidate": 89.9,
+        "pairedDelta": -5.15,
+        "lower": 4
+      }
+    },
+    "reopened": {
+      "four_decoded_ms": {
+        "base": 614.3,
+        "candidate": 691.95,
+        "pairedDelta": 1.1,
+        "lower": 3
+      },
+      "four_after_frames_ms": {
+        "base": 766.1,
+        "candidate": 855.45,
+        "pairedDelta": 83.15,
+        "lower": 2
+      },
+      "screenshot_received_ms": {
+        "base": 945.7655,
+        "candidate": 989.785,
+        "pairedDelta": -2.4165,
+        "lower": 3
+      },
+      "app_exit_ms": {
+        "base": 42.63,
+        "candidate": 47.347,
+        "pairedDelta": -2.215,
+        "lower": 4
+      },
+      "tree_exit_ms": {
+        "base": 220.8705,
+        "candidate": 232.3225,
+        "pairedDelta": -5.9505,
+        "lower": 4
+      },
+      "firstOpenMs": {
+        "base": 40.35,
+        "candidate": 41.1,
+        "pairedDelta": -1.65,
+        "lower": 4
+      },
+      "machineCpuPercent": {
+        "base": 90.0,
+        "candidate": 86.85,
+        "pairedDelta": -4.1,
+        "lower": 5
+      }
+    }
+  },
+  "runs": [
+    {"pair": 0, "host": "baseline", "profile": "new", "four_decoded_ms": 549.0, "four_after_frames_ms": 716.2, "screenshot_received_ms": 802.824, "app_exit_ms": 41.771, "tree_exit_ms": 193.763, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 38, "machineCpuPercent": 65.2},
+    {"pair": 0, "host": "baseline", "profile": "reopened", "four_decoded_ms": 496.0, "four_after_frames_ms": 625.9, "screenshot_received_ms": 844.112, "app_exit_ms": 38.327, "tree_exit_ms": 197.518, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 35.9, "machineCpuPercent": 55.7},
+    {"pair": 0, "host": "candidate", "profile": "new", "four_decoded_ms": 512.4, "four_after_frames_ms": 639.9, "screenshot_received_ms": 808.246, "app_exit_ms": 33.312, "tree_exit_ms": 198.049, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 31, "machineCpuPercent": 54.2},
+    {"pair": 0, "host": "candidate", "profile": "reopened", "four_decoded_ms": 506.5, "four_after_frames_ms": 514.9, "screenshot_received_ms": 838.544, "app_exit_ms": 36.176, "tree_exit_ms": 210.527, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 40.7, "machineCpuPercent": 67.5},
+    {"pair": 1, "host": "baseline", "profile": "new", "four_decoded_ms": 559.1, "four_after_frames_ms": 568.2, "screenshot_received_ms": 844.167, "app_exit_ms": 42.317, "tree_exit_ms": 208.952, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 31.3, "machineCpuPercent": 61.8},
+    {"pair": 1, "host": "baseline", "profile": "reopened", "four_decoded_ms": 565.9, "four_after_frames_ms": 814.7, "screenshot_received_ms": 907.869, "app_exit_ms": 35.456, "tree_exit_ms": 210.872, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 31, "machineCpuPercent": 74.8},
+    {"pair": 1, "host": "candidate", "profile": "new", "four_decoded_ms": 556.0, "four_after_frames_ms": 777.0, "screenshot_received_ms": 857.324, "app_exit_ms": 40.092, "tree_exit_ms": 195.776, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 35.2, "machineCpuPercent": 55.4},
+    {"pair": 1, "host": "candidate", "profile": "reopened", "four_decoded_ms": 559.0, "four_after_frames_ms": 678.5, "screenshot_received_ms": 891.624, "app_exit_ms": 33.757, "tree_exit_ms": 184.106, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 40.7, "machineCpuPercent": 65.6},
+    {"pair": 2, "host": "candidate", "profile": "new", "four_decoded_ms": 567.9, "four_after_frames_ms": 577.5, "screenshot_received_ms": 846.133, "app_exit_ms": 43.221, "tree_exit_ms": 261.446, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 38.1, "machineCpuPercent": 74.2},
+    {"pair": 2, "host": "candidate", "profile": "reopened", "four_decoded_ms": 752.5, "four_after_frames_ms": 957.2, "screenshot_received_ms": 1092.696, "app_exit_ms": 35.181, "tree_exit_ms": 202.309, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 43.7, "machineCpuPercent": 84.3},
+    {"pair": 2, "host": "baseline", "profile": "new", "four_decoded_ms": 620.4, "four_after_frames_ms": 756.0, "screenshot_received_ms": 922.829, "app_exit_ms": 33.932, "tree_exit_ms": 198.164, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 39.7, "machineCpuPercent": 82.7},
+    {"pair": 2, "host": "baseline", "profile": "reopened", "four_decoded_ms": 540.9, "four_after_frames_ms": 548.8, "screenshot_received_ms": 829.752, "app_exit_ms": 37.912, "tree_exit_ms": 213.444, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 35.6, "machineCpuPercent": 78.6},
+    {"pair": 3, "host": "baseline", "profile": "new", "four_decoded_ms": 706.5, "four_after_frames_ms": 917.6, "screenshot_received_ms": 1039.915, "app_exit_ms": 44.677, "tree_exit_ms": 218.964, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 35.9, "machineCpuPercent": 91.3},
+    {"pair": 3, "host": "baseline", "profile": "reopened", "four_decoded_ms": 602.0, "four_after_frames_ms": 750.9, "screenshot_received_ms": 952.673, "app_exit_ms": 40.887, "tree_exit_ms": 204.418, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 49.2, "machineCpuPercent": 86.7},
+    {"pair": 3, "host": "candidate", "profile": "new", "four_decoded_ms": 629.2, "four_after_frames_ms": 640.0, "screenshot_received_ms": 1016.236, "app_exit_ms": 76.32, "tree_exit_ms": 245.435, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 43, "machineCpuPercent": 93.9},
+    {"pair": 3, "host": "candidate", "profile": "reopened", "four_decoded_ms": 760.1, "four_after_frames_ms": 851.3, "screenshot_received_ms": 1024.304, "app_exit_ms": 50.409, "tree_exit_ms": 249.836, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 41.5, "machineCpuPercent": 86.3},
+    {"pair": 4, "host": "candidate", "profile": "new", "four_decoded_ms": 758.2, "four_after_frames_ms": 861.8, "screenshot_received_ms": 1085.366, "app_exit_ms": 49.454, "tree_exit_ms": 255.876, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 74.4, "machineCpuPercent": 96.8},
+    {"pair": 4, "host": "candidate", "profile": "reopened", "four_decoded_ms": 748.2, "four_after_frames_ms": 864.0, "screenshot_received_ms": 1103.131, "app_exit_ms": 46.59, "tree_exit_ms": 229.488, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 41.5, "machineCpuPercent": 90.9},
+    {"pair": 4, "host": "baseline", "profile": "new", "four_decoded_ms": 678.3, "four_after_frames_ms": 927.4, "screenshot_received_ms": 1028.66, "app_exit_ms": 50.887, "tree_exit_ms": 228.11, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 47.8, "machineCpuPercent": 87.2},
+    {"pair": 4, "host": "baseline", "profile": "reopened", "four_decoded_ms": 808.0, "four_after_frames_ms": 895.0, "screenshot_received_ms": 1098.503, "app_exit_ms": 55.821, "tree_exit_ms": 259.657, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 50.3, "machineCpuPercent": 97.0},
+    {"pair": 5, "host": "baseline", "profile": "new", "four_decoded_ms": 674.3, "four_after_frames_ms": 684.4, "screenshot_received_ms": 1074.493, "app_exit_ms": 43.145, "tree_exit_ms": 224.22, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 44.7, "machineCpuPercent": 95.5},
+    {"pair": 5, "host": "baseline", "profile": "reopened", "four_decoded_ms": 626.6, "four_after_frames_ms": 758.9, "screenshot_received_ms": 938.858, "app_exit_ms": 52.076, "tree_exit_ms": 235.923, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 39.1, "machineCpuPercent": 93.3},
+    {"pair": 5, "host": "candidate", "profile": "new", "four_decoded_ms": 646.2, "four_after_frames_ms": 870.4, "screenshot_received_ms": 975.248, "app_exit_ms": 41.33, "tree_exit_ms": 304.475, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 41.6, "machineCpuPercent": 91.6},
+    {"pair": 5, "host": "candidate", "profile": "reopened", "four_decoded_ms": 635.7, "four_after_frames_ms": 838.9, "screenshot_received_ms": 929.397, "app_exit_ms": 48.104, "tree_exit_ms": 235.157, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 37, "machineCpuPercent": 91.2},
+    {"pair": 6, "host": "candidate", "profile": "new", "four_decoded_ms": 709.1, "four_after_frames_ms": 827.4, "screenshot_received_ms": 1055.926, "app_exit_ms": 42.779, "tree_exit_ms": 206.802, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 48.4, "machineCpuPercent": 88.2},
+    {"pair": 6, "host": "candidate", "profile": "reopened", "four_decoded_ms": 603.3, "four_after_frames_ms": 859.6, "screenshot_received_ms": 955.266, "app_exit_ms": 49.678, "tree_exit_ms": 268.835, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 40.4, "machineCpuPercent": 87.4},
+    {"pair": 6, "host": "baseline", "profile": "new", "four_decoded_ms": 858.4, "four_after_frames_ms": 929.5, "screenshot_received_ms": 1165.467, "app_exit_ms": 56.294, "tree_exit_ms": 286.235, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 44.8, "machineCpuPercent": 98.2},
+    {"pair": 6, "host": "baseline", "profile": "reopened", "four_decoded_ms": 761.4, "four_after_frames_ms": 773.3, "screenshot_received_ms": 1098.951, "app_exit_ms": 44.373, "tree_exit_ms": 228.297, "colors": [[20, 56, 100], [60, 55, 100], [100, 54, 100], [140, 56, 100]], "firstOpenMs": 41.6, "machineCpuPercent": 96.8}
+  ]
+}

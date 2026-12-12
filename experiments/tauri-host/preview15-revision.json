@@ -1,0 +1,26 @@
+{
+  "versionCalls": 27,
+  "stableOriginals": 4,
+  "failedVisits": 2,
+  "retrySuccess": 2,
+  "staleImages": 0,
+  "sameSizeIdentityMtimeAndDimensions": true,
+  "staleStampRejected": true,
+  "replacementStampChanged": true,
+  "centerRgbBefore": [
+    126,
+    127,
+    127
+  ],
+  "centerRgbAfter": [
+    16,
+    204,
+    60
+  ],
+  "lateRepliesConsumed": 2,
+  "differentIdReplyIgnored": true,
+  "sameIdOldStampIgnored": true,
+  "sha256": "6ea609e87f4b50cd7830e0bc5bd7581e983414bb58066b61f16f50360b0d3e5b",
+  "restoredOriginals": 4,
+  "integrity": "ok"
+}

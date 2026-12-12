@@ -1,0 +1,98 @@
+{
+  "runtime": {
+    "node": "v24.18.0",
+    "modules": "137",
+    "icu": "77.1",
+    "sqlite": "3.53.2",
+    "sharp": "0.35.5",
+    "betterSqlite3": "12.11.1"
+  },
+  "nodeSha256": "1ca19a37b51c3f1b089cf5257b5d7e1223030db3893552c0dc46294ffd6525fb",
+  "compiledTestFiles": 45,
+  "totals": {
+    "tests": 295,
+    "pass": 295,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "runnerExit": 0,
+  "inputHashes": {
+    "dist/src": {
+      "files": 118,
+      "treeSha256": "d3e0631c9b907e21c5a38d47370d4e446549821594d186bf45acea8bb2ccaf53"
+    },
+    "dist/tests": {
+      "files": 90,
+      "treeSha256": "a0530bd6c7aa1dec34e791ddf79737e5e475b889977fa2898762017be31e14f4"
+    },
+    "tests": {
+      "files": 45,
+      "treeSha256": "2408b7f3924efe374cf3148d3d4741e5ad0de84eeef285709d034ea6be9033f5"
+    },
+    "src": {
+      "files": 59,
+      "treeSha256": "416c0ff3b7a1d8f986715fe64ef2d36bdbeebb7f28ac3bb49f75046a06666610"
+    },
+    "node_modules": {
+      "files": 278,
+      "treeSha256": "9dc72daf164b8b684ef4ec9fc74c42950a35b38c2712960381d7d7df9520f70e"
+    }
+  },
+  "compiledMatchesWorkspace": true,
+  "tapSha256": "ffb8c761827763c31c0032ab7cad2244aae03b4ffa01586b4c9990e54bb9384d",
+  "elapsedSeconds": 38.83,
+  "validationRound": "r2",
+  "sourceRebuild": {
+    "tscVersion": "5.9.3",
+    "backendFilesIdenticalIncludingMaps": 118,
+    "testFilesIdenticalIncludingMaps": 90
+  },
+  "testCommand": "R1: Preview14 extracted backend/node.exe --test --test-concurrency=1 --test-reporter=tap <all dist/tests/*.test.js> using the rebuilt backend and tests, copied application scripts and isolated app, profile and catalog directories. Node, application backend and dependencies verified byte-identical in the Preview15 installer after packaging. This suite does not exercise the standalone HTTP media server or WebView2.",
+  "treeDigestMethod": "SHA-256 of compact UTF-8 JSON mapping sorted slash-separated relative file names to lowercase content SHA-256.",
+  "initialAttempt": {
+    "totals": {
+      "tests": 295,
+      "pass": 294,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tapSha256": "3786c6be1f76f6c38e48dd91a95b5e26f939bc10078662bb7a9398aa1a0d5e8d",
+    "elapsedSeconds": 143.25,
+    "priority": "Idle",
+    "failure": "ai-runtime.test.ts / timed out worker rejects all pending work and the replacement survives old exit (AI_INFERENCE_TIMEOUT, 500 ms simulated worker deadline)."
+  },
+  "rerun": "R1: Full suite in a new isolated directory at BelowNormal priority, with identical sources and compiled tests, retaining the 500 ms deadline. A machine-wide CPU sample near the initial run was 95 percent.",
+  "reusedBackendSuite": {
+    "testRound": "r1",
+    "testedSrcSha256": "416c0ff3b7a1d8f986715fe64ef2d36bdbeebb7f28ac3bb49f75046a06666610",
+    "rebuiltSrcSha256": "416c0ff3b7a1d8f986715fe64ef2d36bdbeebb7f28ac3bb49f75046a06666610",
+    "sourceDifferencesUnderSrc": [],
+    "matchingCompiledApplicationFiles": 118,
+    "matchingCompiledTestFiles": 90,
+    "matchingNativeDependencies": 278,
+    "matchingBackendFiles": 440,
+    "verification": "No Node tests were rerun for R2. All rebuilt catalog and test outputs matched the R1 test inputs by path, size and SHA-256, including every source map. Both installers contained the same backend and Node binary. The HTTP bridge and viewer require their separate application checks."
+  },
+  "sha256Installer": "0C44A686DCBD5BB3A818BDF7D8B8507CAB510451557D52609EB997DE0DA2A8DC",
+  "rustRelease": {
+    "command": "cargo test --release --locked --offline --jobs 2 -- --test-threads=1",
+    "passed": [
+      "backend::confirmed_storage_moves_get_the_electron_timeout",
+      "image_stream::page_allows_only_the_announced_origin_without_embedding_the_token",
+      "native_files::clipboard::tests::clipboard_payloads_decode_without_writing_the_users_clipboard",
+      "native_files::clipboard::tests::packed_channels_expand_without_overwriting_unread_pixels",
+      "native_files::tests::native_drag_exposes_originals_from_two_directories"
+    ],
+    "failed": 0,
+    "ignoredByDefault": [
+      "native_files::clipboard::tests::received_image",
+      "native_files::tests::default_shell_handler",
+      "tray::tests::explorer_registers_product_icon"
+    ],
+    "testLogSha256": "24181fbdb43b87908b3d2baba4bd89edc695009b86a3f7c445350930ac26d84d"
+  }
+}

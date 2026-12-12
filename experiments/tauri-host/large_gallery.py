@@ -54,9 +54,10 @@ def memory(root, roles, cpu):
             "cpu_ms": round(1000*sum(cpu.values()), 2), "processes": sorted(names)}
 
 
-def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False):
+def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False, session=page_session,
+             observe_frame=None):
     process = psutil.Process(pid)
-    with page_session(port, mode) as (js, cdp):
+    with session(port, mode) as (js, cdp):
         cdp("Emulation.setDeviceMetricsOverride",
             {"width": 1184, "height": 761, "deviceScaleFactor": 1, "mobile": False})
         file_count = 12 if long_walk else 4
@@ -74,7 +75,7 @@ def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False):
         })()""".replace("LONG_WALK", json.dumps(long_walk)))
         if len(cards) != file_count or not all(x["bytes"] >= 10_000_000 for x in cards):
             raise ValueError(f"Expected the large {file_count}-file test fixture")
-        js("""window.flipForTiming=async (action,file) => {
+        js("""window.flipForTiming=async (action,file,forceDecode=true) => {
           const start=performance.now();
           window.flipStage='loading';
           let watch, timer;
@@ -94,6 +95,7 @@ def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False):
           if(action==='open') document.querySelector('.if-card-image-button').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
           else document.querySelector('.if-viewer button[aria-label="'+action+'"]').click();
           const img=await image;
+          if (!forceDecode) return performance.now()-start;
           window.flipStage='decoding';
           await img.decode();
           window.flipStage='decoded';
@@ -124,13 +126,19 @@ def scenario(port, mode, desktop, pid, run, long_walk=False, *, settled=False):
                 path.extend(("下一张", n) for n in range(1, file_count))
                 path.extend(("上一张", n) for n in reversed(range(file_count - 1)))
             for action, index in path:
+                started = time.perf_counter()
                 try:
-                    elapsed = js(f"window.flipForTiming({json.dumps(action)}, {json.dumps(cards[index])})")
+                    elapsed = js(f"window.flipForTiming({json.dumps(action)}, {json.dumps(cards[index])},"
+                                 f"{json.dumps(observe_frame is None)})")
                 except (RuntimeError, TimeoutError) as error:
                     actual = js("""(()=>{const n=document.querySelector('.if-viewer-image-area img');
                                  return [window.flipStage,document.visibilityState,n?.src.split('?')[0].split('/').pop(),n?.naturalWidth,n?.naturalHeight]})()""")
                     raise RuntimeError(f"{mode} {action} step {len(steps)} expected {cards[index]['id']}, saw {actual}") from error
-                steps.append({"index": index, "decode_ms": round(elapsed, 2)})
+                if observe_frame is None:
+                    steps.append({"index": index, "decode_ms": round(elapsed, 2)})
+                else:
+                    observed = observe_frame(js, cdp, cards[index], started)
+                    steps.append({"index": index, "load_ms": round(elapsed, 2), **observed})
             js("document.querySelector('.if-viewer-exit').click(); true")
             wait_for(lambda: js("!document.querySelector('.if-viewer')"), bool, "viewer close")
             time.sleep(.5)

@@ -309,6 +309,11 @@ export interface MethodMap extends importAiMethodMap {
 export type PublicMethod = keyof MethodMap;
 export type AppEvent = { type: "navigate"; page: "tasks" | "settings" } | { type: "power"; status: {enabled:boolean;active:boolean;error:string|null} };
 export interface TypedImageFinderClient {
+  originals?: {
+    version(fileId: string): Promise<string>;
+    remember(image: HTMLImageElement, bytes: number): void;
+    clear(): void;
+  };
   onAppEvent?(callback:(event:AppEvent)=>void):()=>void;
   invoke<M extends PublicMethod>(
     method: M,

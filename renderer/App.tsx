@@ -12,6 +12,7 @@ import type {
 import type { TagDto, CollectionDto } from "../src/api.js";
 import { Button, Icon, Modal, Stars, Toggle } from "./ui";
 import { Gallery } from "./Gallery";
+import { canReuseOriginal, type OriginalCheck } from "./Art";
 import { clampThumbnail, THUMB_MIN, THUMB_MAX } from "../src/gallery-interaction";
 import { DirectoryTree } from "./DirectoryTree";
 import { SortMenu } from "./SortMenu";
@@ -97,11 +98,15 @@ export default function App() {
     [pendingResults, setPendingResults] = useState(false),
     [selected, setSelected] = useState<string[]>([]),
     [detail, setDetail] = useState<FileDetail | null>(null),
-    [viewer, setViewer] = useState<{ id: string; quick: boolean } | null>(null),
+    [viewer, setViewer] = useState<{ id: string; quick: boolean; check?: OriginalCheck } | null>(null),
     [postItems, setPostItems] = useState<FileItem[]>([]),
     [tags, setTags] = useState<TagDto[]>([]),
     [collections, setCollections] = useState<CollectionDto[]>([]),
     [stats, setStats] = useState<GalleryStats | null>(null);
+  const viewing = viewer !== null;
+  useEffect(() => {
+    if (viewing) return () => window.imageFinder.originals?.clear();
+  }, [viewing]);
   const [modal, setModal] = useState<
       "save" | "tags" | "collection" | "rating" | "help" | null
     >(null),
@@ -338,6 +343,22 @@ export default function App() {
       }
     }
   }, [showItems]);
+  const openViewer = (id: string, quick: boolean) => {
+    const originals = window.imageFinder.originals;
+    const item = originals && itemsRef.current.find(file => file.id === id);
+    if (!originals || !item || !canReuseOriginal(item)) {
+      setViewer({ id, quick });
+      return;
+    }
+    const check = { bytes: item.bytes, mtimeMs: item.mtimeMs };
+    const visit = { id, quick, check };
+    setViewer(visit);
+    // Compare visits by identity, since A -> B -> A can finish out of order.
+    const finish = (stamp: string | null) => setViewer(current =>
+      current === visit ? { ...visit, check: { ...check, stamp } } : current,
+    );
+    void originals.version(id).then(finish, () => finish(null));
+  };
   const activeId = viewer?.id ?? (screen === "gallery" && info && !filterOpen ? selected.at(-1) : undefined);
   const detailRequest = useRef(0);
   const refreshDetail = useCallback(async () => {
@@ -832,7 +853,7 @@ export default function App() {
       }
       if ((e.key === "Enter" || e.code === "Space") && selected.length === 1) {
         e.preventDefault();
-        setViewer({ id: selected[0], quick: e.code === "Space" });
+        openViewer(selected[0], e.code === "Space");
       }
       if (/^[0-5]$/.test(e.key) && selected.length)
         void organize([...selected], "rating", +e.key);
@@ -1493,7 +1514,7 @@ export default function App() {
                     }}
                     onOpen={(id, quick = false) => {
                       setSelected([id]);
-                      setViewer({ id, quick });
+                      openViewer(id, quick);
                     }}
                     onFavorite={favorite}
                     layout={layout}
@@ -1729,10 +1750,11 @@ export default function App() {
       {viewer && detail?.id === viewer.id && (
         <ImageViewer
           item={detail}
+          originalCheck={viewer.check}
           items={items}
           postItems={postItems}
           onNavigate={(id) => {
-            setViewer({ ...viewer, id });
+            openViewer(id, viewer.quick);
             setSelected([id]);
           }}
           onClose={() => setViewer(null)}

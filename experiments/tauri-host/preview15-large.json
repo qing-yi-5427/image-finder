@@ -1,0 +1,164 @@
+{
+  "sha256": {
+    "baseline": "5aa97ef1f60ad9919fed5df0af9fe6cc50ed14695fb28fecc2bd60ceba0d8c9e",
+    "candidate": "6ea609e87f4b50cd7830e0bc5bd7581e983414bb58066b61f16f50360b0d3e5b",
+    "electron": "eb0eb5d281cfec04d84063e69974b4701bef7579ff91f4704358a451f126f459"
+  },
+  "installerSha256": "0c44a686dcbd5bb3a818bdf7d8b8507cab510451557d52609eb997de0da2a8dc",
+  "method": "large_gallery.py. Rotate three hosts, one warmup each (pair 0), then six rounds. Decode all ten originals in order, 4 first and 6 repeat per round. Check IDs and dimensions. CPU observed in the same set of processes across each walk, starts at ready thumbnails, ends 500 ms after closing viewer. 18 ms requested sample interval. Median of each metric. Peak private bytes sum processes before taking the peak. throughCloseCpuMs includes prior work by the measured processes. Machine CPU is a percentage.",
+  "images": [
+    {
+      "bytes": 20093543,
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "bytes": 18224477,
+      "width": 5760,
+      "height": 3840
+    },
+    {
+      "bytes": 53166296,
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "bytes": 39874484,
+      "width": 4096,
+      "height": 3072
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "firstMs": 201.5,
+      "repeatMs": 37.25,
+      "machineCpu": 42.15,
+      "throughCloseCpuMs": 5226.565,
+      "afterPrivate": 1229328384.0,
+      "cpuMs": 3093.755,
+      "peakPrivate": 1309011968.0,
+      "roleCpuMs": {
+        "browser": 203.13,
+        "console": 0.0,
+        "crashpad-handler": 0.0,
+        "gpu": 757.81,
+        "host": 242.19,
+        "node": 203.125,
+        "renderer": 1585.935,
+        "utility.NetworkService": 257.815,
+        "utility.StorageService": 0.0
+      }
+    },
+    "candidate": {
+      "firstMs": 218.65,
+      "repeatMs": 37.6,
+      "machineCpu": 43.1,
+      "throughCloseCpuMs": 4562.5,
+      "afterPrivate": 1177722880.0,
+      "cpuMs": 3031.25,
+      "peakPrivate": 1181722624.0,
+      "roleCpuMs": {
+        "browser": 210.94,
+        "console": 0.0,
+        "crashpad-handler": 0.0,
+        "gpu": 812.5,
+        "host": 257.81,
+        "node": 242.185,
+        "renderer": 1375.0,
+        "utility.NetworkService": 203.12,
+        "utility.StorageService": 0.0
+      }
+    },
+    "electron": {
+      "firstMs": 284.0,
+      "repeatMs": 166.3,
+      "machineCpu": 35.0,
+      "throughCloseCpuMs": 4562.5,
+      "afterPrivate": 1406619648.0,
+      "cpuMs": 3187.5,
+      "peakPrivate": 1552599040.0,
+      "roleCpuMs": {
+        "child": 46.875,
+        "gpu": 390.625,
+        "host": 429.69,
+        "renderer": 2359.375,
+        "utility.NetworkService": 0.0
+      }
+    }
+  },
+  "baselineComparison": {
+    "cpuMs": {
+      "base": 3093.755,
+      "candidate": 3031.25,
+      "pairedDelta": -226.57,
+      "lower": 4
+    },
+    "throughCloseCpuMs": {
+      "base": 5226.565,
+      "candidate": 4562.5,
+      "pairedDelta": -601.565,
+      "lower": 5
+    },
+    "peakPrivate": {
+      "base": 1309011968.0,
+      "candidate": 1181722624.0,
+      "pairedDelta": -64067584.0,
+      "lower": 3
+    },
+    "afterPrivate": {
+      "base": 1229328384.0,
+      "candidate": 1177722880.0,
+      "pairedDelta": -17358848.0,
+      "lower": 4
+    }
+  },
+  "electronComparison": {
+    "cpuMs": {
+      "base": 3187.5,
+      "candidate": 3031.25,
+      "pairedDelta": -31.25,
+      "lower": 3
+    },
+    "throughCloseCpuMs": {
+      "base": 4562.5,
+      "candidate": 4562.5,
+      "pairedDelta": 164.065,
+      "lower": 2
+    },
+    "peakPrivate": {
+      "base": 1552599040.0,
+      "candidate": 1181722624.0,
+      "pairedDelta": -348909568.0,
+      "lower": 6
+    },
+    "afterPrivate": {
+      "base": 1406619648.0,
+      "candidate": 1177722880.0,
+      "pairedDelta": -239339520.0,
+      "lower": 6
+    }
+  },
+  "runs": [
+    {"host": "electron", "pair": 0, "decodeMs": [260.3, 386.5, 398.2, 547.7, 245.2, 310.7, 384.7, 190.6, 383.9, 185], "machineCpu": 84.2, "beforeCpuMs": 1734.38, "throughCloseCpuMs": 6343.75, "afterPrivate": 1313693696, "cpuMs": 4609.37, "roleCpuMs": {"child": 78.12, "gpu": 609.38, "host": 703.12, "renderer": 3218.75, "utility.NetworkService": 0.0}, "peakPrivate": 1391173632, "samples": 102, "maxGapMs": 83.8},
+    {"host": "baseline", "pair": 0, "decodeMs": [318.5, 351.1, 392, 318.1, 35.5, 290.7, 320.9, 47.9, 230.1, 42.8], "machineCpu": 95.7, "beforeCpuMs": 2421.88, "throughCloseCpuMs": 7203.12, "afterPrivate": 1425088512, "cpuMs": 4781.24, "roleCpuMs": {"browser": 218.75, "console": 0.0, "crashpad-handler": 0.0, "gpu": 1062.5, "host": 343.75, "node": 390.62, "renderer": 2500.0, "utility.NetworkService": 265.62, "utility.StorageService": 0.0}, "peakPrivate": 1425358848, "samples": 68, "maxGapMs": 64.7},
+    {"host": "candidate", "pair": 0, "decodeMs": [326.7, 392.5, 590.7, 246.4, 51.1, 98.5, 189.7, 51.3, 99.2, 34.3], "machineCpu": 95.7, "beforeCpuMs": 2546.88, "throughCloseCpuMs": 6546.88, "afterPrivate": 1200033792, "cpuMs": 4000.0, "roleCpuMs": {"browser": 312.5, "console": 0.0, "crashpad-handler": 0.0, "gpu": 953.12, "host": 328.12, "node": 375.0, "renderer": 1828.12, "utility.NetworkService": 203.12, "utility.StorageService": 0.0}, "peakPrivate": 1216573440, "samples": 63, "maxGapMs": 64.0},
+    {"host": "baseline", "pair": 1, "decodeMs": [220.6, 282.5, 298.9, 200.8, 56.7, 246.1, 249.4, 35, 169.5, 35.3], "machineCpu": 86.9, "beforeCpuMs": 2046.88, "throughCloseCpuMs": 6515.62, "afterPrivate": 1274650624, "cpuMs": 4468.74, "roleCpuMs": {"browser": 234.38, "console": 0.0, "crashpad-handler": 0.0, "gpu": 1140.62, "host": 390.62, "node": 312.5, "renderer": 2078.12, "utility.NetworkService": 312.5, "utility.StorageService": 0.0}, "peakPrivate": 1274630144, "samples": 64, "maxGapMs": 48.1},
+    {"host": "candidate", "pair": 1, "decodeMs": [264.9, 247, 237.5, 223.7, 30.5, 47.6, 38.8, 53.1, 143.9, 41.6], "machineCpu": 86.6, "beforeCpuMs": 2218.75, "throughCloseCpuMs": 5828.12, "afterPrivate": 1261166592, "cpuMs": 3609.37, "roleCpuMs": {"browser": 328.12, "console": 0.0, "crashpad-handler": 0.0, "gpu": 937.5, "host": 343.75, "node": 218.75, "renderer": 1562.5, "utility.NetworkService": 218.75, "utility.StorageService": 0.0}, "peakPrivate": 1284419584, "samples": 56, "maxGapMs": 53.6},
+    {"host": "electron", "pair": 1, "decodeMs": [243.6, 315.3, 331.4, 274, 271.1, 273.7, 341.6, 159.3, 215.8, 273.2], "machineCpu": 58.2, "beforeCpuMs": 1359.38, "throughCloseCpuMs": 6062.5, "afterPrivate": 1503653888, "cpuMs": 4703.12, "roleCpuMs": {"child": 31.25, "gpu": 781.25, "host": 656.25, "renderer": 3234.38, "utility.NetworkService": 0.0}, "peakPrivate": 1610997760, "samples": 102, "maxGapMs": 47.4},
+    {"host": "candidate", "pair": 2, "decodeMs": [213.6, 228.4, 291.6, 293.1, 27.2, 61.2, 27.6, 43.6, 130.5, 40], "machineCpu": 62.8, "beforeCpuMs": 1609.38, "throughCloseCpuMs": 5015.62, "afterPrivate": 1221578752, "cpuMs": 3406.24, "roleCpuMs": {"browser": 234.38, "console": 0.0, "crashpad-handler": 0.0, "gpu": 937.5, "host": 312.5, "node": 218.75, "renderer": 1500.0, "utility.NetworkService": 203.12, "utility.StorageService": 0.0}, "peakPrivate": 1288962048, "samples": 58, "maxGapMs": 47.6},
+    {"host": "electron", "pair": 2, "decodeMs": [215.9, 325.6, 465.5, 168.9, 5.8, 229.9, 287.4, 8.3, 214.5, 259], "machineCpu": 40.7, "beforeCpuMs": 1312.5, "throughCloseCpuMs": 4671.88, "afterPrivate": 1390190592, "cpuMs": 3359.38, "roleCpuMs": {"child": 109.38, "gpu": 375.0, "host": 328.12, "renderer": 2546.88, "utility.NetworkService": 0.0}, "peakPrivate": 1487400960, "samples": 90, "maxGapMs": 46.9},
+    {"host": "baseline", "pair": 2, "decodeMs": [190.7, 201.1, 348.5, 216, 21.9, 38.8, 35.9, 37.1, 34.3, 35.7], "machineCpu": 40.0, "beforeCpuMs": 1531.25, "throughCloseCpuMs": 4312.5, "afterPrivate": 1184006144, "cpuMs": 2781.25, "roleCpuMs": {"browser": 125.0, "console": 0.0, "crashpad-handler": 0.0, "gpu": 890.62, "host": 265.62, "node": 125.0, "renderer": 1203.12, "utility.NetworkService": 171.88, "utility.StorageService": 0.0}, "peakPrivate": 1184407552, "samples": 54, "maxGapMs": 46.5},
+    {"host": "electron", "pair": 3, "decodeMs": [199.2, 294, 299.6, 262.8, 251.9, 256.1, 307, 147, 202, 249.5], "machineCpu": 31.4, "beforeCpuMs": 1328.12, "throughCloseCpuMs": 4781.25, "afterPrivate": 1423048704, "cpuMs": 3453.13, "roleCpuMs": {"child": 62.5, "gpu": 437.5, "host": 421.88, "renderer": 2531.25, "utility.NetworkService": 0.0}, "peakPrivate": 1467891712, "samples": 97, "maxGapMs": 32.5},
+    {"host": "baseline", "pair": 3, "decodeMs": [183.8, 164.4, 314.9, 160.1, 22.1, 34.7, 214.2, 149.3, 188.3, 132], "machineCpu": 35.0, "beforeCpuMs": 1593.75, "throughCloseCpuMs": 5453.12, "afterPrivate": 1332834304, "cpuMs": 3859.37, "roleCpuMs": {"browser": 234.38, "console": 0.0, "crashpad-handler": 0.0, "gpu": 765.62, "host": 234.38, "node": 156.25, "renderer": 2125.0, "utility.NetworkService": 343.75, "utility.StorageService": 0.0}, "peakPrivate": 1528053760, "samples": 67, "maxGapMs": 37.5},
+    {"host": "candidate", "pair": 3, "decodeMs": [192, 181.7, 231.5, 170.7, 22.4, 35.2, 144.8, 21.3, 35.8, 38], "machineCpu": 46.6, "beforeCpuMs": 1781.25, "throughCloseCpuMs": 4531.25, "afterPrivate": 1096650752, "cpuMs": 2750.0, "roleCpuMs": {"browser": 187.5, "console": 0.0, "crashpad-handler": 0.0, "gpu": 593.75, "host": 156.25, "node": 281.25, "renderer": 1328.12, "utility.NetworkService": 203.12, "utility.StorageService": 0.0}, "peakPrivate": 1096650752, "samples": 52, "maxGapMs": 36.1},
+    {"host": "baseline", "pair": 4, "decodeMs": [178.6, 200.3, 229.8, 171.6, 21.5, 34.6, 297.8, 23.5, 36, 36.1], "machineCpu": 42.0, "beforeCpuMs": 2015.62, "throughCloseCpuMs": 5109.38, "afterPrivate": 1095168000, "cpuMs": 3093.76, "roleCpuMs": {"browser": 265.62, "console": 0.0, "crashpad-handler": 0.0, "gpu": 750.0, "host": 234.38, "node": 250.0, "renderer": 1390.62, "utility.NetworkService": 203.12, "utility.StorageService": 0.0}, "peakPrivate": 1096806400, "samples": 57, "maxGapMs": 32.5},
+    {"host": "candidate", "pair": 4, "decodeMs": [182.5, 170.1, 239.5, 260, 25.3, 39.4, 151.3, 21.9, 36.3, 32.6], "machineCpu": 34.8, "beforeCpuMs": 1562.5, "throughCloseCpuMs": 4593.75, "afterPrivate": 1134895104, "cpuMs": 3031.25, "roleCpuMs": {"browser": 156.25, "console": 0.0, "crashpad-handler": 0.0, "gpu": 781.25, "host": 265.62, "node": 156.25, "renderer": 1421.88, "utility.NetworkService": 250.0, "utility.StorageService": 0.0}, "peakPrivate": 1142894592, "samples": 55, "maxGapMs": 33.1},
+    {"host": "electron", "pair": 4, "decodeMs": [197, 316.9, 323.6, 246.6, 79.5, 149.8, 289.3, 147.4, 5.7, 141.6], "machineCpu": 22.5, "beforeCpuMs": 1328.12, "throughCloseCpuMs": 4312.5, "afterPrivate": 1371086848, "cpuMs": 2984.38, "roleCpuMs": {"child": 0.0, "gpu": 359.38, "host": 437.5, "renderer": 2187.5, "utility.NetworkService": 0.0}, "peakPrivate": 1572007936, "samples": 78, "maxGapMs": 32.2},
+    {"host": "candidate", "pair": 5, "decodeMs": [202.3, 181.3, 264, 165.9, 24.1, 40.3, 42.5, 37.1, 37.3, 38.4], "machineCpu": 39.5, "beforeCpuMs": 1734.38, "throughCloseCpuMs": 4437.5, "afterPrivate": 1059405824, "cpuMs": 2703.12, "roleCpuMs": {"browser": 156.25, "console": 0.0, "crashpad-handler": 0.0, "gpu": 671.88, "host": 250.0, "node": 265.62, "renderer": 1171.88, "utility.NetworkService": 187.5, "utility.StorageService": 0.0}, "peakPrivate": 1062174720, "samples": 50, "maxGapMs": 35.2},
+    {"host": "electron", "pair": 5, "decodeMs": [196.6, 321.6, 321.1, 237.6, 6.2, 154.4, 287.3, 146.1, 4.9, 141.8], "machineCpu": 25.9, "beforeCpuMs": 1218.75, "throughCloseCpuMs": 4000.0, "afterPrivate": 1368633344, "cpuMs": 2781.25, "roleCpuMs": {"child": 15.62, "gpu": 312.5, "host": 390.62, "renderer": 2062.5, "utility.NetworkService": 0.0}, "peakPrivate": 1559113728, "samples": 77, "maxGapMs": 47.2},
+    {"host": "baseline", "pair": 5, "decodeMs": [201.9, 216, 205.1, 205.7, 64.1, 199.4, 213.7, 48.5, 80.9, 156.4], "machineCpu": 42.3, "beforeCpuMs": 2250.0, "throughCloseCpuMs": 5343.75, "afterPrivate": 1080639488, "cpuMs": 3093.75, "roleCpuMs": {"browser": 156.25, "console": 0.0, "crashpad-handler": 0.0, "gpu": 625.0, "host": 156.25, "node": 156.25, "renderer": 1718.75, "utility.NetworkService": 281.25, "utility.StorageService": 0.0}, "peakPrivate": 1343393792, "samples": 69, "maxGapMs": 34.9},
+    {"host": "electron", "pair": 6, "decodeMs": [204.6, 302.8, 312.2, 254.6, 80.9, 173.3, 314.6, 144.9, 5.2, 140.2], "machineCpu": 38.6, "beforeCpuMs": 1437.5, "throughCloseCpuMs": 4453.12, "afterPrivate": 1426784256, "cpuMs": 3015.62, "roleCpuMs": {"child": 62.5, "gpu": 406.25, "host": 468.75, "renderer": 2078.12, "utility.NetworkService": 0.0}, "peakPrivate": 1546084352, "samples": 80, "maxGapMs": 32.0},
+    {"host": "baseline", "pair": 6, "decodeMs": [194.9, 181.4, 212.5, 172.6, 23.1, 36.2, 209.7, 23.1, 34.3, 37.4], "machineCpu": 47.7, "beforeCpuMs": 1671.88, "throughCloseCpuMs": 4687.5, "afterPrivate": 1355800576, "cpuMs": 3015.62, "roleCpuMs": {"browser": 171.88, "console": 0.0, "crashpad-handler": 0.0, "gpu": 656.25, "host": 250.0, "node": 250.0, "renderer": 1453.12, "utility.NetworkService": 234.38, "utility.StorageService": 0.0}, "peakPrivate": 1358475264, "samples": 54, "maxGapMs": 37.1},
+    {"host": "candidate", "pair": 6, "decodeMs": [177.7, 193.6, 266.6, 195.7, 23.2, 38, 33.1, 37.7, 37.5, 35.1], "machineCpu": 39.6, "beforeCpuMs": 1468.75, "throughCloseCpuMs": 4500.0, "afterPrivate": 1220550656, "cpuMs": 3031.25, "roleCpuMs": {"browser": 296.88, "console": 0.0, "crashpad-handler": 0.0, "gpu": 843.75, "host": 156.25, "node": 359.38, "renderer": 1187.5, "utility.NetworkService": 187.5, "utility.StorageService": 0.0}, "peakPrivate": 1220550656, "samples": 51, "maxGapMs": 32.2}
+  ]
+}

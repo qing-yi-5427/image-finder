@@ -216,6 +216,11 @@ async function invoke(message) {
   }
   if (message.kind !== undefined) throw new Error("Unknown native request");
   const { method, payload = {} } = message;
+  if (media && method === "viewer.originalVersion") {
+    validateInvocation("files.detail", payload);
+    aiStorage.check("images.resolve");
+    return media.originalVersion(payload.fileId);
+  }
   validateInvocation(method, payload);
   aiStorage.check(method);
   if (method === "ai.environment" || method === "ai.environmentClear") {

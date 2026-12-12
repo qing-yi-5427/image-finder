@@ -1,0 +1,681 @@
+{
+  "sha256": {
+    "baseline": "5aa97ef1f60ad9919fed5df0af9fe6cc50ed14695fb28fecc2bd60ceba0d8c9e",
+    "candidate": "6ea609e87f4b50cd7830e0bc5bd7581e983414bb58066b61f16f50360b0d3e5b"
+  },
+  "methods": {
+    "rapid": "rapid_reopen_check.py. A completion listener logs successful 200 thumbnail GETs in a private service copy. No debugger. Relaunch on the same desktop when the preceding host exits. Verify the final SQLite catalog and all four IDs.",
+    "artwork": "gallery_artwork_check.py on baseline and candidate. Assert equal gallery order, selected image, title, active member, queries, strip and the late-reply behavior on a synthetic four-file catalog. Compare seven screenshot crops.",
+    "favorites": "favorite_snapshot_check.py --expect optimized. Private 1,800-row template with four synthetic thumbnails. Validate apply/undo and page reconciliation across all 13 cases.",
+    "repair": "thumbnail_repair_check.py. Four cloned thumbnails in order: valid, evicted without a key, missing with a key, corrupt. Restore the corrupt file externally in the cloned cache, then click the retry. Each image reports width, height, loading mode and whether its URL has retry count 1. Check all four hashes, database keys and integrity after exit."
+  },
+  "rapid": {
+    "hostSha256": "6ea609e87f4b50cd7830e0bc5bd7581e983414bb58066b61f16f50360b0d3e5b",
+    "observedServerSha256": "2035937eabf062356a3a8c480e2f0b32bf9fa4b0f5c35ce9eec212b277bd1290",
+    "runs": [
+      {
+        "launch": 0,
+        "beforeLaunchLiveBrowsers": 0,
+        "afterPreviousExitMs": null,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 1,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.195,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 2,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.725,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 3,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.02,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 4,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.138,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 5,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.023,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 6,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.022,
+        "distinctThumbnails": 4
+      },
+      {
+        "launch": 7,
+        "beforeLaunchLiveBrowsers": 1,
+        "afterPreviousExitMs": 0.158,
+        "distinctThumbnails": 4
+      }
+    ],
+    "catalogIntact": true
+  },
+  "artwork": {
+    "sameStates": true,
+    "queriesPerHost": 5,
+    "matchingCropSha256": [
+      "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f",
+      "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+      "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+      "e4f4b1fc2d658ce7e2ecf2edf27c6bfc7b00881302a6f29ee601b0c02439a8f0",
+      "68bcdba7977482326d9596b0a334c02993fd0488b497032a4fb8714a822f618d",
+      "6764f4186cc6e4581c98575b7b87975b947095bfc335c6ce76fcd85cde29596b",
+      "ff2ec0f9f130097c8549b57788c1206b841d64d145b07dafc9d605c3da5dea0f"
+    ],
+    "screenshots": [
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "changed_pixels": 0,
+        "max_channel_delta": 0
+      }
+    ],
+    "lateReplyMatched": true,
+    "afterLateReplyStrip": []
+  },
+  "favorites": [
+    {
+      "case": "eligible",
+      "actions": {
+        "apply": {
+          "pages": [],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        },
+        "undo": {
+          "pages": [],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": false,
+            "changesRevision": true
+          }
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": null
+    },
+    {
+      "case": "external_before",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ]
+          ],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": "选择 中段改名-🐟.png"
+    },
+    {
+      "case": "external_after",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ]
+          ],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": "选择 中段改名-🐟.png"
+    },
+    {
+      "case": "mixed",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ]
+          ],
+          "snapshot": false,
+          "patch": null
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 2,
+      "middleLabel": "选择 中段改名-🐟.png"
+    },
+    {
+      "case": "filter",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              120
+            ]
+          ],
+          "snapshot": false,
+          "patch": null
+        },
+        "undo": {
+          "pages": [
+            [
+              0,
+              120
+            ]
+          ],
+          "snapshot": false,
+          "patch": null
+        }
+      },
+      "initialRows": 120,
+      "initialTotal": 257,
+      "rowsAfterEdit": 120,
+      "totalAfterEdit": 256,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 0,
+      "middleLabel": null
+    },
+    {
+      "case": "stack",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ]
+          ],
+          "snapshot": false,
+          "patch": null
+        },
+        "undo": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ]
+          ],
+          "snapshot": false,
+          "patch": null
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1798,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1798,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 0,
+      "middleLabel": null
+    },
+    {
+      "case": "navigate",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              120
+            ],
+            [
+              0,
+              120
+            ]
+          ],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 120,
+      "totalAfterEdit": 258,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": null
+    },
+    {
+      "case": "late_page",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ]
+          ],
+          "snapshot": false,
+          "patch": null
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": null
+    },
+    {
+      "case": "late_navigation",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ],
+            [
+              0,
+              120
+            ]
+          ],
+          "snapshot": false,
+          "patch": null
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 120,
+      "totalAfterEdit": 258,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": null
+    },
+    {
+      "case": "late_stats",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              0,
+              120
+            ]
+          ],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 120,
+      "totalAfterEdit": 258,
+      "heartBeforeStatsAndToast": true,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": null
+    },
+    {
+      "case": "late_stats_append",
+      "actions": {
+        "apply": {
+          "pages": [
+            [
+              1200,
+              120
+            ]
+          ],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1320,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": true,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": null
+    },
+    {
+      "case": "external_undo",
+      "actions": {
+        "apply": {
+          "pages": [],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        },
+        "undo": {
+          "pages": [
+            [
+              0,
+              500
+            ],
+            [
+              500,
+              500
+            ],
+            [
+              1000,
+              200
+            ]
+          ],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": false,
+            "changesRevision": true
+          }
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": "选择 中段改名-🐟.png"
+    },
+    {
+      "case": "poll",
+      "actions": {
+        "apply": {
+          "pages": [],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": true,
+            "changesRevision": true
+          }
+        },
+        "undo": {
+          "pages": [],
+          "snapshot": true,
+          "patch": {
+            "fileId": "probe-29995",
+            "favorite": false,
+            "changesRevision": true
+          }
+        },
+        "reconciliation": {
+          "windowMs": 3250,
+          "idle": {
+            "apply": {
+              "progressEvents": 3,
+              "pages": []
+            },
+            "undo": {
+              "progressEvents": 3,
+              "pages": []
+            }
+          },
+          "externalPages": [
+            [
+              0,
+              120
+            ]
+          ],
+          "externalName": "外部更新.png",
+          "externalFavorite": true
+        }
+      },
+      "initialRows": 1200,
+      "initialTotal": 1800,
+      "rowsAfterEdit": 1200,
+      "totalAfterEdit": 1800,
+      "heartBeforeStatsAndToast": null,
+      "renderedCardsChecked": 15,
+      "distinctSetupRevisions": 1,
+      "middleLabel": null
+    }
+  ],
+  "repair": {
+    "baseline": {
+      "sha256": "5aa97ef1f60ad9919fed5df0af9fe6cc50ed14695fb28fecc2bd60ceba0d8c9e",
+      "restoredFiles": 4,
+      "intactCatalog": true,
+      "beforeRetry": [
+        [
+          96,
+          64,
+          "eager",
+          false
+        ],
+        [
+          97,
+          65,
+          "lazy",
+          false
+        ],
+        [
+          98,
+          66,
+          "eager",
+          false
+        ],
+        "failed"
+      ],
+      "afterRetry": [
+        [
+          96,
+          64,
+          "eager",
+          false
+        ],
+        [
+          97,
+          65,
+          "lazy",
+          false
+        ],
+        [
+          98,
+          66,
+          "eager",
+          false
+        ],
+        [
+          99,
+          67,
+          "eager",
+          true
+        ]
+      ]
+    },
+    "candidate": {
+      "sha256": "6ea609e87f4b50cd7830e0bc5bd7581e983414bb58066b61f16f50360b0d3e5b",
+      "restoredFiles": 4,
+      "intactCatalog": true,
+      "beforeRetry": [
+        [
+          96,
+          64,
+          "eager",
+          false
+        ],
+        [
+          97,
+          65,
+          "lazy",
+          false
+        ],
+        [
+          98,
+          66,
+          "eager",
+          false
+        ],
+        "failed"
+      ],
+      "afterRetry": [
+        [
+          96,
+          64,
+          "eager",
+          false
+        ],
+        [
+          97,
+          65,
+          "lazy",
+          false
+        ],
+        [
+          98,
+          66,
+          "eager",
+          false
+        ],
+        [
+          99,
+          67,
+          "eager",
+          true
+        ]
+      ]
+    }
+  }
+}

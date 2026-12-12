@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { pipeline } from "node:stream/promises";
 
@@ -39,6 +39,13 @@ function isFresh(headers, etag, lastModified) {
  */
 export async function listenForImages(openImage) {
   const prefix = "/" + randomBytes(32).toString("hex") + "/image/";
+  // Keep file identities private and scope reuse to this media service.
+  // This is a change detector, never a substitute for opening the indexed file.
+  const secret = randomBytes(32);
+  function stamp(id, info) {
+    const fields = [info.dev, info.ino, info.size, info.birthtimeNs, info.mtimeNs, info.ctimeNs];
+    return createHmac("sha256", secret).update(fields.join(":") + ":" + id).digest("hex");
+  }
   const active = new Set();
   let origin, authority;
   async function serve(req, res) {
@@ -59,6 +66,12 @@ export async function listenForImages(openImage) {
     const {handle, extension, info} = await openImage(id, variant);
     try {
       if (res.destroyed) return;
+      // Never put bytes from a changed file under a previous viewer URL.
+      if (url.searchParams.has("stamp") &&
+          (variant !== "original" || url.searchParams.get("stamp") !== stamp(id, info))) {
+        res.writeHead(404, {"Cache-Control":"no-store"}).end();
+        return;
+      }
       const size = Number(info.size);
       if (!Number.isSafeInteger(size)) throw new Error("Unsupported file size");
       const lastModified = new Date(Number(info.mtimeNs / 1000000n)).toUTCString();
@@ -126,6 +139,14 @@ export async function listenForImages(openImage) {
   origin = "http://" + authority;
   return {
     origin, base: origin + prefix,
+    async originalVersion(id) {
+      const {handle, info} = await openImage(id, "original");
+      try {
+        return stamp(id, info);
+      } finally {
+        await handle.close();
+      }
+    },
     async close() {
       const closed = new Promise(resolve => server.close(resolve));
       server.closeAllConnections();

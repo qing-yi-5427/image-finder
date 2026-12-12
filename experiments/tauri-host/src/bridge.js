@@ -40,7 +40,51 @@
     }
     return () => listeners.delete(callback);
   }
+  // Keep only browser resources, never detached React trees. A new viewer
+  // navigation always validates the original before assigning its URL.
+  const recent = new Map();
+  const visits = new Set();
+  let expiry;
+  function clearOriginals() {
+    clearTimeout(expiry);
+    recent.clear();
+    visits.clear();
+  }
+  const originals = Object.freeze({
+    version: fileId => invoke("viewer.originalVersion", {fileId}),
+    clear: clearOriginals,
+    remember(img, bytes) {
+      const src = img.currentSrc;
+      if (!img.isConnected || !img.complete || !src || !src.startsWith(window.imageFinderMediaBase) ||
+          !Number.isSafeInteger(bytes) || bytes <= 0) return;
+      const pixels = img.naturalWidth * img.naturalHeight;
+      if (!pixels || pixels > 32 * 1024 * 1024 || bytes > 64 * 1024 * 1024) return;
+      clearTimeout(expiry);
+      expiry = setTimeout(clearOriginals, 5000);
+      // Once four large files have gone by without a repeat, stop keeping
+      // images on a sequential walk. Resume when the user doubles back.
+      if (visits.has(src)) visits.clear();
+      visits.add(src);
+      if (visits.size > 4) {
+        visits.delete(visits.values().next().value);
+        recent.clear();
+        return;
+      }
+      const hit = recent.get(src);
+      recent.delete(src);
+      const image = hit?.image ?? new Image();
+      if (!hit) image.src = src;
+      recent.set(src, {image, bytes, pixels});
+      let count = 0, total = 0, area = 0;
+      for (const [key, item] of [...recent].reverse()) {
+        total += item.bytes;
+        area += item.pixels;
+        if (++count > 4 || total > 144 * 1024 * 1024 || area > 80 * 1024 * 1024) recent.delete(key);
+      }
+    },
+  });
   Object.defineProperty(window, "imageFinder", {value: Object.freeze({
+    originals,
     invoke,
     onProgress: cb => subscribe(progress, cb),
     onAppEvent: cb => subscribe(events, cb),

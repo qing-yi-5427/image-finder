@@ -2,7 +2,7 @@ import { api } from "./client";
 import { useEffect, useState, useRef } from "react";
 import type { FileDetail, FileItem } from "../src/contracts.js";
 import { FileActionsMenu, type FileAction } from "./FileActions";
-import { Art } from "./Art";
+import { Art, type OriginalCheck } from "./Art";
 import { Button, Icon, Stars } from "./ui";
 import { titleOf, bytes } from "./model";
 import "./ImageDetails.css";
@@ -394,6 +394,7 @@ export function InfoPanel({
 }
 export function ImageViewer({
   item,
+  originalCheck,
   items,
   postItems,
   onNavigate,
@@ -405,6 +406,7 @@ export function ImageViewer({
   onFileAction,
 }: {
   item: FileDetail;
+  originalCheck?: OriginalCheck;
   items: FileItem[];
   postItems: FileItem[];
   onNavigate: (id: string) => void;
@@ -656,6 +658,7 @@ export function ImageViewer({
           >
             <Art
               item={item}
+              originalCheck={originalCheck}
               original
               style={{ width: "100%", height: "100%" }}
             />

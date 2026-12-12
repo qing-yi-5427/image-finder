@@ -21,7 +21,7 @@ def wait_for(get_value, ready, stage, timeout=10):
 
 
 @contextmanager
-def page_session(port, mode):
+def page_session(port, mode, *, on_event=None):
     http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def target():
@@ -53,6 +53,8 @@ def page_session(port, mode):
                     if "error" in response:
                         raise RuntimeError(response["error"])
                     return response["result"]
+                if on_event is not None and "method" in response:
+                    on_event(response["method"], response.get("params", {}))
 
         def js(code):
             result = cdp("Runtime.evaluate", {"expression": code, "returnByValue": True, "awaitPromise": True})
